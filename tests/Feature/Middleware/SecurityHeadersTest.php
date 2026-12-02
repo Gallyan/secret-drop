@@ -43,6 +43,26 @@ class SecurityHeadersTest extends TestCase
         $this->assertSame($expectedValue, $response->headers->get($header));
     }
 
+    /** @return array<string, array{string}> */
+    public static function tokenPages(): array
+    {
+        return [
+            'lecture du secret' => ['/s/0123456789abcdef0123456789abcdef'],
+            'téléchargement du secret' => ['/s/0123456789abcdef0123456789abcdef/download'],
+            'magic link admin' => ['/fr/admin/verify/fedcba9876543210'],
+            'magic link superadmin' => ['/de/superadmin/verify/fedcba9876543210'],
+        ];
+    }
+
+    /** Vérifie qu'une page dont l'URL porte un token n'envoie pas de Referer à ses ressources et appels API. */
+    #[DataProvider('tokenPages')]
+    public function testTokenPagesSendNoReferrer(string $uri): void
+    {
+        $response = $this->middleware->handle(Request::create($uri), fn () => response('OK'));
+
+        $this->assertSame('no-referrer', $response->headers->get('Referrer-Policy'));
+    }
+
     /** Vérifie l'absence du header obsolète X-XSS-Protection. */
     public function testDoesNotSetObsoleteXXssProtection(): void
     {

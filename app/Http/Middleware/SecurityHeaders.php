@@ -15,7 +15,7 @@ class SecurityHeaders
 
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('X-Frame-Options', 'DENY');
-        $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
+        $response->headers->set('Referrer-Policy', $this->referrerPolicy($request));
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=()');
         $response->headers->set('Cross-Origin-Opener-Policy', 'same-origin');
         $response->headers->set('Cross-Origin-Resource-Policy', 'same-origin');
@@ -37,6 +37,14 @@ class SecurityHeaders
         }
 
         return $response;
+    }
+
+    /** Pages whose URL carries a token send no Referer, so their assets and API calls do not log it. */
+    private function referrerPolicy(Request $request): string
+    {
+        return $request->is('s/*', '*/admin/verify/*', '*/superadmin/verify/*')
+            ? 'no-referrer'
+            : 'strict-origin-when-cross-origin';
     }
 
     private function buildCsp(string $nonce): string
