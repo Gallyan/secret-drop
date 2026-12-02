@@ -12,9 +12,10 @@ use Symfony\Component\HttpFoundation\Response;
  * Zero-knowledge principle: URLs containing tokens or fragments
  * must never be logged in their complete form.
  *
- * Seul le server bag est réécrit : l'URI de la requête, le chemin, les paramètres
- * de route et les en-têtes gardent leurs vraies valeurs (le routage en dépend) ;
- * les logs sont donc protégés par App\Logging\SanitizeProcessor.
+ * Seuls la query string sensible et le referer du server bag sont réécrits. Le chemin
+ * du REQUEST_URI reste intact : avec les routes en cache, le routeur relit le server bag,
+ * et un chemin masqué en [TOKEN] ne vérifie plus la contrainte du paramètre {token}.
+ * Les tokens du chemin sont masqués dans les logs par App\Logging\SanitizeProcessor.
  */
 class SanitizeRequestLogging
 {
@@ -39,19 +40,13 @@ class SanitizeRequestLogging
 
     private function sanitizeServerVars(Request $request): void
     {
-        $uri = $request->getRequestUri();
         $queryString = $request->server->getString('QUERY_STRING');
-        $hasSensitiveQuery = $queryString !== '' && $this->containsSensitiveParams($queryString);
 
-        $sanitizedUri = $this->sanitizeUri($uri);
+        if ($queryString !== '' && $this->containsSensitiveParams($queryString)) {
+            $path = explode('?', $request->getRequestUri(), 2)[0];
 
-        if ($hasSensitiveQuery) {
-            $sanitizedUri = explode('?', $sanitizedUri, 2)[0].'?[REDACTED]';
             $request->server->set('QUERY_STRING', '[REDACTED]');
-        }
-
-        if ($uri !== $sanitizedUri) {
-            $request->server->set('REQUEST_URI', $sanitizedUri);
+            $request->server->set('REQUEST_URI', "{$path}?[REDACTED]");
             $request->server->set('ORIGINAL_REQUEST_URI', '[REDACTED]');
         }
 

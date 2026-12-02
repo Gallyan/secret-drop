@@ -6,6 +6,7 @@ use App\Models\Secret;
 use Illuminate\Foundation\Http\Events\RequestHandled;
 use Illuminate\Http\Request;
 use Illuminate\Log\Logger;
+use Illuminate\Routing\RouteCollection;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
@@ -16,9 +17,10 @@ use RuntimeException;
 use Tests\TestCase;
 
 /**
- * Le middleware ne réécrit que le server bag : getRequestUri(), path(), les paramètres
- * de route et l'en-tête Referer gardent les vraies valeurs, le routage fonctionne donc
- * et les logs sont protégés par SanitizeProcessor, pas par ce middleware.
+ * Le middleware ne réécrit que la query string sensible et le referer du server bag :
+ * le chemin, les paramètres de route et l'en-tête Referer gardent les vraies valeurs, le
+ * routage fonctionne donc, y compris avec les routes en cache, et les tokens du chemin sont
+ * masqués dans les logs par SanitizeProcessor, pas par ce middleware.
  */
 class SanitizeRequestLoggingTest extends TestCase
 {
@@ -26,28 +28,31 @@ class SanitizeRequestLoggingTest extends TestCase
 
     private const MAGIC_LINK_TOKEN = 'fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210';
 
-    /** @return array<string, array{string, string}> */
-    public static function sensitiveUris(): array
+    /** @return array<string, array{string, string, string}> */
+    public static function tokenRoutes(): array
     {
         return [
-            'page de lecture du secret' => ['/s/'.self::SECRET_TOKEN, '/s/[TOKEN]'],
-            'téléchargement du secret' => ['/s/'.self::SECRET_TOKEN.'/download', '/s/[TOKEN]/download'],
-            'API de lecture' => ['/api/secrets/'.self::SECRET_TOKEN, '/api/secrets/[TOKEN]'],
-            'API de confirmation' => ['/api/secrets/'.self::SECRET_TOKEN.'/read', '/api/secrets/[TOKEN]/read'],
-            'magic link admin localisé' => ['/fr/admin/verify/'.self::MAGIC_LINK_TOKEN, '/fr/admin/verify/[TOKEN]'],
-            'magic link superadmin localisé' => ['/de/superadmin/verify/'.self::MAGIC_LINK_TOKEN, '/de/superadmin/verify/[TOKEN]'],
-            'magic link admin sans locale' => ['/admin/verify/'.self::MAGIC_LINK_TOKEN, '/admin/verify/[TOKEN]'],
+            'page de lecture du secret' => ['GET', '/s/'.self::SECRET_TOKEN, 'secrets.show'],
+            'téléchargement du secret' => ['GET', '/s/'.self::SECRET_TOKEN.'/download', 'secrets.download'],
+            'API de lecture' => ['GET', '/api/secrets/'.self::SECRET_TOKEN, 'secrets.fetch'],
+            'API de confirmation' => ['POST', '/api/secrets/'.self::SECRET_TOKEN.'/read', 'secrets.confirmRead'],
+            'magic link admin' => ['GET', '/fr/admin/verify/'.self::MAGIC_LINK_TOKEN, 'admin.verify'],
+            'magic link superadmin' => ['GET', '/de/superadmin/verify/'.self::MAGIC_LINK_TOKEN, 'superadmin.verify'],
         ];
     }
 
-    /** Vérifie que le REQUEST_URI du server bag est masqué pour chaque route à token, via le pipeline HTTP réel. */
-    #[DataProvider('sensitiveUris')]
-    public function testRedactsTokenInServerRequestUri(string $uri, string $expectedServerUri): void
+    /**
+     * Vérifie que les routes à token sont trouvées avec les routes compilées, comme en production
+     * après route:cache : le routeur y relit le REQUEST_URI du server bag.
+     */
+    #[DataProvider('tokenRoutes')]
+    public function testTokenRoutesMatchWithCachedRoutes(string $method, string $uri, string $routeName): void
     {
-        $request = $this->handledRequest(fn () => $this->get($uri));
+        $this->useCompiledRoutes();
 
-        $this->assertSame($expectedServerUri, $request->server->get('REQUEST_URI'));
-        $this->assertSame('[REDACTED]', $request->server->get('ORIGINAL_REQUEST_URI'));
+        $this->call($method, $uri);
+
+        $this->assertSame($routeName, Route::currentRouteName());
     }
 
     /** Vérifie que le masquage ne casse pas le routage : le contrôleur reçoit le vrai token. */
@@ -60,19 +65,6 @@ class SanitizeRequestLoggingTest extends TestCase
         );
 
         $this->assertSame("/api/secrets/{$secret->token}", $request->getRequestUri());
-        $this->assertSame('/api/secrets/[TOKEN]', $request->server->get('REQUEST_URI'));
-    }
-
-    /** Vérifie qu'un segment trop court pour être un token et une URI publique restent intacts. */
-    public function testLeavesShortSegmentsAndPublicUrisUntouched(): void
-    {
-        $shortSegment = $this->handledRequest(fn () => $this->get('/s/abc123'));
-        $publicPage = $this->handledRequest(fn () => $this->get('/fr/faq'));
-
-        $this->assertSame('/s/abc123', $shortSegment->server->get('REQUEST_URI'));
-        $this->assertFalse($shortSegment->server->has('ORIGINAL_REQUEST_URI'));
-        $this->assertSame('/fr/faq', $publicPage->server->get('REQUEST_URI'));
-        $this->assertFalse($publicPage->server->has('ORIGINAL_REQUEST_URI'));
     }
 
     /** Vérifie qu'une query string sensible est masquée dans le server bag et disparaît de fullUrl(), sans toucher aux paramètres lus. */
@@ -159,6 +151,19 @@ class SanitizeRequestLoggingTest extends TestCase
         $this->assertIsString($formatted);
         $this->assertStringContainsString('http://localhost/api/secrets/[TOKEN]/explode', $formatted);
         $this->assertStringNotContainsString(self::SECRET_TOKEN, $formatted);
+    }
+
+    private function useCompiledRoutes(): void
+    {
+        $router = $this->app['router'];
+        $routes = $router->getRoutes();
+        $this->assertInstanceOf(RouteCollection::class, $routes);
+
+        foreach ($routes as $route) {
+            $route->prepareForSerialization();
+        }
+
+        $router->setCompiledRoutes($routes->compile());
     }
 
     /**
