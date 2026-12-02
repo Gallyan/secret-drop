@@ -175,6 +175,10 @@
                                     aria-required="true"
                                     autofocus
                                     autocomplete="one-time-code"
+                                    data-1p-ignore
+                                    data-lpignore="true"
+                                    data-bwignore
+                                    data-form-type="other"
                                     placeholder="{{ __('messages.passphrase_input_placeholder') }}"
                                     class="w-full px-4 py-3 bg-gray-50 dark:bg-slate-900/50 border border-gray-300 dark:border-slate-600/50 rounded-xl text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500/50 transition"
                                 >
