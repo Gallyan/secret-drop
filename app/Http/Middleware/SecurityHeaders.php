@@ -9,6 +9,12 @@ use Symfony\Component\HttpFoundation\Response;
 /** Applies CSP with per-request nonce, HSTS, frame denial, and other hardening headers. */
 class SecurityHeaders
 {
+    /**
+     * Pages whose URL carries a token: they send no Referer, so their assets and API calls do not log it.
+     * The layout repeats the policy in a meta tag, which wins over a Referrer-Policy forced by the web server.
+     */
+    public const NO_REFERRER_PATHS = ['s/*', '*/admin/verify/*', '*/superadmin/verify/*'];
+
     public function handle(Request $request, Closure $next): Response
     {
         $response = $next($request);
@@ -39,10 +45,9 @@ class SecurityHeaders
         return $response;
     }
 
-    /** Pages whose URL carries a token send no Referer, so their assets and API calls do not log it. */
     private function referrerPolicy(Request $request): string
     {
-        return $request->is('s/*', '*/admin/verify/*', '*/superadmin/verify/*')
+        return $request->is(...self::NO_REFERRER_PATHS)
             ? 'no-referrer'
             : 'strict-origin-when-cross-origin';
     }

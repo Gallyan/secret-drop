@@ -63,6 +63,18 @@ class SecurityHeadersTest extends TestCase
         $this->assertSame('no-referrer', $response->headers->get('Referrer-Policy'));
     }
 
+    /** Vérifie que la page de lecture repose aussi sur la balise meta, qu'un Referrer-Policy imposé par le serveur web n'écrase pas. */
+    public function testSecretPageDeclaresNoReferrerInMetaTag(): void
+    {
+        $this->get('/s/0123456789abcdef0123456789abcdef')
+            ->assertOk()
+            ->assertSee('<meta name="referrer" content="no-referrer">', false);
+
+        $this->get('/fr')
+            ->assertOk()
+            ->assertDontSee('name="referrer"', false);
+    }
+
     /** Vérifie l'absence du header obsolète X-XSS-Protection. */
     public function testDoesNotSetObsoleteXXssProtection(): void
     {
