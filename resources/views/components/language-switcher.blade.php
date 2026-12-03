@@ -34,7 +34,7 @@
                 <div class="absolute left-0 right-0 top-1/2 h-px bg-white/10"></div>
             </div>
             {{-- Current locale badge --}}
-            <span class="absolute -bottom-0.5 -right-0.5 bg-white dark:bg-slate-800 text-[8px] font-bold text-slate-700 dark:text-slate-200 rounded px-0.5 leading-tight shadow-sm border border-slate-200 dark:border-slate-600">
+            <span class="absolute -bottom-0.5 -right-0.5 bg-white dark:bg-slate-800 text-[10px] font-bold text-slate-700 dark:text-slate-200 rounded px-0.5 leading-tight shadow-sm border border-slate-200 dark:border-slate-600">
                 {{ strtoupper($currentLocale) }}
             </span>
         </div>

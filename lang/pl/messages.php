@@ -69,6 +69,10 @@ return [
     'btn_request_new_link' => 'Poproś o nowy link',
     'btn_cancel' => 'Anuluj',
     'btn_create_new' => 'Utwórz nowy sekret',
+    'btn_create_new_confirm' => 'Mimo to utwórz nowy sekret',
+    'recap_expires' => 'Wygasa',
+    'recap_split' => 'link i klucz osobno',
+    'reset_unshared_warning' => 'Link nie został jeszcze skopiowany. Klucz istnieje tylko na tej stronie: potem linku nie da się już wyświetlić.',
 
     // Success
     'secret_created' => 'Sekret utworzony',
@@ -542,7 +546,7 @@ return [
 
     // Rate limiting & Captcha
     'rate_limit_exceeded' => 'Zbyt wiele żądań. Proszę czekać, weryfikujemy przeglądarkę.',
-    'pow_computing' => 'Weryfikacja przeglądarki…',
+    'pow_computing' => 'Ochrona przed nadużyciami, bez śledzenia…',
     'pow_failed' => 'Weryfikacja nie powiodła się. Spróbuj ponownie.',
     'pow_timeout' => 'Weryfikacja wygasła. Spróbuj ponownie.',
     'daily_limit_exceeded' => 'Osiągnięto dzienny limit. Spróbuj ponownie jutro.',

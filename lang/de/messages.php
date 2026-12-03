@@ -69,6 +69,10 @@ return [
     'btn_request_new_link' => 'Neuen Link anfordern',
     'btn_cancel' => 'Abbrechen',
     'btn_create_new' => 'Neues Geheimnis erstellen',
+    'btn_create_new_confirm' => 'Trotzdem ein neues Geheimnis erstellen',
+    'recap_expires' => 'Läuft ab am',
+    'recap_split' => 'Link und Schlüssel getrennt',
+    'reset_unshared_warning' => 'Sie haben den Link noch nicht kopiert. Der Schlüssel existiert nur auf dieser Seite: Danach kann der Link nicht mehr angezeigt werden.',
 
     // Success
     'secret_created' => 'Geheimnis erstellt',
@@ -542,7 +546,7 @@ return [
 
     // Rate limiting & Captcha
     'rate_limit_exceeded' => 'Zu viele Anfragen. Bitte warten Sie, während wir Ihren Browser verifizieren.',
-    'pow_computing' => 'Verifizierung läuft…',
+    'pow_computing' => 'Missbrauchsschutz, ohne Tracking…',
     'pow_failed' => 'Verifizierung fehlgeschlagen. Bitte versuchen Sie es erneut.',
     'pow_timeout' => 'Verifizierung abgelaufen. Bitte versuchen Sie es erneut.',
     'daily_limit_exceeded' => 'Tageslimit erreicht. Bitte versuchen Sie es morgen erneut.',

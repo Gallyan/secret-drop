@@ -69,6 +69,10 @@ return [
     'btn_request_new_link' => 'Nieuwe link aanvragen',
     'btn_cancel' => 'Annuleren',
     'btn_create_new' => 'Nieuw geheim maken',
+    'btn_create_new_confirm' => 'Toch een nieuw geheim maken',
+    'recap_expires' => 'Verloopt op',
+    'recap_split' => 'link en sleutel gescheiden',
+    'reset_unshared_warning' => 'Je hebt de link nog niet gekopieerd. De sleutel bestaat alleen op deze pagina: daarna kan de link niet meer worden getoond.',
 
     // Success
     'secret_created' => 'Geheim aangemaakt',
@@ -542,7 +546,7 @@ return [
 
     // Rate limiting & Captcha
     'rate_limit_exceeded' => 'Te veel verzoeken. Even geduld terwijl we uw browser verifiëren.',
-    'pow_computing' => 'Verificatie bezig…',
+    'pow_computing' => 'Misbruikcontrole, zonder tracking…',
     'pow_failed' => 'Verificatie mislukt. Probeer het opnieuw.',
     'pow_timeout' => 'Verificatie verlopen. Probeer het opnieuw.',
     'daily_limit_exceeded' => 'Dagelijkse limiet bereikt. Probeer het morgen opnieuw.',

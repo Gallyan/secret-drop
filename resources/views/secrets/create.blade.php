@@ -32,19 +32,19 @@
 
                     <ul class="space-y-3 text-sm">
                         <li class="flex items-center gap-3 text-gray-700 dark:text-slate-300 transition-colors">
-                            <x-icon.check class="w-5 h-5 text-emerald-500 dark:text-emerald-300 shrink-0" />
+                            <x-icon.check class="w-5 h-5 text-emerald-700 dark:text-emerald-300 shrink-0" />
                             {{ __('messages.feature_secure_by_design') }}
                         </li>
                         <li class="flex items-center gap-3 text-gray-700 dark:text-slate-300 transition-colors">
-                            <x-icon.check class="w-5 h-5 text-emerald-500 dark:text-emerald-300 shrink-0" />
+                            <x-icon.check class="w-5 h-5 text-emerald-700 dark:text-emerald-300 shrink-0" />
                             {{ __('messages.feature_no_account') }}
                         </li>
                         <li class="flex items-center gap-3 text-gray-700 dark:text-slate-300 transition-colors">
-                            <x-icon.check class="w-5 h-5 text-emerald-500 dark:text-emerald-300 shrink-0" />
+                            <x-icon.check class="w-5 h-5 text-emerald-700 dark:text-emerald-300 shrink-0" />
                             {{ __('messages.feature_hosted_france') }}
                         </li>
                         <li class="flex items-center gap-3 text-gray-700 dark:text-slate-300 transition-colors">
-                            <x-icon.check class="w-5 h-5 text-emerald-500 dark:text-emerald-300 shrink-0" />
+                            <x-icon.check class="w-5 h-5 text-emerald-700 dark:text-emerald-300 shrink-0" />
                             {{ __('messages.feature_open_source') }}
                         </li>
                     </ul>
@@ -266,6 +266,9 @@
                                     <div class="relative">
                                         <input
                                             id="passphrase"
+                                            x-ref="passphraseInput"
+                                            :aria-invalid="isPassphraseError() ? 'true' : null"
+                                            :aria-describedby="isPassphraseError() ? 'passphrase-error' : null"
                                             spellcheck="false"
                                             autocorrect="off"
                                             autocapitalize="off"
@@ -290,6 +293,7 @@
                                             <x-icon.eye-off x-show="showPassphrase" class="w-5 h-5" />
                                         </button>
                                     </div>
+                                    <p id="passphrase-error" x-show="isPassphraseError()" x-cloak role="alert" class="mt-1.5 text-xs text-red-600 dark:text-red-300" x-text="error"></p>
                                     {{-- Passphrase strength indicator --}}
                                     <div
                                         x-show="trimmedPassphrase().length > 0"
@@ -384,7 +388,7 @@
                             </div>
 
                         {{-- Error message --}}
-                        <div x-show="error && !powRequired" x-cloak role="alert" class="p-4 bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 rounded-xl transition-colors">
+                        <div x-show="error && !powRequired && !isPassphraseError()" x-cloak role="alert" class="p-4 bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 rounded-xl transition-colors">
                             <p class="text-sm text-red-600 dark:text-red-300" x-text="error"></p>
                         </div>
 
@@ -419,6 +423,12 @@
                             </div>
                             <h2 x-ref="successHeading" tabindex="-1" class="text-xl font-semibold text-gray-900 dark:text-white transition-colors focus:outline-none">{{ __('messages.secret_created') }}</h2>
                             <p class="mt-1 text-sm text-gray-500 dark:text-slate-400 transition-colors">{{ __('messages.share_link_instruction') }}</p>
+                            <p class="mt-3 flex flex-wrap justify-center gap-x-2 gap-y-1 text-xs text-gray-600 dark:text-slate-400 [&>*:not(:first-child)]:before:content-['·'] [&>*:not(:first-child)]:before:me-2 [&>*:not(:first-child)]:before:text-gray-400 dark:[&>*:not(:first-child)]:before:text-slate-500 transition-colors">
+                                <span x-show="expireAtLabel()">{{ __('messages.recap_expires') }} <time class="font-medium text-gray-900 dark:text-slate-200 tabular-nums" :datetime="expireAt" x-text="expireAtLabel()"></time></span>
+                                <span>{{ __('messages.max_reads') }}{{ app()->getLocale() === 'fr' ? "\u{00A0}:" : ':' }} <span class="font-medium text-gray-900 dark:text-slate-200 tabular-nums" x-text="maxViews || '{{ __('messages.max_reads_placeholder') }}'"></span></span>
+                                <span x-show="passphraseUsed">{{ __('messages.passphrase') }}</span>
+                                <span x-show="shareKey">{{ __('messages.recap_split') }}</span>
+                            </p>
                         </div>
 
                         {{-- Standard mode: single URL with key in fragment --}}
@@ -515,6 +525,10 @@
                             </div>
                         </div>
 
+                        <div x-show="error" x-cloak role="alert" class="p-4 bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 rounded-xl transition-colors">
+                            <p class="text-sm text-red-600 dark:text-red-300" x-text="error"></p>
+                        </div>
+
                         {{-- QR Code section --}}
                         <div class="border-t border-gray-200 dark:border-slate-700/50 pt-4 mt-4">
                             <button
@@ -592,13 +606,20 @@
                             {{ __('messages.success_admin_hint', ['link' => __('messages.footer_manage')]) }}
                         </p>
 
-                        <button
-                            type="button"
-                            @click="reset()"
-                            class="w-full py-2.5 text-sm text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white border border-gray-300 dark:border-slate-600/50 hover:border-gray-400 dark:hover:border-slate-500 rounded-xl transition cursor-pointer"
-                        >
-                            {{ __('messages.btn_create_new') }}
-                        </button>
+                        <div class="space-y-3">
+                            <p x-show="resetArmed" x-cloak id="reset-warning" role="status" class="p-3 text-xs text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/20 rounded-xl transition-colors">
+                                {{ __('messages.reset_unshared_warning') }}
+                            </p>
+                            <button
+                                type="button"
+                                @click="requestReset()"
+                                :aria-describedby="resetArmed ? 'reset-warning' : null"
+                                class="w-full py-2.5 text-sm text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white border border-gray-300 dark:border-slate-600/50 hover:border-gray-400 dark:hover:border-slate-500 rounded-xl transition cursor-pointer"
+                            >
+                                <span x-show="!resetArmed">{{ __('messages.btn_create_new') }}</span>
+                                <span x-show="resetArmed" x-cloak>{{ __('messages.btn_create_new_confirm') }}</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>

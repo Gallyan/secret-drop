@@ -69,6 +69,10 @@ return [
     'btn_request_new_link' => '새 링크 요청',
     'btn_cancel' => '취소',
     'btn_create_new' => '새 비밀 만들기',
+    'btn_create_new_confirm' => '그래도 새 비밀 만들기',
+    'recap_expires' => '만료',
+    'recap_split' => '링크와 키 분리',
+    'reset_unshared_warning' => '아직 링크를 복사하지 않았습니다. 키는 이 페이지에만 존재하므로, 벗어나면 링크를 다시 표시할 수 없습니다.',
 
     // Success
     'secret_created' => '비밀이 생성되었습니다',
@@ -542,7 +546,7 @@ return [
 
     // Rate limiting & Captcha
     'rate_limit_exceeded' => '요청이 너무 많습니다. 브라우저를 확인하는 동안 잠시 기다려 주세요.',
-    'pow_computing' => '브라우저 확인 중…',
+    'pow_computing' => '악용 방지 확인 중(추적 없음)…',
     'pow_failed' => '확인에 실패했습니다. 다시 시도하세요.',
     'pow_timeout' => '확인 시간이 초과되었습니다. 다시 시도하세요.',
     'daily_limit_exceeded' => '일일 한도에 도달했습니다. 내일 다시 시도하세요.',

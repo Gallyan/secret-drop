@@ -21,6 +21,7 @@ const TRANSLATIONS = {
     text_too_large: 'TEXT_TOO_LARGE',
     file_too_large: 'FILE_TOO_LARGE',
     qr_generation_failed: 'QR_FAILED',
+    crypto_clipboard_failed: 'CLIPBOARD_FAILED',
 };
 
 function jsonResponse(body, { ok = true, status = 200 } = {}) {
@@ -657,6 +658,97 @@ describe('secretForm', () => {
             form.maxViews = 3;
 
             expect(form.isMaxSecurity()).toBe(false);
+        });
+    });
+
+    describe('écran de succès', () => {
+        function successForm(overrides = {}) {
+            return createForm({ shareUrl: 'https://host/s/tok#key', ...overrides });
+        }
+
+        it('affiche la date d’expiration renvoyée par le serveur dans la langue de la page', () => {
+            document.documentElement.lang = 'fr';
+            const form = successForm({ expireAt: '2026-12-10T14:30:00+00:00' });
+
+            expect(form.expireAtLabel()).toBe(new Date('2026-12-10T14:30:00+00:00').toLocaleString('fr', { dateStyle: 'medium', timeStyle: 'short' }));
+
+            document.documentElement.removeAttribute('lang');
+        });
+
+        it('ne montre pas de date si le serveur n’en renvoie pas', () => {
+            expect(successForm({ expireAt: null }).expireAtLabel()).toBeNull();
+            expect(successForm({ expireAt: 'pas une date' }).expireAtLabel()).toBeNull();
+        });
+
+        it('garde la date d’expiration reçue à la création', async () => {
+            global.fetch = vi.fn(async () => jsonResponse({ token: 'tok_abcdef123456', expire_at: '2026-12-10T14:30:00+00:00' }));
+            const form = createForm({ secret: 'hello' });
+
+            await form.handleSubmit();
+
+            expect(form.expireAt).toBe('2026-12-10T14:30:00+00:00');
+        });
+
+        it('demande confirmation avant d’effacer un lien jamais copié', () => {
+            const form = successForm();
+
+            form.requestReset();
+
+            expect(form.resetArmed).toBe(true);
+            expect(form.shareUrl).toBe('https://host/s/tok#key');
+
+            form.requestReset();
+
+            expect(form.shareUrl).toBeNull();
+            expect(form.resetArmed).toBe(false);
+        });
+
+        it('efface directement un lien déjà copié', async () => {
+            Object.defineProperty(navigator, 'clipboard', { value: { writeText: vi.fn(async () => {}) }, configurable: true });
+            const form = successForm();
+
+            await form.copyToClipboard();
+            form.requestReset();
+
+            expect(form.shareUrl).toBeNull();
+        });
+
+        it('signale l’échec de la copie et sélectionne le lien pour une copie à la main', async () => {
+            Object.defineProperty(navigator, 'clipboard', { value: { writeText: vi.fn(async () => { throw new Error('denied'); }) }, configurable: true });
+            document.body.innerHTML = '<input id="shareUrl" value="https://host/s/tok#key">';
+            const input = document.getElementById('shareUrl');
+            const select = vi.spyOn(input, 'select');
+            const form = successForm();
+
+            await form.copyToClipboard();
+
+            expect(form.error).toBe('CLIPBOARD_FAILED');
+            expect(form.linkShared).toBe(false);
+            expect(select).toHaveBeenCalled();
+        });
+
+        it('retire l’erreur de copie une fois la copie réussie', async () => {
+            Object.defineProperty(navigator, 'clipboard', { value: { writeText: vi.fn(async () => {}) }, configurable: true });
+            const form = successForm({ error: 'CLIPBOARD_FAILED' });
+
+            await form.copyToClipboard();
+
+            expect(form.error).toBeNull();
+        });
+    });
+
+    describe('erreur de phrase secrète', () => {
+        it('rattache l’erreur de longueur au champ de la phrase secrète', async () => {
+            const form = createForm({ secret: 'hello', passphrase: 'court' });
+
+            await form.handleSubmit();
+
+            expect(form.isPassphraseError()).toBe(true);
+        });
+
+        it('laisse les autres erreurs dans l’alerte du formulaire', () => {
+            expect(createForm({ error: 'ENTER_SECRET' }).isPassphraseError()).toBe(false);
+            expect(createForm({ error: null }).isPassphraseError()).toBe(false);
         });
     });
 });

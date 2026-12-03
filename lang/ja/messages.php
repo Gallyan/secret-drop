@@ -69,6 +69,10 @@ return [
     'btn_request_new_link' => '新しいリンクをリクエスト',
     'btn_cancel' => 'キャンセル',
     'btn_create_new' => '新しいシークレットを作成',
+    'btn_create_new_confirm' => 'それでも新しいシークレットを作成',
+    'recap_expires' => '有効期限',
+    'recap_split' => 'リンクとキーを分離',
+    'reset_unshared_warning' => 'リンクをまだコピーしていません。キーはこのページにしか存在しないため、離れるとリンクは二度と表示できません。',
 
     // Success
     'secret_created' => 'シークレット作成完了',
@@ -542,7 +546,7 @@ return [
 
     // Rate limiting & Captcha
     'rate_limit_exceeded' => 'リクエストが多すぎます。ブラウザの検証中です。お待ちください。',
-    'pow_computing' => 'ブラウザを検証中…',
+    'pow_computing' => '不正利用チェック中（追跡なし）…',
     'pow_failed' => '検証に失敗しました。もう一度お試しください。',
     'pow_timeout' => '検証がタイムアウトしました。もう一度お試しください。',
     'daily_limit_exceeded' => '1日の上限に達しました。明日もう一度お試しください。',

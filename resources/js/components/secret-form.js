@@ -37,6 +37,9 @@ export default () => ({
         passphraseUsed: false,
         copied: false,
         keyCopied: false,
+        expireAt: null,
+        linkShared: false,
+        resetArmed: false,
         showQrCode: false,
         qrCodeDataUrl: null,
         qrKeyDataUrl: null,
@@ -45,6 +48,11 @@ export default () => ({
         init() {
             this.$watch('secret', () => this.clearMissingContentError());
             this.$watch('file', () => this.clearMissingContentError());
+            this.$watch('passphrase', () => {
+                if (this.isPassphraseError() && !this.isPassphraseTooShort()) {
+                    this.error = null;
+                }
+            });
         },
 
         getPassphraseStrength() {
@@ -87,9 +95,12 @@ export default () => ({
 
         revealPassphraseCriteria() {
             this.showAdvanced = true;
-            this.$nextTick(() => {
-                document.getElementById('passphrase')?.focus();
-            });
+            this.focusAfterShow('passphraseInput');
+        },
+
+        /** The passphrase error belongs under its field, not in the form-wide alert. */
+        isPassphraseError() {
+            return this.error !== null && this.error === t('crypto_passphrase_too_short');
         },
 
         /** Longueur affichée par le compteur : unités de code UTF-16, comme String.length. */
@@ -300,7 +311,7 @@ export default () => ({
             }
 
             this.clearPow();
-            this.buildShareUrl(data.token, encrypted.keyMaterial, !!passphrase, encrypted.version);
+            this.buildShareUrl(data.token, encrypted.keyMaterial, !!passphrase, data.expire_at);
         },
 
         async submitFile(passphrase) {
@@ -354,10 +365,10 @@ export default () => ({
             }
 
             this.clearPow();
-            this.buildShareUrl(data.token, encrypted.keyMaterial, !!passphrase);
+            this.buildShareUrl(data.token, encrypted.keyMaterial, !!passphrase, data.expire_at);
         },
 
-        buildShareUrl(token, keyMaterial, hasPassphrase) {
+        buildShareUrl(token, keyMaterial, hasPassphrase, expireAt = null) {
             const keyFragment = window.SecretCrypto.buildKeyFragment(keyMaterial);
 
             if (this.splitMode) {
@@ -369,7 +380,39 @@ export default () => ({
             }
 
             this.passphraseUsed = hasPassphrase;
+            this.expireAt = expireAt;
             this.focusAfterShow('successHeading');
+        },
+
+        /** Expiry date and time in the page language and the visitor's time zone, or null if unknown. */
+        expireAtLabel() {
+            const date = this.expireAt ? new Date(this.expireAt) : null;
+
+            if (!date || Number.isNaN(date.getTime())) {
+                return null;
+            }
+
+            return date.toLocaleString(document.documentElement.lang || undefined, {
+                dateStyle: 'medium',
+                timeStyle: 'short',
+            });
+        },
+
+        /** The link or key left the page: copied, or shown or saved as a QR code. */
+        markLinkShared() {
+            this.linkShared = true;
+            this.resetArmed = false;
+        },
+
+        /** Leaving the success state loses the key for good, so an unshared link asks first. */
+        requestReset() {
+            if (!this.linkShared && !this.resetArmed) {
+                this.resetArmed = true;
+
+                return;
+            }
+
+            this.reset();
         },
 
         handlePowChallenge(response, data, encrypted, passphrase) {
@@ -391,9 +434,12 @@ export default () => ({
             try {
                 await copyText(this.shareUrl);
                 this.copied = true;
+                this.error = null;
+                this.markLinkShared();
                 setTimeout(() => this.copied = false, 2000);
             } catch {
                 this.error = t('crypto_clipboard_failed');
+                document.getElementById(this.shareKey ? 'shareUrlSplit' : 'shareUrl')?.select();
             }
         },
 
@@ -401,9 +447,12 @@ export default () => ({
             try {
                 await copyText(this.shareKey);
                 this.keyCopied = true;
+                this.error = null;
+                this.markLinkShared();
                 setTimeout(() => this.keyCopied = false, 2000);
             } catch {
                 this.error = t('crypto_clipboard_failed');
+                document.getElementById('shareKey')?.select();
             }
         },
 
@@ -428,7 +477,9 @@ export default () => ({
                 }
             }
 
+            this.error = null;
             this.showQrCode = true;
+            this.markLinkShared();
         },
 
         async renderQrCode(content) {
@@ -510,6 +561,9 @@ export default () => ({
             this.qrCodeDataUrl = null;
             this.qrKeyDataUrl = null;
             this.maxSecuritySnapshot = null;
+            this.expireAt = null;
+            this.linkShared = false;
+            this.resetArmed = false;
             this.clearPow();
             this.focusAfterShow('secretInput');
         },
