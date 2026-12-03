@@ -92,6 +92,25 @@ function hourlySeries(hourly, key) {
     return Array.from({ length: 24 }, (_, h) => data[h] || 0);
 }
 
+/** Visitors and bots per day, or per hour when the period is today. */
+function pageviewSeries(hourly, daily) {
+    if (hourly) {
+        return {
+            labels: hourLabels(),
+            human: hourlySeries(hourly, 'pageviews_human'),
+            bot: hourlySeries(hourly, 'pageviews_bot'),
+        };
+    }
+
+    const dates = Object.keys(daily || {}).sort();
+
+    return {
+        labels: dates,
+        human: dates.map(d => daily[d]?.human || 0),
+        bot: dates.map(d => daily[d]?.bot || 0),
+    };
+}
+
 function seriesData(hourly, hourlyKey, metrics, metric, labels) {
     return hourly ? hourlySeries(hourly, hourlyKey) : metricData(metrics, metric, labels);
 }
@@ -266,12 +285,8 @@ function updateCharts(data) {
     ]);
 
     // Pageviews daily
-    const daily = data.pageviews.daily;
-    const pvDates = Object.keys(daily).sort();
-    updateLineChart('pageviews', pvDates, [
-        pvDates.map(d => daily[d]?.human || 0),
-        pvDates.map(d => daily[d]?.bot || 0),
-    ]);
+    const pv = pageviewSeries(hourly, data.pageviews.daily);
+    updateLineChart('pageviews', pv.labels, [pv.human, pv.bot]);
 
     // Heatmaps (innerHTML-based, safe to re-render)
     if (data.heatmapCreated) {
@@ -762,15 +777,15 @@ function initDashboard() {
 
     // Pageviews daily
     const daily = data.pageviewsDaily;
-    if (daily && document.getElementById('pageviewsChart')) {
-        const pvDates = Object.keys(daily).sort();
+    if ((daily || hourly) && document.getElementById('pageviewsChart')) {
+        const pv = pageviewSeries(hourly, daily);
         charts.pageviews = new Chart(document.getElementById('pageviewsChart'), {
             type: 'line',
             data: {
-                labels: pvDates,
+                labels: pv.labels,
                 datasets: [
-                    { label: translations.stat_visitors || 'Visitors', data: pvDates.map(d => daily[d]?.human || 0), borderColor: '#8b5cf6', backgroundColor: 'rgba(139, 92, 246, 0.1)', fill: true, tension: 0.3 },
-                    { label: translations.stat_bots || 'Bots', data: pvDates.map(d => daily[d]?.bot || 0), borderColor: '#94a3b8', backgroundColor: 'rgba(148, 163, 184, 0.1)', fill: true, tension: 0.3 }
+                    { label: translations.stat_visitors || 'Visitors', data: pv.human, borderColor: '#8b5cf6', backgroundColor: 'rgba(139, 92, 246, 0.1)', fill: true, tension: 0.3 },
+                    { label: translations.stat_bots || 'Bots', data: pv.bot, borderColor: '#94a3b8', backgroundColor: 'rgba(148, 163, 184, 0.1)', fill: true, tension: 0.3 }
                 ]
             },
             options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } }, scales }

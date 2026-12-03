@@ -182,15 +182,7 @@ class SuperAdminController extends Controller
         return [
             'stats' => $stats,
             'period' => $period,
-            'hourly' => $period === 'today' ? [
-                'created' => $this->stats->getHourlyBreakdown(StatsService::HEATMAP_SECRETS_CREATED, $today),
-                'read' => $this->stats->getHourlyBreakdown(StatsService::HEATMAP_SECRETS_READ, $today),
-                'magic_links_requested' => $this->stats->getHourlyBreakdown(StatsService::MAGIC_LINKS_REQUESTED, $today),
-                'magic_links_used' => $this->stats->getHourlyBreakdown(StatsService::MAGIC_LINKS_USED, $today),
-                'secrets_extended' => $this->stats->getHourlyBreakdown(StatsService::SECRETS_EXTENDED, $today),
-                'errors_4xx' => $this->stats->getHourlyBreakdown(StatsService::HTTP_ERRORS_4XX, $today),
-                'errors_5xx' => $this->stats->getHourlyBreakdown(StatsService::HTTP_ERRORS_5XX, $today),
-            ] : null,
+            'hourly' => $period === 'today' ? $this->hourlyStats($today) : null,
             'heatmapCreated' => $this->stats->getHeatmap(StatsService::HEATMAP_SECRETS_CREATED, $startDate),
             'heatmapRead' => $this->stats->getHeatmap(StatsService::HEATMAP_SECRETS_READ, $startDate),
             'avgFirstReadDelay' => $this->stats->getAverageFirstReadDelay($startDate),
@@ -212,6 +204,26 @@ class SuperAdminController extends Controller
             ],
             'responseTime' => $this->stats->getResponseTimeP95($startDate),
             'avgSecretSize' => $this->stats->getAverageSecretSize($startDate),
+        ];
+    }
+
+    /**
+     * @return array<string, array<int, int>>
+     */
+    private function hourlyStats(string $today): array
+    {
+        $pageviews = $this->stats->getHourlyPageviews($today);
+
+        return [
+            'created' => $this->stats->getHourlyBreakdown(StatsService::HEATMAP_SECRETS_CREATED, $today),
+            'read' => $this->stats->getHourlyBreakdown(StatsService::HEATMAP_SECRETS_READ, $today),
+            'magic_links_requested' => $this->stats->getHourlyBreakdown(StatsService::MAGIC_LINKS_REQUESTED, $today),
+            'magic_links_used' => $this->stats->getHourlyBreakdown(StatsService::MAGIC_LINKS_USED, $today),
+            'secrets_extended' => $this->stats->getHourlyBreakdown(StatsService::SECRETS_EXTENDED, $today),
+            'errors_4xx' => $this->stats->getHourlyBreakdown(StatsService::HTTP_ERRORS_4XX, $today),
+            'errors_5xx' => $this->stats->getHourlyBreakdown(StatsService::HTTP_ERRORS_5XX, $today),
+            'pageviews_human' => $pageviews['human'],
+            'pageviews_bot' => $pageviews['bot'],
         ];
     }
 }

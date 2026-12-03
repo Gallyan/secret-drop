@@ -55,9 +55,45 @@ class SuperAdminDashboardTest extends TestCase
         $this->assertSame(3, $hourly['created'][14]);
         $this->assertSame(0, $hourly['created'][13]);
 
-        foreach (['read', 'magic_links_requested', 'magic_links_used', 'secrets_extended', 'errors_4xx', 'errors_5xx'] as $series) {
+        foreach (['read', 'magic_links_requested', 'magic_links_used', 'secrets_extended', 'errors_4xx', 'errors_5xx', 'pageviews_human', 'pageviews_bot'] as $series) {
             $this->assertCount(24, $hourly[$series], "La série {$series} doit couvrir 24 heures");
         }
+    }
+
+    /** Vérifie que la période today ventile aussi les visites par heure, humains et robots séparés. */
+    public function testTodayPeriodBreaksPageviewsDownByHour(): void
+    {
+        Storage::fake('secrets');
+        $this->travelTo('2026-09-15 16:00:00');
+
+        $pageview = fn (string $date, int $hour, bool $isBot, string $country, int $count): array => [
+            'date' => $date,
+            'page' => 'home',
+            'is_bot' => $isBot,
+            'hour' => $hour,
+            'country' => $country,
+            'locale' => 'fr',
+            'count' => $count,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ];
+
+        DB::table('stats_pageviews')->insert([
+            $pageview('2026-09-15', 9, false, 'FR', 4),
+            $pageview('2026-09-15', 9, false, 'BE', 2),
+            $pageview('2026-09-15', 9, true, '', 7),
+            $pageview('2026-09-15', 15, false, 'FR', 1),
+            $pageview('2026-09-14', 9, false, 'FR', 50),
+        ]);
+
+        $response = $this->withSession($this->superAdminSession())->get('/fr/superadmin/dashboard?period=today');
+
+        $hourly = $response->viewData('hourly');
+        $this->assertSame(6, $hourly['pageviews_human'][9]);
+        $this->assertSame(1, $hourly['pageviews_human'][15]);
+        $this->assertSame(0, $hourly['pageviews_human'][10]);
+        $this->assertSame(7, $hourly['pageviews_bot'][9]);
+        $this->assertSame(0, $hourly['pageviews_bot'][15]);
     }
 
     /** Vérifie que les autres périodes conservent l'affichage par jour. */

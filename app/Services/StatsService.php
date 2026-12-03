@@ -197,6 +197,34 @@ class StatsService
     }
 
     /**
+     * Hourly breakdown of pageviews for a single day, humans and bots apart, in UTC.
+     *
+     * @return array{
+     *     human: array<int, int>,
+     *     bot: array<int, int>
+     * }
+     */
+    public function getHourlyPageviews(string $date): array
+    {
+        $breakdown = [
+            'human' => array_fill(0, 24, 0),
+            'bot' => array_fill(0, 24, 0),
+        ];
+
+        $rows = DB::table('stats_pageviews')
+            ->select('hour', 'is_bot', DB::raw('SUM(count) as total'))
+            ->where('date', $date)
+            ->groupBy('hour', 'is_bot')
+            ->get();
+
+        foreach ($rows as $row) {
+            $breakdown[$row->is_bot ? 'bot' : 'human'][(int) $row->hour] = self::asInt($row->total);
+        }
+
+        return $breakdown;
+    }
+
+    /**
      * Hourly breakdown of a heatmap metric for a single day, in UTC.
      *
      * @return array<int, int>
