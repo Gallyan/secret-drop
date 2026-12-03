@@ -77,6 +77,7 @@ return [
     'show_qr_code' => 'إظهار رمز QR',
     'hide_qr_code' => 'إخفاء رمز QR',
     'download_qr_code' => 'تحميل رمز QR',
+    'btn_download' => 'تحميل',
     'qr_code_hint' => 'امسح رمز QR هذا لفتح رابط المشاركة على جهاز آخر.',
     'qr_code_alt' => 'رمز QR يحتوي على رابط المشاركة',
     'qr_code_key_alt' => 'رمز QR يحتوي على مفتاح فك التشفير',

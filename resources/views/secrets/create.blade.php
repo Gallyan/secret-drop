@@ -532,11 +532,11 @@
 
                                 {{-- Split mode: link and key never share a QR code --}}
                                 <div x-show="shareKey" class="flex flex-col items-center gap-4">
-                                    <div class="flex flex-col items-center gap-6">
-                                        <figure class="flex flex-col items-center gap-2">
-                                            <figcaption id="qr-link-caption" class="text-sm font-medium text-gray-700 dark:text-slate-300">{{ __('messages.share_link_label') }}</figcaption>
-                                            <div class="p-3 bg-white rounded-xl shadow-sm">
-                                                <img :src="qrCodeDataUrl" alt="{{ __('messages.qr_code_alt') }}" width="160" height="160" class="w-40 h-40">
+                                    <div class="grid grid-cols-2 gap-x-4 gap-y-2 w-full max-w-sm">
+                                        <figure class="grid grid-rows-subgrid row-span-3 justify-items-center min-w-0">
+                                            <figcaption id="qr-link-caption" class="text-sm font-medium text-gray-700 dark:text-slate-300 text-center hyphens-auto self-end">{{ __('messages.share_link_label') }}</figcaption>
+                                            <div class="w-full p-2 sm:p-3 bg-white rounded-xl shadow-sm">
+                                                <img :src="qrCodeDataUrl" alt="{{ __('messages.qr_code_alt') }}" width="160" height="160" class="w-full h-auto aspect-square">
                                             </div>
                                             <button
                                                 type="button"
@@ -545,13 +545,13 @@
                                                 class="flex items-center gap-2 px-3 py-2 text-sm text-violet-600 dark:text-violet-400 hover:text-violet-700 dark:hover:text-violet-300 transition cursor-pointer"
                                             >
                                                 <x-icon.download class="w-4 h-4" />
-                                                {{ __('messages.download_qr_code') }}
+                                                {{ __('messages.btn_download') }}
                                             </button>
                                         </figure>
-                                        <figure class="flex flex-col items-center gap-2">
-                                            <figcaption id="qr-key-caption" class="text-sm font-medium text-gray-700 dark:text-slate-300">{{ __('messages.share_key_label') }}</figcaption>
-                                            <div class="p-3 bg-white rounded-xl shadow-sm">
-                                                <img :src="qrKeyDataUrl" alt="{{ __('messages.qr_code_key_alt') }}" width="160" height="160" class="w-40 h-40">
+                                        <figure class="grid grid-rows-subgrid row-span-3 justify-items-center min-w-0">
+                                            <figcaption id="qr-key-caption" class="text-sm font-medium text-gray-700 dark:text-slate-300 text-center hyphens-auto self-end">{{ __('messages.share_key_label') }}</figcaption>
+                                            <div class="w-full p-2 sm:p-3 bg-white rounded-xl shadow-sm">
+                                                <img :src="qrKeyDataUrl" alt="{{ __('messages.qr_code_key_alt') }}" width="160" height="160" class="w-full h-auto aspect-square">
                                             </div>
                                             <button
                                                 type="button"
@@ -560,7 +560,7 @@
                                                 class="flex items-center gap-2 px-3 py-2 text-sm text-violet-600 dark:text-violet-400 hover:text-violet-700 dark:hover:text-violet-300 transition cursor-pointer"
                                             >
                                                 <x-icon.download class="w-4 h-4" />
-                                                {{ __('messages.download_qr_code') }}
+                                                {{ __('messages.btn_download') }}
                                             </button>
                                         </figure>
                                     </div>

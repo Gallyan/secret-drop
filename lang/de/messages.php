@@ -77,6 +77,7 @@ return [
     'show_qr_code' => 'QR-Code anzeigen',
     'hide_qr_code' => 'QR-Code ausblenden',
     'download_qr_code' => 'QR-Code herunterladen',
+    'btn_download' => 'Herunterladen',
     'qr_code_hint' => 'Scannen Sie diesen QR-Code, um den Link auf einem anderen Gerät zu öffnen.',
     'qr_code_alt' => 'QR-Code mit dem Freigabelink',
     'qr_code_key_alt' => 'QR-Code mit dem Entschlüsselungsschlüssel',

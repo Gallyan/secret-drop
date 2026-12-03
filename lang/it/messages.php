@@ -77,6 +77,7 @@ return [
     'show_qr_code' => 'Mostra codice QR',
     'hide_qr_code' => 'Nascondi codice QR',
     'download_qr_code' => 'Scarica codice QR',
+    'btn_download' => 'Scarica',
     'qr_code_hint' => 'Scansiona questo codice QR per aprire il link su un altro dispositivo.',
     'qr_code_alt' => 'Codice QR contenente il link di condivisione',
     'qr_code_key_alt' => 'Codice QR contenente la chiave di decrittazione',

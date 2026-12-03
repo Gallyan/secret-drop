@@ -77,6 +77,7 @@ return [
     'show_qr_code' => 'QR 코드 표시',
     'hide_qr_code' => 'QR 코드 숨기기',
     'download_qr_code' => 'QR 코드 다운로드',
+    'btn_download' => '다운로드',
     'qr_code_hint' => '이 QR 코드를 스캔하여 다른 기기에서 공유 링크를 열 수 있습니다.',
     'qr_code_alt' => '공유 링크가 포함된 QR 코드',
     'qr_code_key_alt' => '복호화 키가 포함된 QR 코드',

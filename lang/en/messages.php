@@ -77,6 +77,7 @@ return [
     'show_qr_code' => 'Show QR code',
     'hide_qr_code' => 'Hide QR code',
     'download_qr_code' => 'Download QR code',
+    'btn_download' => 'Download',
     'qr_code_hint' => 'Scan this QR code to open the share link on another device.',
     'qr_code_alt' => 'QR code containing the share link',
     'qr_code_key_alt' => 'QR code containing the decryption key',

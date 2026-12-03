@@ -77,6 +77,7 @@ return [
     'show_qr_code' => 'QR-code tonen',
     'hide_qr_code' => 'QR-code verbergen',
     'download_qr_code' => 'QR-code downloaden',
+    'btn_download' => 'Downloaden',
     'qr_code_hint' => 'Scan deze QR-code om de deellink op een ander apparaat te openen.',
     'qr_code_alt' => 'QR-code met de deellink',
     'qr_code_key_alt' => 'QR-code met de ontsleutelingssleutel',

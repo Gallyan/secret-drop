@@ -77,6 +77,7 @@ return [
     'show_qr_code' => 'QRコードを表示',
     'hide_qr_code' => 'QRコードを隠す',
     'download_qr_code' => 'QRコードをダウンロード',
+    'btn_download' => 'ダウンロード',
     'qr_code_hint' => 'このQRコードをスキャンして、別のデバイスで共有リンクを開きます。',
     'qr_code_alt' => '共有リンクを含むQRコード',
     'qr_code_key_alt' => '復号化キーを含むQRコード',
