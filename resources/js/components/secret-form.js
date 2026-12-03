@@ -241,8 +241,9 @@ export default () => ({
 
         removeFile() {
             this.file = null;
-            // Reset file input
-            const input = document.getElementById('file-input');
+
+            // Choosing the same file again must still fire a change event
+            const input = document.getElementById('fileInput');
             if (input) {
                 input.value = '';
             }

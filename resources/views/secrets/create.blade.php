@@ -162,7 +162,7 @@
                                 </div>
                                 <button
                                     type="button"
-                                    @click="file = null"
+                                    @click="removeFile()"
                                     aria-label="{{ __('messages.a11y_remove_file') }}"
                                     class="p-2 text-gray-400 hover:text-red-500 dark:text-slate-400 dark:hover:text-red-400 transition cursor-pointer"
                                 >

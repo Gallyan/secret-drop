@@ -813,4 +813,18 @@ describe('secretForm', () => {
             expect(form.file).toBeNull();
         });
     });
+
+    describe('retrait du fichier', () => {
+        it('vide aussi le sélecteur pour pouvoir reprendre le même fichier', () => {
+            document.body.innerHTML = '<input id="fileInput" type="file">';
+            const input = document.getElementById('fileInput');
+            Object.defineProperty(input, 'value', { value: 'C:\\fakepath\\cle.pem', writable: true });
+            const form = createForm({ mode: 'file', file: new File(['x'], 'cle.pem') });
+
+            form.removeFile();
+
+            expect(form.file).toBeNull();
+            expect(input.value).toBe('');
+        });
+    });
 });
