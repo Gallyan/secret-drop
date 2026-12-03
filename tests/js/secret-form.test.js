@@ -460,5 +460,41 @@ describe('secretForm', () => {
             expect(form.splitMode).toBe(false);
             expect(form.passphraseUsed).toBe(false);
         });
+
+        describe('focus une fois le bloc affiché', () => {
+            beforeEach(() => {
+                vi.useFakeTimers();
+            });
+
+            afterEach(() => {
+                vi.useRealTimers();
+            });
+
+            it('place le focus sur le titre de succès au tour où Alpine l’affiche', () => {
+                const successHeading = { focus: vi.fn() };
+                const form = createForm({ $refs: { successHeading } });
+
+                form.buildShareUrl('tok123', keyMaterial, false);
+
+                expect(successHeading.focus).not.toHaveBeenCalled();
+
+                vi.runAllTimers();
+
+                expect(successHeading.focus).toHaveBeenCalledOnce();
+            });
+
+            it('rend le focus au champ du secret après reset()', () => {
+                const secretInput = { focus: vi.fn() };
+                const form = createForm({ $refs: { secretInput } });
+
+                form.reset();
+
+                expect(secretInput.focus).not.toHaveBeenCalled();
+
+                vi.runAllTimers();
+
+                expect(secretInput.focus).toHaveBeenCalledOnce();
+            });
+        });
     });
 });

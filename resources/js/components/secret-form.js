@@ -354,6 +354,7 @@ export default () => ({
             }
 
             this.passphraseUsed = hasPassphrase;
+            this.focusAfterShow('successHeading');
         },
 
         handlePowChallenge(response, data, encrypted, passphrase) {
@@ -479,6 +480,19 @@ export default () => ({
             this.showQrCode = false;
             this.qrCodeDataUrl = null;
             this.clearPow();
+            this.focusAfterShow('secretInput');
+        },
+
+        /**
+         * Alpine révèle un bloc x-show à l'image suivante (requestAnimationFrame, ou setTimeout
+         * si l'onglet est caché), après $nextTick : le focus doit attendre ce même tour.
+         */
+        focusAfterShow(refName) {
+            this.$nextTick(() => {
+                const schedule = document.visibilityState === 'visible' ? requestAnimationFrame : setTimeout;
+
+                schedule(() => this.$refs?.[refName]?.focus());
+            });
         },
 
         async applyMaxSecurity() {

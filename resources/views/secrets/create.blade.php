@@ -104,6 +104,7 @@
                             <div class="relative h-28">
                                 <textarea
                                     id="secret"
+                                    x-ref="secretInput"
                                     spellcheck="false"
                                     autocorrect="off"
                                     autocapitalize="off"
@@ -399,7 +400,7 @@
                             <div class="logo-icon inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-linear-to-br from-emerald-500/0 to-emerald-600 mb-4 transition-colors" style="--accent-rgb: 16, 185, 129" aria-hidden="true">
                                 <x-icon.check class="w-7 h-7 text-white" />
                             </div>
-                            <h2 class="text-xl font-semibold text-gray-900 dark:text-white transition-colors">{{ __('messages.secret_created') }}</h2>
+                            <h2 x-ref="successHeading" tabindex="-1" class="text-xl font-semibold text-gray-900 dark:text-white transition-colors focus:outline-none">{{ __('messages.secret_created') }}</h2>
                             <p class="mt-1 text-sm text-gray-500 dark:text-slate-400 transition-colors">{{ __('messages.share_link_instruction') }}</p>
                         </div>
 
