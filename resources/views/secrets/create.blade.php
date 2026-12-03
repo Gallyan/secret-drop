@@ -14,7 +14,9 @@
         >
             <div class="grid lg:grid-cols-2">
                 {{-- Left: Branding & Value Proposition --}}
-                <div class="p-6 md:p-8 lg:p-12 flex flex-col justify-center md:bg-linear-to-br md:from-violet-600/5 md:to-indigo-600/5 md:dark:from-violet-600/10 md:dark:to-indigo-600/10 md:border-b lg:border-b-0 lg:border-r md:border-gray-200 md:dark:border-slate-700/50 transition-colors">
+                {{-- On phones the details move below the form, so the tool fits in the first screen --}}
+                <div class="max-md:contents p-6 md:p-8 lg:p-12 flex flex-col justify-center md:bg-linear-to-br md:from-violet-600/5 md:to-indigo-600/5 md:dark:from-violet-600/10 md:dark:to-indigo-600/10 md:border-b lg:border-b-0 lg:border-r md:border-gray-200 md:dark:border-slate-700/50 transition-colors">
+                    <div class="max-md:order-1 max-md:px-6 max-md:pt-6">
                     <div class="flex items-center gap-4 mb-4">
                         <div class="logo-icon flex items-center justify-center w-14 h-14 rounded-2xl bg-linear-to-br from-violet-500/0 to-indigo-600 shrink-0" aria-hidden="true">
                             <x-icon.lock class="w-7 h-7 text-white" />
@@ -27,6 +29,9 @@
                     <p class="text-lg font-medium text-gray-900 dark:text-white mb-2 transition-colors">
                         {{ __('messages.home_hook') }}
                     </p>
+                    </div>
+
+                    <div class="max-md:order-3 max-md:mx-6 max-md:py-6 max-md:border-t border-gray-200 dark:border-slate-700/50">
                     <p class="text-gray-600 dark:text-slate-400 mb-8 transition-colors">
                         {{ __('messages.home_answer_target') }}
                     </p>
@@ -55,10 +60,11 @@
                             {{ __('messages.faq_see_how') }} <span aria-hidden="true" class="inline-block rtl:-scale-x-100">&rarr;</span>
                         </a>
                     </div>
+                    </div>
                 </div>
 
                 {{-- Right: Form --}}
-                <div class="p-6 md:p-8 lg:p-12 flex flex-col justify-center">
+                <div class="max-md:order-2 p-6 md:p-8 lg:p-12 flex flex-col justify-center">
                     {{-- Form --}}
                     <form x-show="!shareUrl" @submit.prevent="handleSubmit" @keydown.ctrl.enter.prevent="handleSubmit()" @keydown.meta.enter.prevent="handleSubmit()" class="space-y-5" autocomplete="off">
                         {{-- Honeypot: invisible to users, bots fill it --}}
