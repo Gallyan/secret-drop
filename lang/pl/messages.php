@@ -80,6 +80,8 @@ return [
     'share_split_instruction' => 'Wyślij link i klucz dwoma różnymi kanałami',
     'warning_link_contains_key' => 'Ten link zawiera klucz deszyfrujący. Udostępnij tylko zamierzonemu odbiorcy.',
     'warning_passphrase_required' => 'Odbiorca będzie musiał podać hasło, aby odszyfrować sekret.',
+    'warning_own_link_counts' => 'Nie otwieraj go sam, żeby sprawdzić: każde otwarcie liczy się jako odczyt.',
+    'warning_own_link_counts_limited' => 'Nie otwieraj go sam, żeby sprawdzić: każde otwarcie liczy się jako odczyt, a po osiągnięciu limitu sekret zostaje zniszczony.',
     'success_admin_hint' => 'Możesz zarządzać tym sekretem (unieważnić, przedłużyć) na stronie :link, która otwiera się w nowej karcie.',
 
     // QR Code
@@ -558,6 +560,7 @@ return [
 
     // Labels
     'label_important' => 'Ważne:',
+    'label_good_to_know' => 'Warto wiedzieć:',
     'label_note' => 'Uwaga:',
 
     // Passphrase strength criteria

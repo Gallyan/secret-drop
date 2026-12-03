@@ -465,6 +465,11 @@
                                 <p class="text-xs text-amber-700 dark:text-amber-300" x-show="passphraseUsed">
                                     <strong>{{ __('messages.label_important') }}</strong> {{ __('messages.warning_passphrase_required') }}
                                 </p>
+                                <p class="text-xs text-amber-700 dark:text-amber-300 mt-1">
+                                    <strong>{{ __('messages.label_good_to_know') }}</strong>
+                                    <span x-show="!maxViews">{{ __('messages.warning_own_link_counts') }}</span>
+                                    <span x-show="maxViews">{{ __('messages.warning_own_link_counts_limited') }}</span>
+                                </p>
                             </div>
                         </div>
 
@@ -526,6 +531,11 @@
                                 </p>
                                 <p class="text-xs text-amber-700 dark:text-amber-300 mt-1" x-show="passphraseUsed">
                                     {{ __('messages.warning_passphrase_required') }}
+                                </p>
+                                <p class="text-xs text-amber-700 dark:text-amber-300 mt-1">
+                                    <strong>{{ __('messages.label_good_to_know') }}</strong>
+                                    <span x-show="!maxViews">{{ __('messages.warning_own_link_counts') }}</span>
+                                    <span x-show="maxViews">{{ __('messages.warning_own_link_counts_limited') }}</span>
                                 </p>
                             </div>
                         </div>

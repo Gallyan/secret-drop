@@ -80,6 +80,8 @@ return [
     'share_split_instruction' => 'Senden Sie Link und Schlüssel über zwei verschiedene Kanäle',
     'warning_link_contains_key' => 'Dieser Link enthält den Entschlüsselungsschlüssel. Teilen Sie ihn nur mit dem beabsichtigten Empfänger.',
     'warning_passphrase_required' => 'Der Empfänger muss die Geheimphrase eingeben, um das Geheimnis zu entschlüsseln.',
+    'warning_own_link_counts' => 'Öffnen Sie ihn nicht selbst zum Testen: Jedes Öffnen zählt als Abruf.',
+    'warning_own_link_counts_limited' => 'Öffnen Sie ihn nicht selbst zum Testen: Jedes Öffnen zählt als Abruf, und das Geheimnis wird gelöscht, sobald das Limit erreicht ist.',
     'success_admin_hint' => 'Sie können dieses Geheimnis auf der Seite :link verwalten (widerrufen, verlängern); sie öffnet sich in einem neuen Tab.',
 
     // QR Code
@@ -558,6 +560,7 @@ return [
 
     // Labels
     'label_important' => 'Wichtig:',
+    'label_good_to_know' => 'Gut zu wissen:',
     'label_note' => 'Hinweis:',
 
     // Passphrase strength criteria

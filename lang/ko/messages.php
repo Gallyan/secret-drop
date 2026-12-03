@@ -80,6 +80,8 @@ return [
     'share_split_instruction' => '링크와 키를 서로 다른 경로로 보내세요',
     'warning_link_contains_key' => '이 링크에는 복호화 키가 포함되어 있습니다. 의도한 수신자에게만 공유하세요.',
     'warning_passphrase_required' => '수신자는 비밀을 복호화하기 위해 암호문구를 입력해야 합니다.',
+    'warning_own_link_counts' => '테스트하려고 직접 열지 마세요. 열 때마다 조회 1회로 계산됩니다.',
+    'warning_own_link_counts_limited' => '테스트하려고 직접 열지 마세요. 열 때마다 조회 1회로 계산되며, 한도에 도달하면 비밀이 삭제됩니다.',
     'success_admin_hint' => ':link 페이지에서 이 비밀을 관리(취소, 연장)할 수 있습니다. 새 탭에서 열립니다.',
 
     // QR Code
@@ -558,6 +560,7 @@ return [
 
     // Labels
     'label_important' => '중요:',
+    'label_good_to_know' => '알아두세요:',
     'label_note' => '참고:',
 
     // Passphrase strength criteria

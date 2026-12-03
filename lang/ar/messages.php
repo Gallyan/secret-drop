@@ -80,6 +80,8 @@ return [
     'share_split_instruction' => 'أرسل الرابط والمفتاح عبر قناتين مختلفتين',
     'warning_link_contains_key' => 'يحتوي هذا الرابط على مفتاح فك التشفير. شاركه فقط مع المستلم.',
     'warning_passphrase_required' => 'سيحتاج المستلم إلى إدخال عبارة المرور لفك تشفير السر.',
+    'warning_own_link_counts' => 'لا تفتحه بنفسك لتجربته: كل فتح يُحتسب قراءة.',
+    'warning_own_link_counts_limited' => 'لا تفتحه بنفسك لتجربته: كل فتح يُحتسب قراءة، ويُحذف السر عند بلوغ الحد.',
     'success_admin_hint' => 'يمكنك إدارة هذا السر (إلغاء، تمديد) من صفحة :link، التي تُفتح في علامة تبويب جديدة.',
 
     // QR Code
@@ -558,6 +560,7 @@ return [
 
     // Labels
     'label_important' => 'مهم:',
+    'label_good_to_know' => 'للعلم:',
     'label_note' => 'ملاحظة:',
 
     // Passphrase strength criteria

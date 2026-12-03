@@ -80,6 +80,8 @@ return [
     'share_split_instruction' => 'リンクとキーは別々の経路で送ってください',
     'warning_link_contains_key' => 'このリンクには復号化キーが含まれています。意図した受信者のみに共有してください。',
     'warning_passphrase_required' => '受信者はシークレットを復号化するためにパスフレーズを入力する必要があります。',
+    'warning_own_link_counts' => 'テストのためにご自身で開かないでください。開くたびに1回の閲覧として数えられます。',
+    'warning_own_link_counts_limited' => 'テストのためにご自身で開かないでください。開くたびに1回の閲覧として数えられ、上限に達するとシークレットは削除されます。',
     'success_admin_hint' => 'このシークレットは :link ページで管理（取り消し、延長）できます。新しいタブで開きます。',
 
     // QR Code
@@ -558,6 +560,7 @@ return [
 
     // Labels
     'label_important' => '重要：',
+    'label_good_to_know' => 'ご注意：',
     'label_note' => '注：',
 
     // Passphrase strength criteria

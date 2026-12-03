@@ -80,6 +80,8 @@ return [
     'share_split_instruction' => 'Stuur de link en de sleutel via twee verschillende kanalen',
     'warning_link_contains_key' => 'Deze link bevat de ontsleutelingssleutel. Deel alleen met de beoogde ontvanger.',
     'warning_passphrase_required' => 'De ontvanger moet de wachtwoordzin invoeren om het geheim te ontsleutelen.',
+    'warning_own_link_counts' => 'Open hem niet zelf om te testen: elke keer openen telt als een leesbeurt.',
+    'warning_own_link_counts_limited' => 'Open hem niet zelf om te testen: elke keer openen telt als een leesbeurt, en het geheim wordt vernietigd zodra de limiet is bereikt.',
     'success_admin_hint' => 'U kunt dit geheim beheren (intrekken, verlengen) via de pagina :link, die in een nieuw tabblad opent.',
 
     // QR Code
@@ -558,6 +560,7 @@ return [
 
     // Labels
     'label_important' => 'Belangrijk:',
+    'label_good_to_know' => 'Goed om te weten:',
     'label_note' => 'Opmerking:',
 
     // Passphrase strength criteria

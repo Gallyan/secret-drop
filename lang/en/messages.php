@@ -80,6 +80,8 @@ return [
     'share_split_instruction' => 'Send the link and the key through two different channels',
     'warning_link_contains_key' => 'This link contains the decryption key. Only share it with the intended recipient.',
     'warning_passphrase_required' => 'The recipient will need to enter the passphrase to decrypt the secret.',
+    'warning_own_link_counts' => 'Don’t open it yourself to test it: every opening counts as a read.',
+    'warning_own_link_counts_limited' => 'Don’t open it yourself to test it: every opening counts as a read, and the secret is destroyed once the limit is reached.',
     'success_admin_hint' => 'You can manage this secret (revoke, extend) from the :link page, which opens in a new tab.',
 
     // QR Code
@@ -557,6 +559,7 @@ return [
 
     // Labels
     'label_important' => 'Important:',
+    'label_good_to_know' => 'Good to know:',
     'label_note' => 'Note:',
 
     // Passphrase strength criteria
