@@ -214,13 +214,13 @@
                         </div>
 
                         {{-- Collapsible options --}}
-                        <div class="grid grid-cols-2 gap-4 items-center">
+                        <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
                             <button
                                 type="button"
                                 @click="showAdvanced = !showAdvanced"
                                 :aria-expanded="showAdvanced"
                                 aria-controls="advancedOptions"
-                                class="flex items-center gap-2 text-sm text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white transition cursor-pointer"
+                                class="flex items-center gap-2 whitespace-nowrap text-sm text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white transition cursor-pointer"
                             >
                                 <x-icon.chevron-right class="w-4 h-4 transition-transform rtl:-scale-x-100" x-bind:class="{ 'rotate-90': showAdvanced }" />
                                 {{ __('messages.advanced_options') }}
@@ -231,7 +231,7 @@
                                 type="button"
                                 @click="toggleMaxSecurity()"
                                 :aria-pressed="isMaxSecurity() ? 'true' : 'false'"
-                                class="flex items-center justify-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-xl transition cursor-pointer"
+                                class="ms-auto flex items-center justify-center gap-1.5 whitespace-nowrap text-xs font-medium px-3 py-1.5 rounded-xl transition cursor-pointer"
                                 :class="isMaxSecurity() ? 'bg-amber-500/15 text-amber-800 dark:text-amber-200 ring-1 ring-inset ring-amber-500/50 hover:bg-amber-500/25' : 'bg-amber-500 text-amber-950 hover:bg-amber-400 shadow-sm hover:shadow'"
                             >
                                 <x-icon.shield-check />
