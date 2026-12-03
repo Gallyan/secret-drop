@@ -226,14 +226,31 @@
                                 {{ __('messages.advanced_options') }}
                             </button>
 
-                            {{-- Max security CTA --}}
+                            {{-- Max security CTA: loud on purpose, it invites visitors to watch the strict settings apply --}}
                             <button
                                 type="button"
-                                @click="applyMaxSecurity()"
-                                class="flex items-center justify-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-xl bg-amber-500 dark:bg-amber-500 text-amber-950 hover:bg-amber-400 dark:hover:bg-amber-400 shadow-sm hover:shadow transition cursor-pointer"
+                                @click="toggleMaxSecurity()"
+                                :aria-pressed="isMaxSecurity() ? 'true' : 'false'"
+                                class="flex items-center justify-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-xl transition cursor-pointer"
+                                :class="isMaxSecurity() ? 'bg-amber-500/15 text-amber-800 dark:text-amber-200 ring-1 ring-inset ring-amber-500/50 hover:bg-amber-500/25' : 'bg-amber-500 text-amber-950 hover:bg-amber-400 shadow-sm hover:shadow'"
                             >
                                 <x-icon.shield-check />
-                                {{ __('messages.max_security') }}
+                                <span x-text="isMaxSecurity() ? '{{ __('messages.max_security_on') }}' : '{{ __('messages.max_security') }}'">{{ __('messages.max_security') }}</span>
+                            </button>
+                        </div>
+
+                        {{-- What max security changed, and how to go back --}}
+                        <div x-show="isMaxSecurity()" x-cloak class="-mt-1 flex items-start justify-between gap-3 p-3 bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/20 rounded-xl text-xs">
+                            <p role="status" class="text-amber-800 dark:text-amber-200">
+                                <span class="font-medium">{{ __('messages.max_security_summary', ['expiration' => __('messages.expiration_'.array_key_first(config('secrets.expirations')))]) }}</span>
+                                <span class="block mt-0.5 text-amber-700 dark:text-amber-300">{{ __('messages.max_security_tip') }}</span>
+                            </p>
+                            <button
+                                type="button"
+                                @click="undoMaxSecurity()"
+                                class="shrink-0 font-medium text-amber-800 dark:text-amber-200 underline underline-offset-2 hover:no-underline cursor-pointer"
+                            >
+                                {{ __('messages.max_security_undo') }}
                             </button>
                         </div>
 
@@ -379,7 +396,7 @@
                         {{-- Submit button (always visible, changes state for PoW) --}}
                         <x-btn-primary
                             type="submit"
-                            x-bind:disabled="isSubmitting || powSolving || (mode === 'text' && !secret.trim()) || (mode === 'file' && !file)"
+                            x-bind:disabled="isSubmitting || powSolving"
                             class="w-full"
                         >
                             <span x-show="!isSubmitting && !powSolving">{{ __('messages.btn_encrypt') }}</span>

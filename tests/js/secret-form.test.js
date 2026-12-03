@@ -562,4 +562,89 @@ describe('secretForm', () => {
             expect(form.error).toBe('QR_FAILED');
         });
     });
+
+    describe('validation avant chiffrement', () => {
+        it('signale le secret manquant sans passer en chiffrement et rend le focus au champ', async () => {
+            vi.useFakeTimers();
+            const secretInput = { focus: vi.fn() };
+            const form = createForm({ secret: '', $refs: { secretInput } });
+
+            await form.handleSubmit();
+            vi.runAllTimers();
+            vi.useRealTimers();
+
+            expect(form.isSubmitting).toBe(false);
+            expect(global.fetch).not.toHaveBeenCalled();
+            expect(form.error).toBe(TRANSLATIONS.crypto_enter_secret);
+            expect(secretInput.focus).toHaveBeenCalledOnce();
+        });
+
+        it('efface l’erreur de contenu manquant dès que le contenu arrive, mais pas les autres erreurs', () => {
+            const form = createForm({ error: TRANSLATIONS.crypto_enter_secret });
+
+            form.clearMissingContentError();
+            expect(form.error).toBeNull();
+
+            form.error = TRANSLATIONS.crypto_creation_error;
+            form.clearMissingContentError();
+            expect(form.error).toBe(TRANSLATIONS.crypto_creation_error);
+        });
+    });
+
+    describe('sécurité max', () => {
+        function formWithExpirations(overrides = {}) {
+            const form = createForm(overrides);
+
+            form.$el.innerHTML = '<select x-model="expiration"><option value="1h"></option><option value="7d"></option></select>';
+
+            return form;
+        }
+
+        beforeEach(() => {
+            vi.useFakeTimers();
+        });
+
+        afterEach(() => {
+            vi.useRealTimers();
+        });
+
+        it('applique 1 lecture, l’expiration la plus courte et le mode séparé, puis se déclare active', async () => {
+            const form = formWithExpirations();
+
+            const applying = form.toggleMaxSecurity();
+            expect(form.isMaxSecurity()).toBe(false);
+
+            await vi.runAllTimersAsync();
+            await applying;
+
+            expect(form.maxViews).toBe(1);
+            expect(form.expiration).toBe('1h');
+            expect(form.splitMode).toBe(true);
+            expect(form.isMaxSecurity()).toBe(true);
+        });
+
+        it('restaure les réglages précédents au second clic', async () => {
+            const form = formWithExpirations({ maxViews: 5, expiration: '7d', splitMode: false });
+
+            form.toggleMaxSecurity();
+            await vi.runAllTimersAsync();
+
+            form.toggleMaxSecurity();
+
+            expect(form.maxViews).toBe(5);
+            expect(form.expiration).toBe('7d');
+            expect(form.splitMode).toBe(false);
+            expect(form.isMaxSecurity()).toBe(false);
+        });
+
+        it('ne se déclare plus active dès qu’un réglage est modifié à la main', async () => {
+            const form = formWithExpirations();
+
+            form.toggleMaxSecurity();
+            await vi.runAllTimersAsync();
+            form.maxViews = 3;
+
+            expect(form.isMaxSecurity()).toBe(false);
+        });
+    });
 });

@@ -40,6 +40,12 @@ export default () => ({
         showQrCode: false,
         qrCodeDataUrl: null,
         qrKeyDataUrl: null,
+        maxSecuritySnapshot: null,
+
+        init() {
+            this.$watch('secret', () => this.clearMissingContentError());
+            this.$watch('file', () => this.clearMissingContentError());
+        },
 
         getPassphraseStrength() {
             const passphrase = this.trimmedPassphrase();
@@ -209,6 +215,12 @@ export default () => ({
 
         async handleSubmit() {
             this.error = null;
+
+            if (this.isContentMissing()) {
+                this.error = this.missingContentError();
+                this.focusAfterShow('secretInput');
+                return;
+            }
 
             if (this.isPassphraseTooShort()) {
                 this.error = t('crypto_passphrase_too_short');
@@ -495,6 +507,7 @@ export default () => ({
             this.showQrCode = false;
             this.qrCodeDataUrl = null;
             this.qrKeyDataUrl = null;
+            this.maxSecuritySnapshot = null;
             this.clearPow();
             this.focusAfterShow('secretInput');
         },
@@ -511,16 +524,69 @@ export default () => ({
             });
         },
 
+        isContentMissing() {
+            return this.mode === 'text'
+                ? !this.secret.trim()
+                : this.file === null;
+        },
+
+        missingContentError() {
+            return this.mode === 'text'
+                ? t('crypto_enter_secret')
+                : t('crypto_select_file');
+        },
+
+        clearMissingContentError() {
+            if (this.error === t('crypto_enter_secret') || this.error === t('crypto_select_file')) {
+                this.error = null;
+            }
+        },
+
+        shortestExpiration() {
+            const firstOption = this.$el.querySelector('select[x-model="expiration"] option');
+
+            return firstOption ? firstOption.value : '1h';
+        },
+
+        isMaxSecurity() {
+            return this.maxViews === 1
+                && this.expiration === this.shortestExpiration()
+                && this.splitMode;
+        },
+
+        toggleMaxSecurity() {
+            if (this.isMaxSecurity()) {
+                this.undoMaxSecurity();
+                return;
+            }
+
+            this.applyMaxSecurity();
+        },
+
+        undoMaxSecurity() {
+            const previous = this.maxSecuritySnapshot ?? { maxViews: null, expiration: '7d', splitMode: false };
+
+            this.maxViews = previous.maxViews;
+            this.expiration = previous.expiration;
+            this.splitMode = previous.splitMode;
+            this.maxSecuritySnapshot = null;
+        },
+
         async applyMaxSecurity() {
             const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+            this.maxSecuritySnapshot = {
+                maxViews: this.maxViews,
+                expiration: this.expiration,
+                splitMode: this.splitMode,
+            };
 
             // Step 1: Set max views to 1
             this.maxViews = 1;
             await delay(150);
 
             // Step 2: Set shortest expiration
-            const firstOption = this.$el.querySelector('select[x-model="expiration"] option');
-            this.expiration = firstOption ? firstOption.value : '1h';
+            this.expiration = this.shortestExpiration();
             await delay(150);
 
             // Step 3: Open advanced options
@@ -533,11 +599,7 @@ export default () => ({
 
             // Step 5: Focus on the appropriate field
             this.$nextTick(() => {
-                const hasContent = this.mode === 'text'
-                    ? this.secret.trim().length > 0
-                    : this.file !== null;
-
-                if (hasContent) {
+                if (!this.isContentMissing()) {
                     document.getElementById('passphrase')?.focus();
                 } else {
                     document.getElementById('secret')?.focus();
