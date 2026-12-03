@@ -92,7 +92,7 @@ function hourlySeries(hourly, key) {
     return Array.from({ length: 24 }, (_, h) => data[h] || 0);
 }
 
-/** Visitors and bots per day, or per hour when the period is today. */
+/** Visitors and bots per day, or per hour when the period is a single day. */
 function pageviewSeries(hourly, daily) {
     if (hourly) {
         return {

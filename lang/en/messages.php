@@ -389,6 +389,7 @@ return [
 
     // Periods
     'period_today' => 'Today',
+    'period_yesterday' => 'Yesterday',
     'period_7d' => 'Last 7 days',
     'period_30d' => 'Last 30 days',
     'period_90d' => 'Last 90 days',

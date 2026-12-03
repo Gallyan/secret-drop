@@ -96,6 +96,45 @@ class SuperAdminDashboardTest extends TestCase
         $this->assertSame(0, $hourly['pageviews_bot'][15]);
     }
 
+    /** Vérifie que la période yesterday se limite à la veille et la ventile par heure. */
+    public function testYesterdayPeriodCoversOnlyThePreviousDay(): void
+    {
+        Storage::fake('secrets');
+        $this->travelTo('2026-09-15 16:00:00');
+
+        foreach (['2026-09-13' => 100, '2026-09-14' => 5, '2026-09-15' => 20] as $date => $count) {
+            DB::table('stats_daily')->insert([
+                'date' => $date,
+                'metric' => 'secrets_created',
+                'count' => $count,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+            DB::table('stats_pageviews')->insert([
+                'date' => $date,
+                'page' => 'home',
+                'is_bot' => false,
+                'hour' => 9,
+                'country' => 'FR',
+                'locale' => 'fr',
+                'count' => $count,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
+
+        $response = $this->withSession($this->superAdminSession())->get('/fr/superadmin/dashboard?period=yesterday');
+
+        $response->assertViewHas('period', 'yesterday');
+        $stats = $response->viewData('stats');
+        $this->assertSame('2026-09-14', $stats['start_date']);
+        $this->assertSame('2026-09-14', $stats['end_date']);
+        $this->assertSame(5, $stats['totals']['secrets_created']);
+        $this->assertSame(5, $response->viewData('pageviews')['total_human']);
+        $this->assertSame(5, $response->viewData('hourly')['pageviews_human'][9]);
+        $response->assertSee('<option value="yesterday" selected>', false);
+    }
+
     /** Vérifie que les autres périodes conservent l'affichage par jour. */
     public function testOtherPeriodsKeepTheDailyBreakdown(): void
     {

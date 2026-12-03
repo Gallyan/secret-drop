@@ -109,7 +109,7 @@ class StatsService
     public function getStats(string $period = '30d'): array
     {
         $days = match ($period) {
-            'today' => 0,
+            'today', 'yesterday' => 0,
             '7d' => 7,
             '30d' => 30,
             '90d' => 90,
@@ -118,13 +118,14 @@ class StatsService
             default => 30,
         };
 
-        $startDate = $days !== null ? now()->subDays($days)->toDateString() : null;
+        $endDate = $period === 'yesterday' ? now()->subDay()->toDateString() : null;
+        $startDate = $endDate ?? ($days !== null ? now()->subDays($days)->toDateString() : null);
 
         $query = DB::table('stats_daily')
             ->select('metric', 'date', 'count')
             ->orderBy('date');
 
-        $this->applyDateFilter($query, $startDate);
+        $this->applyDateFilter($query, $startDate, $endDate);
 
         $stats = [];
         foreach ($query->cursor() as $row) {
@@ -139,22 +140,22 @@ class StatsService
             'period' => $period,
             'days' => $days,
             'start_date' => $firstDate,
-            'end_date' => now()->toDateString(),
+            'end_date' => $endDate ?? now()->toDateString(),
             'metrics' => $stats,
-            'totals' => $this->getTotals($startDate),
+            'totals' => $this->getTotals($startDate, $endDate),
         ];
     }
 
     /**
      * @return array<string, int>
      */
-    public function getTotals(?string $startDate = null): array
+    public function getTotals(?string $startDate = null, ?string $endDate = null): array
     {
         $query = DB::table('stats_daily')
             ->select('metric', DB::raw('SUM(count) as total'))
             ->groupBy('metric');
 
-        $this->applyDateFilter($query, $startDate);
+        $this->applyDateFilter($query, $startDate, $endDate);
 
         return $this->sumByColumn($query, 'metric');
     }
@@ -249,14 +250,14 @@ class StatsService
     /**
      * @return array<int, array<int, int>>
      */
-    public function getHeatmap(string $metric, ?string $startDate = null): array
+    public function getHeatmap(string $metric, ?string $startDate = null, ?string $endDate = null): array
     {
         $query = DB::table('stats_heatmap')
             ->select('day_of_week', 'hour', DB::raw('SUM(count) as total'))
             ->where('metric', $metric)
             ->groupBy('day_of_week', 'hour');
 
-        $this->applyDateFilter($query, $startDate);
+        $this->applyDateFilter($query, $startDate, $endDate);
 
         $data = $query->get()
             ->keyBy(fn ($row) => "{$row->day_of_week}-{$row->hour}");
@@ -276,7 +277,7 @@ class StatsService
     /**
      * @return array<int, int>
      */
-    public function getErrorCodeBreakdown(?string $startDate = null): array
+    public function getErrorCodeBreakdown(?string $startDate = null, ?string $endDate = null): array
     {
         $query = DB::table('stats_daily')
             ->select('metric', DB::raw('SUM(count) as total'))
@@ -285,7 +286,7 @@ class StatsService
             ->groupBy('metric')
             ->orderByDesc('total');
 
-        $this->applyDateFilter($query, $startDate);
+        $this->applyDateFilter($query, $startDate, $endDate);
 
         $result = [];
 
@@ -303,9 +304,9 @@ class StatsService
         $this->increment(self::FIRST_READ_DELAY_COUNT);
     }
 
-    public function getAverageFirstReadDelay(?string $startDate = null): ?float
+    public function getAverageFirstReadDelay(?string $startDate = null, ?string $endDate = null): ?float
     {
-        $totals = $this->getTotals($startDate);
+        $totals = $this->getTotals($startDate, $endDate);
         $total = $totals[self::FIRST_READ_DELAY_TOTAL] ?? 0;
         $count = $totals[self::FIRST_READ_DELAY_COUNT] ?? 0;
 
@@ -316,9 +317,9 @@ class StatsService
         return $total / $count;
     }
 
-    public function getReadRate(?string $startDate = null): ?float
+    public function getReadRate(?string $startDate = null, ?string $endDate = null): ?float
     {
-        $totals = $this->getTotals($startDate);
+        $totals = $this->getTotals($startDate, $endDate);
 
         $created = ($totals[self::SECRETS_CREATED_TEXT] ?? 0)
             + ($totals[self::SECRETS_CREATED_FILE] ?? 0);
@@ -432,11 +433,11 @@ class StatsService
      *     daily: array<string, array{human: int, bot: int}>
      * }
      */
-    public function getPageviews(?string $startDate = null): array
+    public function getPageviews(?string $startDate = null, ?string $endDate = null): array
     {
         $query = DB::table('stats_pageviews');
 
-        $this->applyDateFilter($query, $startDate);
+        $this->applyDateFilter($query, $startDate, $endDate);
 
         $rows = $query->get();
 
@@ -482,7 +483,7 @@ class StatsService
             'by_country' => $byCountry,
             'by_language' => $byLanguage,
             'by_hour' => $byHour,
-            'by_local_hour' => $this->getLocalHours($startDate),
+            'by_local_hour' => $this->getLocalHours($startDate, $endDate),
             'daily' => $daily,
         ];
     }
@@ -492,7 +493,7 @@ class StatsService
      *
      * @return array<string, array{human: int, bot: int}>
      */
-    public function getReferrers(?string $startDate = null): array
+    public function getReferrers(?string $startDate = null, ?string $endDate = null): array
     {
         $query = DB::table('stats_referrers')
             ->select(
@@ -505,7 +506,7 @@ class StatsService
             ->orderBy('referrer_domain')
             ->limit(self::TOP_REFERRERS_LIMIT);
 
-        $this->applyDateFilter($query, $startDate);
+        $this->applyDateFilter($query, $startDate, $endDate);
 
         $byDomain = [];
 
@@ -522,7 +523,7 @@ class StatsService
     /**
      * @return array<string, int>
      */
-    public function getBotStats(?string $startDate = null): array
+    public function getBotStats(?string $startDate = null, ?string $endDate = null): array
     {
         $query = DB::table('stats_bots')
             ->select('bot_name', DB::raw('SUM(count) as total'))
@@ -530,7 +531,7 @@ class StatsService
             ->orderByDesc('total')
             ->orderBy('bot_name');
 
-        $this->applyDateFilter($query, $startDate);
+        $this->applyDateFilter($query, $startDate, $endDate);
 
         return $this->sumByColumn($query, 'bot_name');
     }
@@ -538,14 +539,14 @@ class StatsService
     /**
      * @return array<string, int>
      */
-    public function getDeviceStats(?string $startDate = null): array
+    public function getDeviceStats(?string $startDate = null, ?string $endDate = null): array
     {
         $query = DB::table('stats_devices')
             ->select('device_type', DB::raw('SUM(count) as total'))
             ->groupBy('device_type')
             ->orderByDesc('total');
 
-        $this->applyDateFilter($query, $startDate);
+        $this->applyDateFilter($query, $startDate, $endDate);
 
         return $this->sumByColumn($query, 'device_type');
     }
@@ -553,14 +554,14 @@ class StatsService
     /**
      * @return array<string, array<int, int>>
      */
-    public function getErrorRoutes(?string $startDate = null): array
+    public function getErrorRoutes(?string $startDate = null, ?string $endDate = null): array
     {
         $query = DB::table('stats_error_routes')
             ->select('route', 'status', DB::raw('SUM(count) as total'))
             ->groupBy('route', 'status')
             ->orderByDesc('total');
 
-        $this->applyDateFilter($query, $startDate);
+        $this->applyDateFilter($query, $startDate, $endDate);
 
         $result = [];
 
@@ -596,7 +597,7 @@ class StatsService
      *
      * @return array<string, int>
      */
-    public function getNotFoundPaths(?string $startDate = null): array
+    public function getNotFoundPaths(?string $startDate = null, ?string $endDate = null): array
     {
         $query = DB::table('stats_not_found_paths')
             ->select('path', DB::raw('SUM(count) as total'))
@@ -605,7 +606,7 @@ class StatsService
             ->orderBy('path')
             ->limit(self::TOP_NOT_FOUND_PATHS_LIMIT);
 
-        $this->applyDateFilter($query, $startDate);
+        $this->applyDateFilter($query, $startDate, $endDate);
 
         $paths = [];
 
@@ -655,13 +656,13 @@ class StatsService
      *
      * @return array{p95: float|null, by_group: array<string, float|null>}
      */
-    public function getResponseTimeP95(?string $startDate = null): array
+    public function getResponseTimeP95(?string $startDate = null, ?string $endDate = null): array
     {
         $query = DB::table('stats_response_times')
             ->select('route_group', 'bucket', DB::raw('SUM(count) as total'))
             ->groupBy('route_group', 'bucket');
 
-        $this->applyDateFilter($query, $startDate);
+        $this->applyDateFilter($query, $startDate, $endDate);
 
         $grouped = [];
         $global = [];
@@ -687,9 +688,9 @@ class StatsService
      * @return array{text: float|null, file: float|null}
      * Both averages from aggregated byte counters, so they survive secret purges.
      */
-    public function getAverageSecretSize(?string $startDate = null): array
+    public function getAverageSecretSize(?string $startDate = null, ?string $endDate = null): array
     {
-        $totals = $this->getTotals($startDate);
+        $totals = $this->getTotals($startDate, $endDate);
 
         $textCount = $totals[self::SECRETS_CREATED_TEXT] ?? 0;
         $textBytes = $totals[self::TOTAL_TEXT_SIZE_BYTES] ?? 0;
@@ -708,13 +709,13 @@ class StatsService
     /**
      * @return array<int, int>
      */
-    private function getLocalHours(?string $startDate = null): array
+    private function getLocalHours(?string $startDate = null, ?string $endDate = null): array
     {
         $query = DB::table('stats_local_hours')
             ->select('local_hour', DB::raw('SUM(count) as total'))
             ->groupBy('local_hour');
 
-        $this->applyDateFilter($query, $startDate);
+        $this->applyDateFilter($query, $startDate, $endDate);
 
         $data = $query->pluck('total', 'local_hour');
         $hours = array_fill(0, 24, 0);
@@ -778,10 +779,14 @@ class StatsService
         return (float) array_key_last($buckets);
     }
 
-    private function applyDateFilter(Builder $query, ?string $startDate): void
+    private function applyDateFilter(Builder $query, ?string $startDate, ?string $endDate = null): void
     {
         if ($startDate) {
             $query->where('date', '>=', $startDate);
+        }
+
+        if ($endDate) {
+            $query->where('date', '<=', $endDate);
         }
     }
 }

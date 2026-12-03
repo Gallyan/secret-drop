@@ -389,6 +389,7 @@ return [
 
     // Periods
     'period_today' => 'Vandaag',
+    'period_yesterday' => 'Gisteren',
     'period_7d' => 'Laatste 7 dagen',
     'period_30d' => 'Laatste 30 dagen',
     'period_90d' => 'Laatste 90 dagen',

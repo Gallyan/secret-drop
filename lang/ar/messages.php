@@ -389,6 +389,7 @@ return [
 
     // Periods
     'period_today' => 'اليوم',
+    'period_yesterday' => 'أمس',
     'period_7d' => 'آخر 7 أيام',
     'period_30d' => 'آخر 30 يوماً',
     'period_90d' => 'آخر 90 يوماً',
