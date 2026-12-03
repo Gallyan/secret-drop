@@ -600,7 +600,7 @@ return [
     'val_expiration_required' => 'Die Ablaufdauer ist erforderlich.',
     'val_expiration_in' => 'Die Ablaufdauer ist ungültig.',
     'val_max_views_min' => 'Die Anzahl der Aufrufe muss mindestens 1 betragen.',
-    'val_max_views_max' => 'Die Anzahl der Aufrufe darf 100 nicht überschreiten.',
+    'val_max_views_max' => 'Die Anzahl der Aufrufe darf 1.000.000 nicht überschreiten.',
     'val_email_required' => 'Die E-Mail-Adresse ist erforderlich.',
     'val_email_invalid' => 'Die E-Mail-Adresse ist ungültig.',
     'val_email_max' => 'Die E-Mail-Adresse darf 255 Zeichen nicht überschreiten.',

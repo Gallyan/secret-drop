@@ -600,7 +600,7 @@ return [
     'val_expiration_required' => 'De verloopduur is vereist.',
     'val_expiration_in' => 'De verloopduur is ongeldig.',
     'val_max_views_min' => 'Het aantal weergaven moet minstens 1 zijn.',
-    'val_max_views_max' => 'Het aantal weergaven mag niet meer dan 100 zijn.',
+    'val_max_views_max' => 'Het aantal weergaven mag niet meer dan 1.000.000 zijn.',
     'val_email_required' => 'Het e-mailadres is vereist.',
     'val_email_invalid' => 'Het e-mailadres is niet geldig.',
     'val_email_max' => 'Het e-mailadres mag niet meer dan 255 tekens bevatten.',

@@ -288,13 +288,22 @@ class CreateSecretTest extends TestCase
         ]);
     }
 
-    /** Vérifie que max_views ne peut pas dépasser 100. */
-    public function testRejectsMaxViewsAbove100(): void
+    /** Vérifie qu'un nombre de lectures au-delà de l'ancienne limite de 100 est accepté. */
+    public function testAcceptsMaxViewsAboveTheFormerLimitOf100(): void
     {
-        $response = $this->postJson('/api/secrets', $this->validPayload(['max_views' => 101]));
+        $response = $this->postJson('/api/secrets', $this->validPayload(['max_views' => 500]));
+
+        $response->assertCreated();
+        $this->assertDatabaseHas('secrets', ['max_views' => 500]);
+    }
+
+    /** Vérifie que max_views reste borné pour ne pas dépasser la capacité de la colonne. */
+    public function testRejectsMaxViewsAboveTheCeiling(): void
+    {
+        $response = $this->postJson('/api/secrets', $this->validPayload(['max_views' => 1_000_001]));
 
         $response->assertUnprocessable();
-        $response->assertJsonValidationErrors(['max_views' => 'The number of views cannot exceed 100.']);
+        $response->assertJsonValidationErrors(['max_views' => 'The number of views cannot exceed 1,000,000.']);
     }
 
     /** Vérifie que max_views doit valoir au moins 1. */

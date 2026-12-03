@@ -600,7 +600,7 @@ return [
     'val_expiration_required' => '有効期限は必須です。',
     'val_expiration_in' => '有効期限が無効です。',
     'val_max_views_min' => '閲覧数は1以上でなければなりません。',
-    'val_max_views_max' => '閲覧数は100を超えてはなりません。',
+    'val_max_views_max' => '閲覧数は1,000,000を超えてはなりません。',
     'val_email_required' => 'メールアドレスは必須です。',
     'val_email_invalid' => 'メールアドレスが有効ではありません。',
     'val_email_max' => 'メールアドレスは255文字を超えてはなりません。',

@@ -600,7 +600,7 @@ return [
     'val_expiration_required' => 'Czas wygaśnięcia jest wymagany.',
     'val_expiration_in' => 'Czas wygaśnięcia jest nieprawidłowy.',
     'val_max_views_min' => 'Liczba wyświetleń musi wynosić co najmniej 1.',
-    'val_max_views_max' => 'Liczba wyświetleń nie może przekraczać 100.',
+    'val_max_views_max' => 'Liczba wyświetleń nie może przekraczać 1 000 000.',
     'val_email_required' => 'Adres e-mail jest wymagany.',
     'val_email_invalid' => 'Adres e-mail jest nieprawidłowy.',
     'val_email_max' => 'Adres e-mail nie może przekraczać 255 znaków.',

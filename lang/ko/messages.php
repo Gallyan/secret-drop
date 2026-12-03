@@ -600,7 +600,7 @@ return [
     'val_expiration_required' => '만료 기간은 필수입니다.',
     'val_expiration_in' => '만료 기간이 유효하지 않습니다.',
     'val_max_views_min' => '조회 수는 최소 1이어야 합니다.',
-    'val_max_views_max' => '조회 수는 100을 초과할 수 없습니다.',
+    'val_max_views_max' => '조회 수는 1,000,000을 초과할 수 없습니다.',
     'val_email_required' => '이메일 주소는 필수입니다.',
     'val_email_invalid' => '이메일 주소가 유효하지 않습니다.',
     'val_email_max' => '이메일 주소는 255자를 초과할 수 없습니다.',

@@ -600,7 +600,7 @@ return [
     'val_expiration_required' => 'La durata di scadenza è obbligatoria.',
     'val_expiration_in' => 'La durata di scadenza non è valida.',
     'val_max_views_min' => 'Il numero di visualizzazioni deve essere almeno 1.',
-    'val_max_views_max' => 'Il numero di visualizzazioni non può superare 100.',
+    'val_max_views_max' => 'Il numero di visualizzazioni non può superare 1.000.000.',
     'val_email_required' => 'L’indirizzo email è obbligatorio.',
     'val_email_invalid' => 'L’indirizzo email non è valido.',
     'val_email_max' => 'L’indirizzo email non deve superare i 255 caratteri.',

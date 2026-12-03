@@ -607,7 +607,7 @@ return [
     'val_expiration_required' => 'La durée d’expiration est requise.',
     'val_expiration_in' => 'La durée d’expiration est invalide.',
     'val_max_views_min' => 'Le nombre de lectures doit être au moins 1.',
-    'val_max_views_max' => 'Le nombre de lectures ne peut pas dépasser 100.',
+    'val_max_views_max' => "Le nombre de lectures ne peut pas dépasser 1\u{00A0}000\u{00A0}000.",
     'val_email_required' => 'L’adresse email est requise.',
     'val_email_invalid' => 'L’adresse email n’est pas valide.',
     'val_email_max' => "L’adresse email ne doit pas dépasser 255\u{00A0}caractères.",

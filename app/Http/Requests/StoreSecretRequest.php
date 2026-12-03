@@ -64,7 +64,7 @@ class StoreSecretRequest extends FormRequest
             'cipher_meta.kdf' => ['nullable', 'string'],
             'cipher_meta.has_passphrase' => ['boolean'],
             'expiration' => ['required', 'in:'.implode(',', array_keys(Config::array('secrets.expirations')))],
-            'max_views' => ['nullable', 'integer', 'min:1', 'max:100'],
+            'max_views' => ['nullable', 'integer', 'min:1', 'max:'.Config::integer('secrets.max_views_ceiling')],
             'creator_email' => ['nullable', 'email', 'max:255'],
             'split_mode' => ['boolean'],
         ];

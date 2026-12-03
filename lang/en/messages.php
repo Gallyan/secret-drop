@@ -599,7 +599,7 @@ return [
     'val_expiration_required' => 'The expiration duration is required.',
     'val_expiration_in' => 'The expiration duration is invalid.',
     'val_max_views_min' => 'The number of views must be at least 1.',
-    'val_max_views_max' => 'The number of views cannot exceed 100.',
+    'val_max_views_max' => 'The number of views cannot exceed 1,000,000.',
     'val_email_required' => 'The email address is required.',
     'val_email_invalid' => 'The email address is not valid.',
     'val_email_max' => 'The email address must not exceed 255 characters.',
