@@ -104,18 +104,19 @@
                             <label for="secret" class="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-2 transition-colors">
                                 {{ __('messages.your_secret') }}
                             </label>
-                            <div class="relative h-28">
+                            <div class="relative">
                                 <textarea
                                     id="secret"
                                     x-ref="secretInput"
+                                    dir="auto"
                                     spellcheck="false"
                                     autocorrect="off"
                                     autocapitalize="off"
                                     x-model="secret"
                                     placeholder="{{ __('messages.secret_placeholder') }}"
-                                    class="w-full h-28 px-4 py-3 pb-6 bg-gray-50 dark:bg-slate-900/50 border border-gray-500/80 dark:border-slate-500 rounded-xl text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500/50 transition resize-none"
+                                    class="block w-full h-28 min-h-28 max-h-[60vh] px-4 py-3 pb-6 font-mono text-sm placeholder:font-sans placeholder:text-base bg-gray-50 dark:bg-slate-900/50 border border-gray-500/80 dark:border-slate-500 rounded-xl text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500/50 transition-colors resize-y"
                                 ></textarea>
-                                <div class="absolute bottom-1.5 end-3 text-xs tabular-nums pointer-events-none" aria-hidden="true" :class="isSecretTooLong() ? 'text-red-500 dark:text-red-400' : 'text-gray-500 dark:text-slate-400'" x-text="secretCounterLabel()"></div>
+                                <div class="absolute bottom-1.5 end-7 text-xs tabular-nums pointer-events-none" aria-hidden="true" :class="isSecretTooLong() ? 'text-red-500 dark:text-red-400' : 'text-gray-500 dark:text-slate-400'" x-text="secretCounterLabel()"></div>
                             </div>
                         </div>
 
