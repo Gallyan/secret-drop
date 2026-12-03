@@ -33,7 +33,7 @@ return [
     'passphrase_placeholder' => 'Zusätzlicher Schutz',
     'your_email' => 'Ihre E-Mail',
     'email_placeholder' => 'ihre@email.de',
-    'email_hint' => 'Um Ihre Geheimnisse später zu verwalten (widerrufen, verlängern)',
+    'email_hint' => 'Optional. Ohne E-Mail können Sie dieses Geheimnis weder widerrufen noch verlängern.',
 
     // Form tabs
     'tab_text' => 'Text',
@@ -77,6 +77,7 @@ return [
     // Success
     'secret_created' => 'Geheimnis erstellt',
     'share_link_instruction' => 'Teilen Sie diesen Link mit Ihrem Empfänger',
+    'share_split_instruction' => 'Senden Sie Link und Schlüssel über zwei verschiedene Kanäle',
     'warning_link_contains_key' => 'Dieser Link enthält den Entschlüsselungsschlüssel. Teilen Sie ihn nur mit dem beabsichtigten Empfänger.',
     'warning_passphrase_required' => 'Der Empfänger muss die Geheimphrase eingeben, um das Geheimnis zu entschlüsseln.',
     'success_admin_hint' => 'Sie können dieses Geheimnis (widerrufen, verlängern) über den Link „:link“ am unteren Rand der Seite verwalten.',
@@ -160,6 +161,7 @@ return [
 
     // Footer
     'footer_manage' => 'Meine Geheimnisse verwalten',
+    'footer_built_with' => 'Erstellt mit :framework',
     'footer_legal' => 'Impressum',
     'footer_privacy' => 'Datenschutz',
     'footer_how_it_works' => 'So funktioniert es',
@@ -463,6 +465,7 @@ return [
     'unit_gigabytes' => 'GB',
 
     // Accessibility
+    'a11y_more_info' => 'Weitere Informationen',
     'a11y_show_passphrase' => 'Geheimphrase anzeigen',
     'a11y_hide_passphrase' => 'Geheimphrase ausblenden',
     'a11y_footer_nav' => 'Fußzeilennavigation',

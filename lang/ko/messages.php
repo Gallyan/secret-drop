@@ -33,7 +33,7 @@ return [
     'passphrase_placeholder' => '추가 보호',
     'your_email' => '이메일',
     'email_placeholder' => 'your@email.com',
-    'email_hint' => '나중에 비밀을 관리하기 위해 (취소, 연장)',
+    'email_hint' => '선택 사항. 이메일이 없으면 이 비밀을 취소하거나 연장할 수 없습니다.',
 
     // Form tabs
     'tab_text' => '텍스트',
@@ -77,6 +77,7 @@ return [
     // Success
     'secret_created' => '비밀이 생성되었습니다',
     'share_link_instruction' => '이 링크를 수신자와 공유하세요',
+    'share_split_instruction' => '링크와 키를 서로 다른 경로로 보내세요',
     'warning_link_contains_key' => '이 링크에는 복호화 키가 포함되어 있습니다. 의도한 수신자에게만 공유하세요.',
     'warning_passphrase_required' => '수신자는 비밀을 복호화하기 위해 암호문구를 입력해야 합니다.',
     'success_admin_hint' => '페이지 하단의 “:link” 링크를 통해 이 비밀을 관리(취소, 연장)할 수 있습니다.',
@@ -160,6 +161,7 @@ return [
 
     // Footer
     'footer_manage' => '내 비밀 관리',
+    'footer_built_with' => ':framework 기반',
     'footer_legal' => '법적 고지',
     'footer_privacy' => '개인정보 보호',
     'footer_how_it_works' => '작동 방식',
@@ -463,6 +465,7 @@ return [
     'unit_gigabytes' => 'GB',
 
     // Accessibility
+    'a11y_more_info' => '자세한 정보',
     'a11y_show_passphrase' => '암호문구 표시',
     'a11y_hide_passphrase' => '암호문구 숨기기',
     'a11y_footer_nav' => '푸터 내비게이션',

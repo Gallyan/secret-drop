@@ -52,7 +52,7 @@
 
                     <div class="mt-8 pt-6 border-t border-gray-200 dark:border-slate-700/50">
                         <a href="{{ localized_route('how-it-works') }}" class="text-sm text-violet-600 dark:text-violet-400 hover:text-violet-700 dark:hover:text-violet-300 transition-colors">
-                            {{ __('messages.faq_see_how') }} &rarr;
+                            {{ __('messages.faq_see_how') }} <span aria-hidden="true" class="inline-block rtl:-scale-x-100">&rarr;</span>
                         </a>
                     </div>
                 </div>
@@ -76,7 +76,7 @@
                                 :aria-selected="mode === 'text'"
                                 aria-controls="tabpanel-text"
                                 @click="setModeText()"
-                                :class="mode === 'text' ? 'bg-white dark:bg-slate-700 text-gray-900 dark:text-white shadow' : 'text-gray-500 dark:text-slate-400 hover:text-gray-700 dark:hover:text-slate-200'"
+                                :class="mode === 'text' ? 'bg-white dark:bg-slate-700 text-gray-900 dark:text-white shadow' : 'text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-slate-200'"
                                 class="flex-1 flex items-center justify-center gap-2 py-2 px-4 rounded-xl text-sm font-medium transition cursor-pointer"
                             >
                                 <x-icon.document class="w-4 h-4" />
@@ -89,7 +89,7 @@
                                 :aria-selected="mode === 'file'"
                                 aria-controls="tabpanel-file"
                                 @click="setModeFile()"
-                                :class="mode === 'file' ? 'bg-white dark:bg-slate-700 text-gray-900 dark:text-white shadow' : 'text-gray-500 dark:text-slate-400 hover:text-gray-700 dark:hover:text-slate-200'"
+                                :class="mode === 'file' ? 'bg-white dark:bg-slate-700 text-gray-900 dark:text-white shadow' : 'text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-slate-200'"
                                 class="flex-1 flex items-center justify-center gap-2 py-2 px-4 rounded-xl text-sm font-medium transition cursor-pointer"
                             >
                                 <x-icon.file class="w-4 h-4" />
@@ -111,9 +111,9 @@
                                     autocapitalize="off"
                                     x-model="secret"
                                     placeholder="{{ __('messages.secret_placeholder') }}"
-                                    class="w-full h-28 px-4 py-3 pb-6 bg-gray-50 dark:bg-slate-900/50 border border-gray-300 dark:border-slate-600/50 rounded-xl text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500/50 transition resize-none"
+                                    class="w-full h-28 px-4 py-3 pb-6 bg-gray-50 dark:bg-slate-900/50 border border-gray-500/80 dark:border-slate-500 rounded-xl text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500/50 transition resize-none"
                                 ></textarea>
-                                <div class="absolute bottom-1.5 right-3 text-xs tabular-nums pointer-events-none" aria-hidden="true" :class="isSecretTooLong() ? 'text-red-500 dark:text-red-400' : 'text-gray-500 dark:text-slate-400'" x-text="secretCounterLabel()"></div>
+                                <div class="absolute bottom-1.5 end-3 text-xs tabular-nums pointer-events-none" aria-hidden="true" :class="isSecretTooLong() ? 'text-red-500 dark:text-red-400' : 'text-gray-500 dark:text-slate-400'" x-text="secretCounterLabel()"></div>
                             </div>
                         </div>
 
@@ -130,7 +130,7 @@
                                 @dragover.prevent="isDragging = true"
                                 @dragleave.prevent="isDragging = false"
                                 @drop.prevent="handleFileDrop($event)"
-                                :class="isDragging ? 'border-violet-500 bg-violet-50 dark:bg-violet-500/10' : 'border-gray-300 dark:border-slate-600/50 hover:border-gray-400 dark:hover:border-slate-500'"
+                                :class="isDragging ? 'border-violet-500 bg-violet-50 dark:bg-violet-500/10' : 'border-gray-500/80 dark:border-slate-500 hover:border-gray-400 dark:hover:border-slate-500'"
                                 class="relative flex flex-col items-center justify-center h-28 border border-dashed rounded-xl cursor-pointer transition"
                             >
                                 <input
@@ -151,7 +151,7 @@
                             {{-- File preview (when file selected) --}}
                             <div
                                 x-show="file"
-                                class="flex items-center gap-4 p-4 h-28 bg-gray-50 dark:bg-slate-900/50 border border-gray-300 dark:border-slate-600/50 rounded-xl"
+                                class="flex items-center gap-4 p-4 h-28 bg-gray-50 dark:bg-slate-900/50 border border-gray-500/80 dark:border-slate-500 rounded-xl"
                             >
                                 <div class="flex items-center justify-center w-12 h-12 rounded-xl bg-violet-100 dark:bg-violet-500/10 shrink-0">
                                     <x-icon.file class="w-6 h-6 text-violet-600 dark:text-violet-400" />
@@ -184,7 +184,7 @@
                                 <select
                                     id="expiration"
                                     x-model="expiration"
-                                    class="w-full h-11 px-4 bg-gray-50 dark:bg-slate-900/50 border border-gray-300 dark:border-slate-600/50 rounded-xl text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500/50 transition"
+                                    class="w-full h-11 px-4 bg-gray-50 dark:bg-slate-900/50 border border-gray-500/80 dark:border-slate-500 rounded-xl text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500/50 transition"
                                 >
                                     @foreach(array_keys(config('secrets.expirations')) as $key)
                                         <option value="{{ $key }}">{{ __("messages.expiration_{$key}") }}</option>
@@ -209,7 +209,7 @@
                                     max="100"
                                     autocomplete="off"
                                     placeholder="{{ __('messages.max_reads_placeholder') }}"
-                                    class="w-full h-11 px-4 bg-gray-50 dark:bg-slate-900/50 border border-gray-300 dark:border-slate-600/50 rounded-xl text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500/50 transition"
+                                    class="w-full h-11 px-4 bg-gray-50 dark:bg-slate-900/50 border border-gray-500/80 dark:border-slate-500 rounded-xl text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500/50 transition"
                                 >
                             </div>
                         </div>
@@ -281,7 +281,7 @@
                                             data-bwignore
                                             data-form-type="other"
                                             placeholder="{{ __('messages.passphrase_placeholder') }}"
-                                            class="w-full px-4 py-2.5 pe-12 bg-gray-50 dark:bg-slate-900/50 border border-gray-300 dark:border-slate-600/50 rounded-xl text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500/50 transition"
+                                            class="w-full px-4 py-2.5 pe-12 bg-gray-50 dark:bg-slate-900/50 border border-gray-500/80 dark:border-slate-500 rounded-xl text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500/50 transition"
                                         >
                                         <button
                                             type="button"
@@ -358,7 +358,7 @@
                                         x-model="creatorEmail"
                                         autocomplete="off"
                                         placeholder="{{ __('messages.email_placeholder') }}"
-                                        class="w-full px-4 py-2.5 bg-gray-50 dark:bg-slate-900/50 border border-gray-300 dark:border-slate-600/50 rounded-xl text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500/50 transition"
+                                        class="w-full px-4 py-2.5 bg-gray-50 dark:bg-slate-900/50 border border-gray-500/80 dark:border-slate-500 rounded-xl text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500/50 transition"
                                     >
                                     <p class="mt-1.5 text-xs text-gray-600 dark:text-slate-400">
                                         {{ __('messages.email_hint') }}
@@ -370,7 +370,7 @@
                                     <label for="splitMode" class="flex items-start gap-3 cursor-pointer group flex-1">
                                         <div class="relative mt-0.5">
                                             <input type="checkbox" id="splitMode" x-model="splitMode" class="sr-only peer">
-                                            <div class="w-11 h-6 bg-gray-300 dark:bg-slate-700 rounded-full peer-checked:bg-violet-600 peer-focus-visible:ring-2 peer-focus-visible:ring-violet-500 peer-focus-visible:ring-offset-2 transition"></div>
+                                            <div class="w-11 h-6 bg-gray-500/80 dark:bg-slate-500 rounded-full peer-checked:bg-violet-600 peer-focus-visible:ring-2 peer-focus-visible:ring-violet-500 peer-focus-visible:ring-offset-2 transition"></div>
                                             <div class="absolute start-0.5 top-0.5 w-5 h-5 bg-white rounded-full shadow transition peer-checked:ltr:translate-x-5 peer-checked:rtl:-translate-x-5"></div>
                                         </div>
                                         <div>
@@ -423,7 +423,8 @@
                                 <x-icon.check class="w-7 h-7 text-white" />
                             </div>
                             <h2 x-ref="successHeading" tabindex="-1" class="text-xl font-semibold text-gray-900 dark:text-white transition-colors focus:outline-none">{{ __('messages.secret_created') }}</h2>
-                            <p class="mt-1 text-sm text-gray-500 dark:text-slate-400 transition-colors">{{ __('messages.share_link_instruction') }}</p>
+                            <p x-show="!shareKey" class="mt-1 text-sm text-gray-500 dark:text-slate-400 transition-colors">{{ __('messages.share_link_instruction') }}</p>
+                            <p x-show="shareKey" class="mt-1 text-sm text-gray-500 dark:text-slate-400 transition-colors">{{ __('messages.share_split_instruction') }}</p>
                             <p class="mt-3 flex flex-wrap justify-center gap-x-2 gap-y-1 text-xs text-gray-600 dark:text-slate-400 [&>*:not(:first-child)]:before:content-['·'] [&>*:not(:first-child)]:before:me-2 [&>*:not(:first-child)]:before:text-gray-400 dark:[&>*:not(:first-child)]:before:text-slate-500 transition-colors">
                                 <span x-show="expireAtLabel()">{{ __('messages.recap_expires') }} <time class="font-medium text-gray-900 dark:text-slate-200 tabular-nums" :datetime="expireAt" x-text="expireAtLabel()"></time></span>
                                 <span>{{ __('messages.max_reads') }}{{ app()->getLocale() === 'fr' ? "\u{00A0}:" : ':' }} <span class="font-medium text-gray-900 dark:text-slate-200 tabular-nums" x-text="maxViews || '{{ __('messages.max_reads_placeholder') }}'"></span></span>
@@ -441,7 +442,7 @@
                                     type="text"
                                     readonly
                                     :value="shareUrl"
-                                    class="w-full px-4 py-3 pe-24 bg-gray-50 dark:bg-slate-900/50 border border-gray-300 dark:border-slate-600/50 rounded-xl text-gray-900 dark:text-white text-sm font-mono transition-colors"
+                                    class="w-full px-4 py-3 pe-24 bg-gray-50 dark:bg-slate-900/50 border border-gray-500/80 dark:border-slate-500 rounded-xl text-gray-900 dark:text-white text-sm font-mono transition-colors"
                                 >
                                 <button
                                     type="button"
@@ -477,7 +478,7 @@
                                         type="text"
                                         readonly
                                         :value="shareUrl"
-                                        class="w-full px-4 py-3 pe-24 bg-gray-50 dark:bg-slate-900/50 border border-gray-300 dark:border-slate-600/50 rounded-xl text-gray-900 dark:text-white text-sm font-mono transition-colors"
+                                        class="w-full px-4 py-3 pe-24 bg-gray-50 dark:bg-slate-900/50 border border-gray-500/80 dark:border-slate-500 rounded-xl text-gray-900 dark:text-white text-sm font-mono transition-colors"
                                     >
                                     <button
                                         type="button"
@@ -502,7 +503,7 @@
                                         type="text"
                                         readonly
                                         :value="shareKey"
-                                        class="w-full px-4 py-3 pe-24 bg-gray-50 dark:bg-slate-900/50 border border-gray-300 dark:border-slate-600/50 rounded-xl text-gray-900 dark:text-white text-sm font-mono transition-colors"
+                                        class="w-full px-4 py-3 pe-24 bg-gray-50 dark:bg-slate-900/50 border border-gray-500/80 dark:border-slate-500 rounded-xl text-gray-900 dark:text-white text-sm font-mono transition-colors"
                                     >
                                     <button
                                         type="button"
@@ -615,7 +616,7 @@
                                 type="button"
                                 @click="requestReset()"
                                 :aria-describedby="resetArmed ? 'reset-warning' : null"
-                                class="w-full py-2.5 text-sm text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white border border-gray-300 dark:border-slate-600/50 hover:border-gray-400 dark:hover:border-slate-500 rounded-xl transition cursor-pointer"
+                                class="w-full py-2.5 text-sm text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white border border-gray-500/80 dark:border-slate-500 hover:border-gray-400 dark:hover:border-slate-500 rounded-xl transition cursor-pointer"
                             >
                                 <span x-show="!resetArmed">{{ __('messages.btn_create_new') }}</span>
                                 <span x-show="resetArmed" x-cloak>{{ __('messages.btn_create_new_confirm') }}</span>

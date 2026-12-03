@@ -33,7 +33,7 @@ return [
     'passphrase_placeholder' => 'Protection supplémentaire',
     'your_email' => 'Votre email',
     'email_placeholder' => 'votre@email.com',
-    'email_hint' => 'Pour gérer vos secrets plus tard (révoquer, prolonger)',
+    'email_hint' => 'Facultatif. Sans email, vous ne pourrez ni révoquer ni prolonger ce secret.',
 
     // Form tabs
     'tab_text' => 'Texte',
@@ -77,6 +77,7 @@ return [
     // Success
     'secret_created' => 'Secret créé',
     'share_link_instruction' => 'Partagez ce lien avec votre destinataire',
+    'share_split_instruction' => 'Envoyez le lien et la clé par deux canaux différents',
     'warning_link_contains_key' => 'Ce lien contient la clé de déchiffrement. Ne le partagez qu’avec le destinataire.',
     'warning_passphrase_required' => 'Le destinataire devra entrer la phrase secrète pour déchiffrer le secret.',
     'success_admin_hint' => "Vous pourrez gérer ce secret (révoquer, prolonger) via le lien «\u{00A0}:link\u{00A0}» en bas de page.",
@@ -160,6 +161,7 @@ return [
 
     // Footer
     'footer_manage' => 'Gérer mes secrets',
+    'footer_built_with' => 'Propulsé par :framework',
     'footer_legal' => 'Mentions légales',
     'footer_privacy' => 'Confidentialité',
     'footer_how_it_works' => 'Comment ça marche',
@@ -471,6 +473,7 @@ return [
     'unit_gigabytes' => 'Go',
 
     // Accessibility
+    'a11y_more_info' => 'Plus d’informations',
     'a11y_show_passphrase' => 'Afficher la phrase secrète',
     'a11y_hide_passphrase' => 'Masquer la phrase secrète',
     'a11y_footer_nav' => 'Navigation du pied de page',

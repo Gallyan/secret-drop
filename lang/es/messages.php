@@ -20,7 +20,7 @@ return [
     'your_file' => 'Tu archivo',
     'expires_in' => 'Expira en',
     'expires_in_hint' => 'El secreto se eliminará automáticamente después de este tiempo, aunque no haya sido leído.',
-    'max_reads' => 'Lecturas máximas',
+    'max_reads' => 'Lecturas máx.',
     'max_reads_hint' => 'Limita cuántas veces se puede ver el secreto. Una vez alcanzado, se elimina automáticamente.',
     'advanced_options' => 'Opciones avanzadas',
     'max_security' => "Activar seguridad\u{00A0}máx.",
@@ -33,7 +33,7 @@ return [
     'passphrase_placeholder' => 'Protección adicional',
     'your_email' => 'Tu correo electrónico',
     'email_placeholder' => 'tu@email.com',
-    'email_hint' => 'Para gestionar tus secretos más tarde (revocar, extender)',
+    'email_hint' => 'Opcional. Sin email no podrás revocar ni ampliar este secreto.',
 
     // Form tabs
     'tab_text' => 'Texto',
@@ -77,6 +77,7 @@ return [
     // Success
     'secret_created' => 'Secreto creado',
     'share_link_instruction' => 'Comparte este enlace con tu destinatario',
+    'share_split_instruction' => 'Envía el enlace y la clave por dos canales distintos',
     'warning_link_contains_key' => 'Este enlace contiene la clave de descifrado. Compártelo solo con el destinatario previsto.',
     'warning_passphrase_required' => 'El destinatario necesitará introducir la frase secreta para descifrar el secreto.',
     'success_admin_hint' => 'Puedes gestionar este secreto (revocar, extender) a través del enlace «:link» en la parte inferior de la página.',
@@ -160,6 +161,7 @@ return [
 
     // Footer
     'footer_manage' => 'Gestionar mis secretos',
+    'footer_built_with' => 'Hecho con :framework',
     'footer_legal' => 'Aviso legal',
     'footer_privacy' => 'Privacidad',
     'footer_how_it_works' => 'Cómo funciona',
@@ -463,6 +465,7 @@ return [
     'unit_gigabytes' => 'GB',
 
     // Accessibility
+    'a11y_more_info' => 'Más información',
     'a11y_show_passphrase' => 'Mostrar frase secreta',
     'a11y_hide_passphrase' => 'Ocultar frase secreta',
     'a11y_footer_nav' => 'Navegación del pie de página',

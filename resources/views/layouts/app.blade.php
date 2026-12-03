@@ -295,7 +295,7 @@
             }
         }
     @endphp
-    <footer class="relative z-10 py-4 sm:py-6 text-sm text-gray-500 dark:text-slate-400 transition-colors border-t border-transparent" style="border-image: linear-gradient(90deg, transparent, rgba(139,92,246,0.2), transparent) 1;">
+    <footer class="relative z-10 py-4 sm:py-6 text-sm text-gray-600 dark:text-slate-400 transition-colors border-t border-transparent" style="border-image: linear-gradient(90deg, transparent, rgba(139,92,246,0.2), transparent) 1;">
         {{-- Desktop: links top, copyright + github + switchers bottom --}}
         <div class="hidden sm:flex flex-col items-center gap-2 px-4">
             <nav aria-label="{{ __('messages.a11y_footer_nav') }}" class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
@@ -334,7 +334,8 @@
             <div class="flex items-center gap-2">
                 <span>&copy; 2026 <a href="https://www.orsal.fr" target="_blank" rel="noopener" class="hover:text-gray-700 dark:hover:text-slate-200 focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:rounded transition-colors">Guillaume Orsal</a></span>
                 <span aria-hidden="true">·</span>
-                <span>Built with <a href="https://laravel.com" target="_blank" rel="noopener" class="hover:text-gray-700 dark:hover:text-slate-200 focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:rounded transition-colors">Laravel</a></span>
+                @php([$builtWithBefore, $builtWithAfter] = explode(':framework', __('messages.footer_built_with'), 2) + ['', ''])
+                <span>{{ $builtWithBefore }}<a href="https://laravel.com" target="_blank" rel="noopener" class="hover:text-gray-700 dark:hover:text-slate-200 focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:rounded transition-colors">Laravel</a>{{ $builtWithAfter }}</span>
                 <a href="https://github.com/Gallyan/secret-drop" target="_blank" rel="noopener" aria-label="GitHub" class="hover:text-gray-700 dark:hover:text-slate-200 focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:rounded transition-colors">
                     <x-icon.github class="w-4 h-4" />
                 </a>
@@ -343,7 +344,7 @@
                 <x-theme-toggle />
             </div>
             @if($showDeployInfo)
-                <div class="text-xs text-gray-400 dark:text-slate-500 flex items-center gap-2">
+                <div class="text-xs text-gray-600 dark:text-slate-400 flex items-center gap-2">
                     @if($deployLabel)
                         <span>{{ $deployLabel }}</span>
                         <span aria-hidden="true">·</span>
@@ -371,7 +372,7 @@
                 </a>
             </div>
             @if($showDeployInfo)
-                <div class="text-[10px] text-gray-400 dark:text-slate-500 flex items-center gap-1.5">
+                <div class="text-[10px] text-gray-600 dark:text-slate-400 flex items-center gap-1.5">
                     @if($deployLabel)
                         <span>{{ $deployLabel }}</span>
                         <span aria-hidden="true">·</span>

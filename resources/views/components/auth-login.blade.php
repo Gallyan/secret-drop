@@ -51,7 +51,7 @@
                         value="{{ old('email') }}"
                         placeholder="{{ __('messages.admin_email_placeholder') }}"
                         @error('email') aria-describedby="email-error" aria-invalid="true" @enderror
-                        class="w-full px-4 py-3 bg-gray-50 dark:bg-slate-900/50 border border-gray-300 dark:border-slate-600/50 rounded-xl text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-slate-400 focus:outline-none focus:ring-2 {{ $ringColor }} transition"
+                        class="w-full px-4 py-3 bg-gray-50 dark:bg-slate-900/50 border border-gray-500/80 dark:border-slate-500 rounded-xl text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-slate-400 focus:outline-none focus:ring-2 {{ $ringColor }} transition"
                     >
                     @error('email')
                         <p id="email-error" class="mt-2 text-sm text-red-600 dark:text-red-300" role="alert">{{ $message }}</p>

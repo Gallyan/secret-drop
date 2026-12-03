@@ -99,7 +99,7 @@
                         <select
                             data-extend-select
                             aria-label="{{ __('messages.a11y_extend_days') }}"
-                            class="px-3 py-2 bg-gray-50 dark:bg-slate-900/50 border border-gray-300 dark:border-slate-600/50 rounded-xl text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500/50"
+                            class="px-3 py-2 bg-gray-50 dark:bg-slate-900/50 border border-gray-500/80 dark:border-slate-500 rounded-xl text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500/50"
                         >
                             <option value="1">+1 {{ __('messages.admin_hour') }}</option>
                             <option value="24">+1 {{ __('messages.admin_day') }}</option>

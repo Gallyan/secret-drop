@@ -20,7 +20,7 @@ return [
     'your_file' => 'Uw bestand',
     'expires_in' => 'Verloopt over',
     'expires_in_hint' => 'Het geheim wordt automatisch verwijderd na deze tijd, ook als het niet is gelezen.',
-    'max_reads' => 'Max. leesbeurten',
+    'max_reads' => 'Leeslimiet',
     'max_reads_hint' => 'Beperkt hoe vaak het geheim bekeken kan worden. Bij bereiken wordt het automatisch verwijderd.',
     'advanced_options' => 'Geavanceerde opties',
     'max_security' => "Max.\u{00A0}beveiliging activeren",
@@ -33,7 +33,7 @@ return [
     'passphrase_placeholder' => 'Extra bescherming',
     'your_email' => 'Uw e-mail',
     'email_placeholder' => 'uw@email.nl',
-    'email_hint' => 'Om uw geheimen later te beheren (intrekken, verlengen)',
+    'email_hint' => 'Optioneel. Zonder e-mail kunt u dit geheim niet intrekken of verlengen.',
 
     // Form tabs
     'tab_text' => 'Tekst',
@@ -77,6 +77,7 @@ return [
     // Success
     'secret_created' => 'Geheim aangemaakt',
     'share_link_instruction' => 'Deel deze link met uw ontvanger',
+    'share_split_instruction' => 'Stuur de link en de sleutel via twee verschillende kanalen',
     'warning_link_contains_key' => 'Deze link bevat de ontsleutelingssleutel. Deel alleen met de beoogde ontvanger.',
     'warning_passphrase_required' => 'De ontvanger moet de wachtwoordzin invoeren om het geheim te ontsleutelen.',
     'success_admin_hint' => 'U kunt dit geheim beheren (intrekken, verlengen) via de “:link” link onderaan de pagina.',
@@ -160,6 +161,7 @@ return [
 
     // Footer
     'footer_manage' => 'Mijn geheimen beheren',
+    'footer_built_with' => 'Gemaakt met :framework',
     'footer_legal' => 'Juridische informatie',
     'footer_privacy' => 'Privacy',
     'footer_how_it_works' => 'Hoe het werkt',
@@ -463,6 +465,7 @@ return [
     'unit_gigabytes' => 'GB',
 
     // Accessibility
+    'a11y_more_info' => 'Meer informatie',
     'a11y_show_passphrase' => 'Wachtwoordzin tonen',
     'a11y_hide_passphrase' => 'Wachtwoordzin verbergen',
     'a11y_footer_nav' => 'Voettekstnavigatie',

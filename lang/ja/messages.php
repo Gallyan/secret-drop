@@ -33,7 +33,7 @@ return [
     'passphrase_placeholder' => '追加の保護',
     'your_email' => 'メールアドレス',
     'email_placeholder' => 'your@email.com',
-    'email_hint' => '後でシークレットを管理するため（取り消し、延長）',
+    'email_hint' => '任意。メールがないと、このシークレットの取り消しや延長はできません。',
 
     // Form tabs
     'tab_text' => 'テキスト',
@@ -77,6 +77,7 @@ return [
     // Success
     'secret_created' => 'シークレット作成完了',
     'share_link_instruction' => 'このリンクを受信者に共有してください',
+    'share_split_instruction' => 'リンクとキーは別々の経路で送ってください',
     'warning_link_contains_key' => 'このリンクには復号化キーが含まれています。意図した受信者のみに共有してください。',
     'warning_passphrase_required' => '受信者はシークレットを復号化するためにパスフレーズを入力する必要があります。',
     'success_admin_hint' => 'ページ下部の「:link」リンクからこのシークレットを管理（取り消し、延長）できます。',
@@ -160,6 +161,7 @@ return [
 
     // Footer
     'footer_manage' => 'シークレットを管理',
+    'footer_built_with' => ':framework で構築',
     'footer_legal' => '法的情報',
     'footer_privacy' => 'プライバシー',
     'footer_how_it_works' => '仕組み',
@@ -463,6 +465,7 @@ return [
     'unit_gigabytes' => 'GB',
 
     // Accessibility
+    'a11y_more_info' => '詳細情報',
     'a11y_show_passphrase' => 'パスフレーズを表示',
     'a11y_hide_passphrase' => 'パスフレーズを非表示',
     'a11y_footer_nav' => 'フッターナビゲーション',

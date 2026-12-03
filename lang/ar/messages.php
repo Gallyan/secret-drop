@@ -20,7 +20,7 @@ return [
     'your_file' => 'ملفك',
     'expires_in' => 'ينتهي في',
     'expires_in_hint' => 'سيُحذف السر تلقائياً بعد هذا الوقت، حتى لو لم يُقرأ.',
-    'max_reads' => 'الحد الأقصى للقراءات',
+    'max_reads' => 'حد القراءات',
     'max_reads_hint' => 'يحدد عدد مرات عرض السر. عند الوصول إلى الحد يُحذف تلقائياً.',
     'advanced_options' => 'خيارات متقدمة',
     'max_security' => 'تفعيل أقصى أمان',
@@ -33,7 +33,7 @@ return [
     'passphrase_placeholder' => 'حماية إضافية',
     'your_email' => 'بريدك الإلكتروني',
     'email_placeholder' => 'your@email.com',
-    'email_hint' => 'لإدارة أسرارك لاحقاً (إلغاء، تمديد)',
+    'email_hint' => 'اختياري. بدون بريد إلكتروني لن تتمكن من إلغاء هذا السر أو تمديده.',
 
     // Form tabs
     'tab_text' => 'نص',
@@ -77,6 +77,7 @@ return [
     // Success
     'secret_created' => 'تم إنشاء السر',
     'share_link_instruction' => 'شارك هذا الرابط مع المستلم',
+    'share_split_instruction' => 'أرسل الرابط والمفتاح عبر قناتين مختلفتين',
     'warning_link_contains_key' => 'يحتوي هذا الرابط على مفتاح فك التشفير. شاركه فقط مع المستلم.',
     'warning_passphrase_required' => 'سيحتاج المستلم إلى إدخال عبارة المرور لفك تشفير السر.',
     'success_admin_hint' => 'يمكنك إدارة هذا السر (إلغاء، تمديد) عبر رابط «:link» في أسفل الصفحة.',
@@ -160,6 +161,7 @@ return [
 
     // Footer
     'footer_manage' => 'إدارة أسراري',
+    'footer_built_with' => 'مبني بـ :framework',
     'footer_legal' => 'الإشعارات القانونية',
     'footer_privacy' => 'الخصوصية',
     'footer_how_it_works' => 'كيف يعمل',
@@ -463,6 +465,7 @@ return [
     'unit_gigabytes' => 'ج.ب',
 
     // Accessibility
+    'a11y_more_info' => 'مزيد من المعلومات',
     'a11y_show_passphrase' => 'إظهار عبارة المرور',
     'a11y_hide_passphrase' => 'إخفاء عبارة المرور',
     'a11y_footer_nav' => 'تصفح التذييل',

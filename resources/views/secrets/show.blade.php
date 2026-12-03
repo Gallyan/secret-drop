@@ -149,7 +149,7 @@
                                     autofocus
                                     autocomplete="off"
                                     placeholder="{{ __('messages.key_placeholder') }}"
-                                    class="w-full px-4 py-3 bg-gray-50 dark:bg-slate-900/50 border border-gray-300 dark:border-slate-600/50 rounded-xl text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-slate-400 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500/50 transition"
+                                    class="w-full px-4 py-3 bg-gray-50 dark:bg-slate-900/50 border border-gray-500/80 dark:border-slate-500 rounded-xl text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-slate-400 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500/50 transition"
                                 >
                             </div>
                             <x-btn-primary type="submit" x-bind:disabled="!manualKey.trim()" class="w-full">
@@ -186,7 +186,7 @@
                                     data-bwignore
                                     data-form-type="other"
                                     placeholder="{{ __('messages.passphrase_input_placeholder') }}"
-                                    class="w-full px-4 py-3 bg-gray-50 dark:bg-slate-900/50 border border-gray-300 dark:border-slate-600/50 rounded-xl text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500/50 transition"
+                                    class="w-full px-4 py-3 bg-gray-50 dark:bg-slate-900/50 border border-gray-500/80 dark:border-slate-500 rounded-xl text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500/50 transition"
                                 >
                             </div>
                             <x-btn-primary type="submit" x-bind:disabled="isDecrypting || !passphrase.trim()" class="w-full">
@@ -214,7 +214,7 @@
                                 x-text="plaintext"
                                 role="region"
                                 aria-label="{{ __('messages.a11y_decrypted_content') }}"
-                                class="w-full p-4 pr-20 bg-gray-50 dark:bg-slate-900/50 border border-gray-300 dark:border-slate-600/50 rounded-xl text-gray-900 dark:text-white text-sm font-mono whitespace-pre-wrap break-words max-h-96 overflow-auto transition-colors"
+                                class="w-full p-4 pr-20 bg-gray-50 dark:bg-slate-900/50 border border-gray-500/80 dark:border-slate-500 rounded-xl text-gray-900 dark:text-white text-sm font-mono whitespace-pre-wrap break-words max-h-96 overflow-auto transition-colors"
                             ></pre>
                             <button
                                 type="button"
@@ -232,7 +232,7 @@
 
                     {{-- Decrypted file content --}}
                     <div x-show="decrypted && type === 'file'" x-cloak class="space-y-6">
-                        <div class="p-6 bg-gray-50 dark:bg-slate-900/50 border border-gray-300 dark:border-slate-600/50 rounded-xl text-center transition-colors">
+                        <div class="p-6 bg-gray-50 dark:bg-slate-900/50 border border-gray-500/80 dark:border-slate-500 rounded-xl text-center transition-colors">
                             <div class="logo-icon inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-linear-to-br from-emerald-500/0 to-teal-600 mb-4" aria-hidden="true">
                                 <x-icon.check class="w-7 h-7 text-white" />
                             </div>
@@ -252,7 +252,7 @@
                             x-show="needsPassphrase || needsManualKey"
                             type="button"
                             @click="clearRetryError()"
-                            class="w-full py-2.5 text-sm text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white border border-gray-300 dark:border-slate-600/50 hover:border-gray-400 dark:hover:border-slate-500 rounded-xl transition cursor-pointer"
+                            class="w-full py-2.5 text-sm text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white border border-gray-500/80 dark:border-slate-500 hover:border-gray-400 dark:hover:border-slate-500 rounded-xl transition cursor-pointer"
                         >
                             {{ __('messages.btn_retry') }}
                         </button>

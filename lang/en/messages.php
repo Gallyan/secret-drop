@@ -33,7 +33,7 @@ return [
     'passphrase_placeholder' => 'Additional protection',
     'your_email' => 'Your email',
     'email_placeholder' => 'your@email.com',
-    'email_hint' => 'To manage your secrets later (revoke, extend)',
+    'email_hint' => 'Optional. Without an email, you won’t be able to revoke or extend this secret.',
 
     // Form tabs
     'tab_text' => 'Text',
@@ -77,6 +77,7 @@ return [
     // Success
     'secret_created' => 'Secret created',
     'share_link_instruction' => 'Share this link with your recipient',
+    'share_split_instruction' => 'Send the link and the key through two different channels',
     'warning_link_contains_key' => 'This link contains the decryption key. Only share it with the intended recipient.',
     'warning_passphrase_required' => 'The recipient will need to enter the passphrase to decrypt the secret.',
     'success_admin_hint' => 'You can manage this secret (revoke, extend) via the “:link” link at the bottom of the page.',
@@ -160,6 +161,7 @@ return [
 
     // Footer
     'footer_manage' => 'Manage my secrets',
+    'footer_built_with' => 'Built with :framework',
     'footer_legal' => 'Legal notice',
     'footer_privacy' => 'Privacy',
     'footer_how_it_works' => 'How it works',
@@ -463,6 +465,7 @@ return [
     'unit_gigabytes' => 'GB',
 
     // Accessibility
+    'a11y_more_info' => 'More information',
     'a11y_show_passphrase' => 'Show passphrase',
     'a11y_hide_passphrase' => 'Hide passphrase',
     'a11y_footer_nav' => 'Footer navigation',

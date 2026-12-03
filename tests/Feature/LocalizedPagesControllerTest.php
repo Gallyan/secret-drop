@@ -40,4 +40,21 @@ class LocalizedPagesControllerTest extends TestCase
 
         $response->assertNotFound();
     }
+
+    /** Vérifie que la mention du framework du pied de page suit la langue et l'ordre des mots de la page. */
+    public function testFooterBuiltWithMentionIsTranslated(): void
+    {
+        $this->get('/fr')->assertSee('Propulsé par <a href="https://laravel.com"', false)->assertDontSee('Built with');
+        $this->get('/ja')->assertSee('laravel.com', false)->assertSee('</a> で構築', false);
+    }
+
+    /** Vérifie que les infobulles portent un seul nom accessible, sans répéter leur texte. */
+    public function testHintTooltipButtonsHaveASingleAccessibleName(): void
+    {
+        $html = $this->get('/fr')->getContent();
+
+        $this->assertStringContainsString('aria-label="Plus d’informations"', $html);
+        $this->assertStringContainsString('aria-describedby="expirationHint"', $html);
+        $this->assertStringNotContainsString('<span class="sr-only">'.e(__('messages.expires_in_hint', [], 'fr')).'</span>', $html);
+    }
 }

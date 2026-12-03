@@ -20,7 +20,7 @@ return [
     'your_file' => 'O seu ficheiro',
     'expires_in' => 'Expira em',
     'expires_in_hint' => 'O segredo será eliminado automaticamente depois deste período, mesmo que não seja lido.',
-    'max_reads' => 'Máximo de leituras',
+    'max_reads' => 'Leituras máx.',
     'max_reads_hint' => 'Limita quantas vezes o segredo pode ser visualizado. Ao atingir o limite, é eliminado automaticamente.',
     'advanced_options' => 'Opções avançadas',
     'max_security' => "Ativar segurança\u{00A0}máx.",
@@ -33,7 +33,7 @@ return [
     'passphrase_placeholder' => 'Proteção adicional',
     'your_email' => 'O seu e-mail',
     'email_placeholder' => 'seu@email.com',
-    'email_hint' => 'Para gerir os seus segredos mais tarde (revogar, estender)',
+    'email_hint' => 'Opcional. Sem email, não poderá revogar nem prolongar este segredo.',
 
     // Form tabs
     'tab_text' => 'Texto',
@@ -77,6 +77,7 @@ return [
     // Success
     'secret_created' => 'Segredo criado',
     'share_link_instruction' => 'Partilhe este link com o seu destinatário',
+    'share_split_instruction' => 'Envie o link e a chave por dois canais diferentes',
     'warning_link_contains_key' => 'Este link contém a chave de desencriptação. Partilhe-o apenas com o destinatário pretendido.',
     'warning_passphrase_required' => 'O destinatário terá de introduzir a frase-passe para desencriptar o segredo.',
     'success_admin_hint' => 'Pode gerir este segredo (revogar, estender) através do link «:link» no final da página.',
@@ -160,6 +161,7 @@ return [
 
     // Footer
     'footer_manage' => 'Gerir os meus segredos',
+    'footer_built_with' => 'Feito com :framework',
     'footer_legal' => 'Aviso legal',
     'footer_privacy' => 'Privacidade',
     'footer_how_it_works' => 'Como funciona',
@@ -463,6 +465,7 @@ return [
     'unit_gigabytes' => 'GB',
 
     // Accessibility
+    'a11y_more_info' => 'Mais informações',
     'a11y_show_passphrase' => 'Mostrar frase-passe',
     'a11y_hide_passphrase' => 'Ocultar frase-passe',
     'a11y_footer_nav' => 'Navegação do rodapé',
