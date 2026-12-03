@@ -20,7 +20,7 @@ return [
     'your_file' => 'Ihre Datei',
     'expires_in' => 'Läuft ab in',
     'expires_in_hint' => 'Das Geheimnis wird nach dieser Zeit automatisch gelöscht, auch wenn es nicht gelesen wurde.',
-    'max_reads' => 'Maximale Lesevorgänge',
+    'max_reads' => "Max.\u{00A0}Abrufe",
     'max_reads_hint' => 'Begrenzt, wie oft das Geheimnis angesehen werden kann. Nach Erreichen wird es automatisch gelöscht.',
     'advanced_options' => 'Erweiterte Optionen',
     'max_security' => "Max.\u{00A0}Sicherheit aktivieren",
