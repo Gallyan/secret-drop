@@ -3,6 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as SecretCrypto from '../../resources/js/crypto.js';
 import secretForm from '../../resources/js/components/secret-form.js';
 
+const qrCodeToDataURL = vi.hoisted(() => vi.fn(async (content) => `data:image/png;qr,${content}`));
+
+vi.mock('qrcode', () => ({ default: { toDataURL: qrCodeToDataURL } }));
+
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 const MAX_TEXT_CHARS = 50000;
 const MIN_PASSPHRASE_LENGTH = 12;
@@ -16,6 +20,7 @@ const TRANSLATIONS = {
     crypto_select_file: 'SELECT_FILE',
     text_too_large: 'TEXT_TOO_LARGE',
     file_too_large: 'FILE_TOO_LARGE',
+    qr_generation_failed: 'QR_FAILED',
 };
 
 function jsonResponse(body, { ok = true, status = 200 } = {}) {
@@ -495,6 +500,66 @@ describe('secretForm', () => {
 
                 expect(secretInput.focus).toHaveBeenCalledOnce();
             });
+        });
+    });
+
+    describe('QR codes', () => {
+        const keyMaterial = 'k'.repeat(43);
+
+        beforeEach(() => {
+            qrCodeToDataURL.mockClear();
+        });
+
+        it('encode le lien complet, clé comprise, hors mode séparé', async () => {
+            const form = createForm({ splitMode: false });
+            form.buildShareUrl('tok123', keyMaterial, false);
+
+            await form.toggleQrCode();
+
+            expect(qrCodeToDataURL).toHaveBeenCalledOnce();
+            expect(qrCodeToDataURL.mock.calls[0][0]).toBe(form.shareUrl);
+            expect(form.qrKeyDataUrl).toBeNull();
+            expect(form.showQrCode).toBe(true);
+        });
+
+        it('sépare le lien et la clé dans deux QR codes en mode séparé', async () => {
+            const form = createForm({ splitMode: true });
+            form.buildShareUrl('tok123', keyMaterial, false);
+
+            await form.toggleQrCode();
+
+            const encoded = qrCodeToDataURL.mock.calls.map(([content]) => content);
+
+            expect(encoded).toEqual([form.shareUrl, form.shareKey]);
+            expect(encoded[0]).not.toContain(keyMaterial);
+            expect(form.qrCodeDataUrl).toBe(`data:image/png;qr,${form.shareUrl}`);
+            expect(form.qrKeyDataUrl).toBe(`data:image/png;qr,${form.shareKey}`);
+        });
+
+        it('oublie les deux QR codes via reset()', async () => {
+            const form = createForm({ splitMode: true });
+            form.buildShareUrl('tok123', keyMaterial, false);
+            await form.toggleQrCode();
+
+            form.reset();
+
+            expect(form.qrCodeDataUrl).toBeNull();
+            expect(form.qrKeyDataUrl).toBeNull();
+        });
+
+        it('n’affiche aucun QR code partiel si la génération échoue', async () => {
+            qrCodeToDataURL
+                .mockImplementationOnce(async (content) => `data:image/png;qr,${content}`)
+                .mockRejectedValueOnce(new Error('boom'));
+            const form = createForm({ splitMode: true });
+            form.buildShareUrl('tok123', keyMaterial, false);
+
+            await form.toggleQrCode();
+
+            expect(form.qrCodeDataUrl).toBeNull();
+            expect(form.qrKeyDataUrl).toBeNull();
+            expect(form.showQrCode).toBe(false);
+            expect(form.error).toBe('QR_FAILED');
         });
     });
 });

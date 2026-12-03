@@ -79,6 +79,8 @@ return [
     'download_qr_code' => 'QR 코드 다운로드',
     'qr_code_hint' => '이 QR 코드를 스캔하여 다른 기기에서 공유 링크를 열 수 있습니다.',
     'qr_code_alt' => '공유 링크가 포함된 QR 코드',
+    'qr_code_key_alt' => '복호화 키가 포함된 QR 코드',
+    'qr_code_split_hint' => '링크와 키는 각각 별도의 QR 코드가 있습니다. 함께 보내지 말고 서로 다른 채널로 전송하세요.',
     'qr_generation_failed' => 'QR 코드 생성에 실패했습니다.',
 
     // View secret

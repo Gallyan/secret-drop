@@ -79,6 +79,8 @@ return [
     'download_qr_code' => 'Scarica codice QR',
     'qr_code_hint' => 'Scansiona questo codice QR per aprire il link su un altro dispositivo.',
     'qr_code_alt' => 'Codice QR contenente il link di condivisione',
+    'qr_code_key_alt' => 'Codice QR contenente la chiave di decrittazione',
+    'qr_code_split_hint' => 'Il link e la chiave hanno ciascuno il proprio codice QR. Inviali attraverso due canali diversi, mai insieme.',
     'qr_generation_failed' => 'Impossibile generare il codice QR.',
 
     // View secret

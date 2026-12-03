@@ -79,6 +79,8 @@ return [
     'download_qr_code' => 'Download QR code',
     'qr_code_hint' => 'Scan this QR code to open the share link on another device.',
     'qr_code_alt' => 'QR code containing the share link',
+    'qr_code_key_alt' => 'QR code containing the decryption key',
+    'qr_code_split_hint' => 'The link and the key each have their own QR code. Send them through two different channels, never together.',
     'qr_generation_failed' => 'Failed to generate QR code.',
 
     // View secret

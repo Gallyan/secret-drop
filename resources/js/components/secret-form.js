@@ -39,6 +39,7 @@ export default () => ({
         keyCopied: false,
         showQrCode: false,
         qrCodeDataUrl: null,
+        qrKeyDataUrl: null,
 
         getPassphraseStrength() {
             const passphrase = this.trimmedPassphrase();
@@ -400,22 +401,14 @@ export default () => ({
 
             if (!this.qrCodeDataUrl) {
                 try {
-                    // For split mode, generate QR for full URL (link + key)
-                    const fullUrl = this.shareKey
-                        ? `${this.shareUrl}#${this.shareKey}`
-                        : this.shareUrl;
+                    this.qrCodeDataUrl = await this.renderQrCode(this.shareUrl);
 
-                    const { default: QRCode } = await import('qrcode');
-                    this.qrCodeDataUrl = await QRCode.toDataURL(fullUrl, {
-                        width: 256,
-                        margin: 2,
-                        color: {
-                            dark: '#1e1b4b',
-                            light: '#ffffff'
-                        },
-                        errorCorrectionLevel: 'M'
-                    });
+                    if (this.shareKey) {
+                        this.qrKeyDataUrl = await this.renderQrCode(this.shareKey);
+                    }
                 } catch {
+                    this.qrCodeDataUrl = null;
+                    this.qrKeyDataUrl = null;
                     this.error = t('qr_generation_failed');
                     return;
                 }
@@ -424,14 +417,36 @@ export default () => ({
             this.showQrCode = true;
         },
 
-        async downloadQrCode() {
-            if (!this.qrCodeDataUrl) {
+        async renderQrCode(content) {
+            const { default: QRCode } = await import('qrcode');
+
+            return QRCode.toDataURL(content, {
+                width: 256,
+                margin: 2,
+                color: {
+                    dark: '#1e1b4b',
+                    light: '#ffffff'
+                },
+                errorCorrectionLevel: 'M'
+            });
+        },
+
+        downloadQrCode() {
+            this.downloadDataUrl(this.qrCodeDataUrl, this.shareKey ? 'secret-drop-link-qrcode.png' : 'secret-drop-qrcode.png');
+        },
+
+        downloadQrKey() {
+            this.downloadDataUrl(this.qrKeyDataUrl, 'secret-drop-key-qrcode.png');
+        },
+
+        downloadDataUrl(dataUrl, filename) {
+            if (!dataUrl) {
                 return;
             }
 
             const link = document.createElement('a');
-            link.download = 'secret-drop-qrcode.png';
-            link.href = this.qrCodeDataUrl;
+            link.download = filename;
+            link.href = dataUrl;
             link.click();
         },
 
@@ -479,6 +494,7 @@ export default () => ({
             this.error = null;
             this.showQrCode = false;
             this.qrCodeDataUrl = null;
+            this.qrKeyDataUrl = null;
             this.clearPow();
             this.focusAfterShow('secretInput');
         },

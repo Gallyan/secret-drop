@@ -79,6 +79,8 @@ return [
     'download_qr_code' => 'QR-code downloaden',
     'qr_code_hint' => 'Scan deze QR-code om de deellink op een ander apparaat te openen.',
     'qr_code_alt' => 'QR-code met de deellink',
+    'qr_code_key_alt' => 'QR-code met de ontsleutelingssleutel',
+    'qr_code_split_hint' => 'De link en de sleutel hebben elk een eigen QR-code. Stuur ze via twee verschillende kanalen, nooit samen.',
     'qr_generation_failed' => 'QR-code genereren mislukt.',
 
     // View secret

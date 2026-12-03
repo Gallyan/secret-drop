@@ -512,7 +512,8 @@
                             </button>
 
                             <div id="qr-code-panel" x-show="showQrCode" x-collapse class="mt-4">
-                                <div class="flex flex-col items-center gap-4">
+                                {{-- Standard mode: one QR code, link with key in fragment --}}
+                                <div x-show="!shareKey" class="flex flex-col items-center gap-4">
                                     <div class="p-4 bg-white rounded-xl shadow-sm">
                                         <img :src="qrCodeDataUrl" alt="{{ __('messages.qr_code_alt') }}" width="256" height="256" class="w-64 h-64">
                                     </div>
@@ -526,6 +527,45 @@
                                     </button>
                                     <p class="text-xs text-gray-600 dark:text-slate-400 text-center">
                                         {{ __('messages.qr_code_hint') }}
+                                    </p>
+                                </div>
+
+                                {{-- Split mode: link and key never share a QR code --}}
+                                <div x-show="shareKey" class="flex flex-col items-center gap-4">
+                                    <div class="flex flex-col items-center gap-6">
+                                        <figure class="flex flex-col items-center gap-2">
+                                            <figcaption id="qr-link-caption" class="text-sm font-medium text-gray-700 dark:text-slate-300">{{ __('messages.share_link_label') }}</figcaption>
+                                            <div class="p-3 bg-white rounded-xl shadow-sm">
+                                                <img :src="qrCodeDataUrl" alt="{{ __('messages.qr_code_alt') }}" width="160" height="160" class="w-40 h-40">
+                                            </div>
+                                            <button
+                                                type="button"
+                                                @click="downloadQrCode()"
+                                                aria-describedby="qr-link-caption"
+                                                class="flex items-center gap-2 px-3 py-2 text-sm text-violet-600 dark:text-violet-400 hover:text-violet-700 dark:hover:text-violet-300 transition cursor-pointer"
+                                            >
+                                                <x-icon.download class="w-4 h-4" />
+                                                {{ __('messages.download_qr_code') }}
+                                            </button>
+                                        </figure>
+                                        <figure class="flex flex-col items-center gap-2">
+                                            <figcaption id="qr-key-caption" class="text-sm font-medium text-gray-700 dark:text-slate-300">{{ __('messages.share_key_label') }}</figcaption>
+                                            <div class="p-3 bg-white rounded-xl shadow-sm">
+                                                <img :src="qrKeyDataUrl" alt="{{ __('messages.qr_code_key_alt') }}" width="160" height="160" class="w-40 h-40">
+                                            </div>
+                                            <button
+                                                type="button"
+                                                @click="downloadQrKey()"
+                                                aria-describedby="qr-key-caption"
+                                                class="flex items-center gap-2 px-3 py-2 text-sm text-violet-600 dark:text-violet-400 hover:text-violet-700 dark:hover:text-violet-300 transition cursor-pointer"
+                                            >
+                                                <x-icon.download class="w-4 h-4" />
+                                                {{ __('messages.download_qr_code') }}
+                                            </button>
+                                        </figure>
+                                    </div>
+                                    <p class="text-xs text-gray-600 dark:text-slate-400 text-center">
+                                        {{ __('messages.qr_code_split_hint') }}
                                     </p>
                                 </div>
                             </div>

@@ -79,6 +79,8 @@ return [
     'download_qr_code' => 'QRコードをダウンロード',
     'qr_code_hint' => 'このQRコードをスキャンして、別のデバイスで共有リンクを開きます。',
     'qr_code_alt' => '共有リンクを含むQRコード',
+    'qr_code_key_alt' => '復号化キーを含むQRコード',
+    'qr_code_split_hint' => 'リンクとキーにはそれぞれ専用のQRコードがあります。一緒には送らず、別々のチャネルで送信してください。',
     'qr_generation_failed' => 'QRコードの生成に失敗しました。',
 
     // View secret

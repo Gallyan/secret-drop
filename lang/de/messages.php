@@ -79,6 +79,8 @@ return [
     'download_qr_code' => 'QR-Code herunterladen',
     'qr_code_hint' => 'Scannen Sie diesen QR-Code, um den Link auf einem anderen Gerät zu öffnen.',
     'qr_code_alt' => 'QR-Code mit dem Freigabelink',
+    'qr_code_key_alt' => 'QR-Code mit dem Entschlüsselungsschlüssel',
+    'qr_code_split_hint' => 'Link und Schlüssel haben jeweils einen eigenen QR-Code. Übermitteln Sie sie über zwei verschiedene Kanäle, nie zusammen.',
     'qr_generation_failed' => 'QR-Code konnte nicht generiert werden.',
 
     // View secret
