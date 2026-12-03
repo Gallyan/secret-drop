@@ -139,6 +139,9 @@
                                 </label>
                                 <input
                                     id="manualKey"
+                                    spellcheck="false"
+                                    autocorrect="off"
+                                    autocapitalize="off"
                                     type="text"
                                     x-model="manualKey"
                                     required
@@ -169,6 +172,9 @@
                                 </label>
                                 <input
                                     id="passphrase"
+                                    spellcheck="false"
+                                    autocorrect="off"
+                                    autocapitalize="off"
                                     type="password"
                                     x-model="passphrase"
                                     required

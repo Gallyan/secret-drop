@@ -104,6 +104,9 @@
                             <div class="relative h-28">
                                 <textarea
                                     id="secret"
+                                    spellcheck="false"
+                                    autocorrect="off"
+                                    autocapitalize="off"
                                     x-model="secret"
                                     placeholder="{{ __('messages.secret_placeholder') }}"
                                     class="w-full h-28 px-4 py-3 pb-6 bg-gray-50 dark:bg-slate-900/50 border border-gray-300 dark:border-slate-600/50 rounded-xl text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500/50 transition resize-none"
@@ -245,6 +248,9 @@
                                     <div class="relative">
                                         <input
                                             id="passphrase"
+                                            spellcheck="false"
+                                            autocorrect="off"
+                                            autocapitalize="off"
                                             :type="showPassphrase ? 'text' : 'password'"
                                             x-model="passphrase"
                                             autocomplete="one-time-code"

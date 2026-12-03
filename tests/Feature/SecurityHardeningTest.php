@@ -446,6 +446,44 @@ class SecurityHardeningTest extends TestCase
         $this->assertSame($csp[1], $powScripts->first()->getAttribute('nonce'));
     }
 
+    // ── Champs de saisie de secrets ─────────────────────────────────
+
+    /** Vérifie que les champs qui reçoivent un secret échappent au correcteur orthographique et à l'autocorrection. */
+    #[DataProvider('secretInputFields')]
+    public function testSecretInputFieldsDisableSpellcheckAndAutocorrect(string $page, string $fieldId): void
+    {
+        $url = $page === 'show'
+            ? '/s/'.Secret::factory()->create()->token
+            : '/fr';
+
+        $response = $this->get($url);
+
+        $response->assertOk();
+
+        $document = new DOMDocument();
+        @$document->loadHTML((string) $response->getContent());
+
+        $field = $document->getElementById($fieldId);
+
+        $this->assertInstanceOf(DOMElement::class, $field);
+        $this->assertSame('false', $field->getAttribute('spellcheck'));
+        $this->assertSame('off', $field->getAttribute('autocorrect'));
+        $this->assertSame('off', $field->getAttribute('autocapitalize'));
+    }
+
+    /**
+     * @return array<string, array{string, string}>
+     */
+    public static function secretInputFields(): array
+    {
+        return [
+            'secret à chiffrer' => ['create', 'secret'],
+            'phrase secrète à la création' => ['create', 'passphrase'],
+            'clé saisie à la main' => ['show', 'manualKey'],
+            'phrase secrète à la lecture' => ['show', 'passphrase'],
+        ];
+    }
+
     // ── CORS ────────────────────────────────────────────────────────
 
     /** Vérifie qu'un preflight depuis une origine étrangère ne reçoit que l'origine de l'application. */
