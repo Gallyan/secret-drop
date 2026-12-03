@@ -206,6 +206,30 @@ export default () => ({
             }
         },
 
+        /**
+         * A file pasted from the clipboard goes to the file tab. A paste that also carries
+         * text, aimed at a text field, stays an ordinary text paste.
+         */
+        handlePaste(event) {
+            const file = event.clipboardData?.files?.[0];
+
+            if (!file || this.shareUrl) {
+                return;
+            }
+
+            const hasText = event.clipboardData.types?.includes('text/plain');
+            const target = event.target;
+            const isTextField = target?.tagName === 'INPUT' || target?.tagName === 'TEXTAREA';
+
+            if (this.mode !== 'file' && hasText && isTextField) {
+                return;
+            }
+
+            event.preventDefault();
+            this.setMode('file');
+            this.selectFile(file);
+        },
+
         selectFile(file) {
             if (file.size > MAX_FILE_SIZE) {
                 this.error = t('file_too_large');

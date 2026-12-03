@@ -751,4 +751,66 @@ describe('secretForm', () => {
             expect(createForm({ error: null }).isPassphraseError()).toBe(false);
         });
     });
+
+    describe('collage d’un fichier', () => {
+        function pasteEvent({ files = [], types = [], target = document.body } = {}) {
+            return {
+                clipboardData: { files, types },
+                target,
+                preventDefault: vi.fn(),
+            };
+        }
+
+        it('prend le fichier collé et bascule sur l’onglet Fichier', () => {
+            const file = new File(['abc'], 'cle.pem');
+            const form = createForm();
+            const event = pasteEvent({ files: [file], types: ['Files'] });
+
+            form.handlePaste(event);
+
+            expect(form.mode).toBe('file');
+            expect(form.file).toBe(file);
+            expect(event.preventDefault).toHaveBeenCalled();
+        });
+
+        it('laisse un collage de texte dans le champ secret', () => {
+            const form = createForm();
+            const textarea = document.createElement('textarea');
+            const event = pasteEvent({ files: [new File(['x'], 'img.png')], types: ['text/plain', 'Files'], target: textarea });
+
+            form.handlePaste(event);
+
+            expect(form.mode).toBe('text');
+            expect(form.file).toBeNull();
+            expect(event.preventDefault).not.toHaveBeenCalled();
+        });
+
+        it('ignore un collage sans fichier', () => {
+            const form = createForm();
+            const event = pasteEvent({ types: ['text/plain'] });
+
+            form.handlePaste(event);
+
+            expect(form.mode).toBe('text');
+            expect(event.preventDefault).not.toHaveBeenCalled();
+        });
+
+        it('refuse un fichier collé trop gros', () => {
+            const form = createForm();
+            const big = { name: 'big.bin', size: MAX_FILE_SIZE + 1 };
+
+            form.handlePaste(pasteEvent({ files: [big], types: ['Files'] }));
+
+            expect(form.file).toBeNull();
+            expect(form.error).toBe('FILE_TOO_LARGE');
+        });
+
+        it('ne touche à rien une fois le lien créé', () => {
+            const form = createForm({ shareUrl: 'https://host/s/tok#key' });
+
+            form.handlePaste(pasteEvent({ files: [new File(['x'], 'a.txt')], types: ['Files'] }));
+
+            expect(form.file).toBeNull();
+        });
+    });
 });

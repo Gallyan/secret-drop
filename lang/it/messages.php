@@ -52,7 +52,7 @@ return [
 
     // File upload
     'file_drop_click' => 'Clicca per scegliere',
-    'file_drop_or_drag' => 'o trascina un file',
+    'file_drop_or_drag' => 'o trascina o incolla un file',
     'file_max_size' => 'Massimo 10 MB',
     'file_too_large' => 'Il file è troppo grande (max 10 MB)',
     'text_too_large' => 'Il testo è troppo lungo (max 50.000 caratteri)',

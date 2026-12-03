@@ -8,6 +8,7 @@
     <div class="w-full max-w-5xl">
         <div
             x-data="secretForm"
+            @paste.window="handlePaste($event)"
             x-cloak
             class="card-accent relative z-20 md:bg-white/80 md:dark:bg-slate-800/50 md:backdrop-blur-xl md:border md:border-gray-200 md:dark:border-slate-700/50 md:rounded-2xl md:shadow-2xl transition-colors"
         >

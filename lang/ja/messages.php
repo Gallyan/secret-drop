@@ -52,7 +52,7 @@ return [
 
     // File upload
     'file_drop_click' => 'クリックして選択',
-    'file_drop_or_drag' => 'またはドラッグ＆ドロップ',
+    'file_drop_or_drag' => 'またはドラッグ＆ドロップ・貼り付け',
     'file_max_size' => '最大10MB',
     'file_too_large' => 'ファイルが大きすぎます（最大10MB）',
     'text_too_large' => 'テキストが長すぎます（最大50,000文字）',

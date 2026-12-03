@@ -52,7 +52,7 @@ return [
 
     // File upload
     'file_drop_click' => '클릭하여 선택',
-    'file_drop_or_drag' => '또는 파일을 끌어놓기',
+    'file_drop_or_drag' => '또는 파일을 끌어놓거나 붙여넣기',
     'file_max_size' => '최대 10MB',
     'file_too_large' => '파일이 너무 큽니다 (최대 10MB)',
     'text_too_large' => '텍스트가 너무 깁니다 (최대 50,000자)',

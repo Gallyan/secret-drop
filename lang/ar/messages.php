@@ -52,7 +52,7 @@ return [
 
     // File upload
     'file_drop_click' => 'انقر للاختيار',
-    'file_drop_or_drag' => 'أو اسحب ملفاً',
+    'file_drop_or_drag' => 'أو اسحب ملفاً أو الصقه',
     'file_max_size' => 'الحد الأقصى 10 ميجابايت',
     'file_too_large' => 'الملف كبير جداً (الحد الأقصى 10 ميجابايت)',
     'text_too_large' => 'النص طويل جداً (الحد الأقصى 50,000 حرف)',
