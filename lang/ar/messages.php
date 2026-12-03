@@ -80,7 +80,7 @@ return [
     'share_split_instruction' => 'أرسل الرابط والمفتاح عبر قناتين مختلفتين',
     'warning_link_contains_key' => 'يحتوي هذا الرابط على مفتاح فك التشفير. شاركه فقط مع المستلم.',
     'warning_passphrase_required' => 'سيحتاج المستلم إلى إدخال عبارة المرور لفك تشفير السر.',
-    'success_admin_hint' => 'يمكنك إدارة هذا السر (إلغاء، تمديد) عبر رابط «:link» في أسفل الصفحة.',
+    'success_admin_hint' => 'يمكنك إدارة هذا السر (إلغاء، تمديد) من صفحة :link، التي تُفتح في علامة تبويب جديدة.',
 
     // QR Code
     'show_qr_code' => 'إظهار رمز QR',
@@ -176,7 +176,7 @@ return [
     'how_step1_title' => 'تكتب سرك',
     'how_step1_desc' => 'تدخل رسالتك أو تختار ملفاً في متصفحك.',
     'how_step2_title' => 'التشفير في متصفحك',
-    'how_step2_desc' => 'ينشئ متصفحك مفتاحاً عشوائياً ويشفر المحتوى محلياً باستخدام <a href="https://csrc.nist.gov/pubs/sp/800/38d/final" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 hover:underline">AES-256-GCM</a> عبر <a href="https://www.w3.org/TR/WebCryptoAPI/" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 hover:underline">Web Crypto API</a>.',
+    'how_step2_desc' => 'ينشئ متصفحك مفتاحاً عشوائياً ويشفر المحتوى محلياً باستخدام <a href="https://csrc.nist.gov/pubs/sp/800/38d/final" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 underline underline-offset-2 hover:text-violet-700 dark:hover:text-violet-300">AES-256-GCM</a> عبر <a href="https://www.w3.org/TR/WebCryptoAPI/" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 underline underline-offset-2 hover:text-violet-700 dark:hover:text-violet-300">Web Crypto API</a>.',
     'how_step3_title' => 'الخادم يخزن البيانات المشفرة',
     'how_step3_desc' => 'يخزّن الخادم البيانات المشفرة بدون المفتاح، لذا لا يملك أي وسيلة لفك تشفيرها.',
     'how_step4_title' => 'المفتاح يبقى في الرابط',
@@ -211,7 +211,7 @@ return [
     'faq_q4' => 'ما هو الحجم الأقصى للملفات؟',
     'faq_a4' => 'حتى 10 ميغابايت للملفات و50,000 حرف للرسائل. يشفّر متصفحك الملفات قبل رفعها.',
     'faq_q5' => 'كيف تُشفر بياناتي؟',
-    'faq_a5' => 'يُنشئ متصفحك مفتاحاً عشوائياً ويشفر المحتوى محلياً باستخدام <a href="https://csrc.nist.gov/pubs/sp/800/38d/final" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 hover:underline">AES-256-GCM</a>، الخوارزمية الموصى بها من NIST، عبر <a href="https://www.w3.org/TR/WebCryptoAPI/" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 hover:underline">Web Crypto API</a> من W3C. لا يستقبل الخادم سوى بيانات مشفرة، ولا يرى المحتوى الواضح أبداً.',
+    'faq_a5' => 'يُنشئ متصفحك مفتاحاً عشوائياً ويشفر المحتوى محلياً باستخدام <a href="https://csrc.nist.gov/pubs/sp/800/38d/final" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 underline underline-offset-2 hover:text-violet-700 dark:hover:text-violet-300">AES-256-GCM</a>، الخوارزمية الموصى بها من NIST، عبر <a href="https://www.w3.org/TR/WebCryptoAPI/" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 underline underline-offset-2 hover:text-violet-700 dark:hover:text-violet-300">Web Crypto API</a> من W3C. لا يستقبل الخادم سوى بيانات مشفرة، ولا يرى المحتوى الواضح أبداً.',
     'faq_q6' => 'هل يستطيع الخادم قراءة أسراري؟',
     'faq_a6' => 'لا. يبقى مفتاح فك التشفير في جزء URL (بعد #)، ولا ترسل المتصفحات هذا الجزء إلى الخادم أبداً. بدون المفتاح، لا يملك الخادم أي وسيلة لفك تشفير أسرارك.',
     'faq_q7' => 'ماذا يحدث بعد القراءة؟',
@@ -231,7 +231,7 @@ return [
     'secure_by_design_title' => 'آمن بالتصميم',
     'secure_by_design_intro' => 'كل خيار معماري أدناه يحدّ مما يمكن للمهاجم الوصول إليه، ومما يمكننا نحن الوصول إليه.',
     'sbd_zk_title' => 'المعرفة الصفرية',
-    'sbd_zk_desc' => 'لا يتلقى الخادم مفتاح التشفير أبداً، وفقاً لمبادئ <a href="https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 hover:underline">التخزين التشفيري OWASP</a>. المهاجم الذي يسرق قاعدة البيانات لا يحصل إلا على بيانات مشفرة لا يستطيع فك تشفيرها.',
+    'sbd_zk_desc' => 'لا يتلقى الخادم مفتاح التشفير أبداً، وفقاً لمبادئ <a href="https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 underline underline-offset-2 hover:text-violet-700 dark:hover:text-violet-300">التخزين التشفيري OWASP</a>. المهاجم الذي يسرق قاعدة البيانات لا يحصل إلا على بيانات مشفرة لا يستطيع فك تشفيرها.',
     'sbd_ml_title' => 'مصادقة بدون كلمة مرور',
     'sbd_ml_desc' => 'رابط سحري للاستخدام مرة واحدة يحل محل كلمة المرور. لا تخزّن قاعدة البيانات أي بيانات اعتماد، لذا لا يجد المهاجم الذي يسرقها شيئاً ليكسره.',
     'sbd_fragment_title' => 'المفتاح لا يغادر جهازك أبداً',
@@ -561,6 +561,8 @@ return [
     'label_note' => 'ملاحظة:',
 
     // Passphrase strength criteria
+    'passphrase_criteria_all' => 'عبارة المرور تستوفي جميع المعايير.',
+    'passphrase_criteria_status' => 'عبارة المرور: تستوفي :met من :total معايير. الناقص: :missing.',
     'passphrase_min_length' => '12 حرفاً كحد أدنى',
     'passphrase_lowercase' => 'حرف صغير',
     'passphrase_uppercase' => 'حرف كبير',

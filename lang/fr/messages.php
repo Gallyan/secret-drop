@@ -80,7 +80,7 @@ return [
     'share_split_instruction' => 'Envoyez le lien et la clé par deux canaux différents',
     'warning_link_contains_key' => 'Ce lien contient la clé de déchiffrement. Ne le partagez qu’avec le destinataire.',
     'warning_passphrase_required' => 'Le destinataire devra entrer la phrase secrète pour déchiffrer le secret.',
-    'success_admin_hint' => "Vous pourrez gérer ce secret (révoquer, prolonger) via le lien «\u{00A0}:link\u{00A0}» en bas de page.",
+    'success_admin_hint' => 'Vous pourrez gérer ce secret (révoquer, prolonger) depuis la page :link, qui s’ouvre dans un nouvel onglet.',
 
     // QR Code
     'show_qr_code' => 'Afficher le QR code',
@@ -176,7 +176,7 @@ return [
     'how_step1_title' => 'Vous écrivez votre secret',
     'how_step1_desc' => 'Vous entrez votre message ou sélectionnez un fichier dans votre navigateur.',
     'how_step2_title' => 'Chiffrement dans votre navigateur',
-    'how_step2_desc' => 'Votre navigateur génère une clé aléatoire et chiffre le contenu localement avec <a href="https://csrc.nist.gov/pubs/sp/800/38d/final" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 hover:underline">AES-256-GCM</a> via la <a href="https://www.w3.org/TR/WebCryptoAPI/" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 hover:underline">Web Crypto API</a>.',
+    'how_step2_desc' => 'Votre navigateur génère une clé aléatoire et chiffre le contenu localement avec <a href="https://csrc.nist.gov/pubs/sp/800/38d/final" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 underline underline-offset-2 hover:text-violet-700 dark:hover:text-violet-300">AES-256-GCM</a> via la <a href="https://www.w3.org/TR/WebCryptoAPI/" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 underline underline-offset-2 hover:text-violet-700 dark:hover:text-violet-300">Web Crypto API</a>.',
     'how_step3_title' => 'Le serveur stocke le contenu chiffré',
     'how_step3_desc' => "Le serveur enregistre les données chiffrées sans la clé\u{00A0}: il n’a aucun moyen de les déchiffrer.",
     'how_step4_title' => 'La clé reste dans l’URL',
@@ -215,7 +215,7 @@ return [
 
     // Sécurité
     'faq_q5' => "Comment mes données sont-elles chiffrées\u{00A0}?",
-    'faq_a5' => 'Votre navigateur génère une clé aléatoire et chiffre le contenu localement avec <a href="https://csrc.nist.gov/pubs/sp/800/38d/final" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 hover:underline">AES-256-GCM</a>, l’algorithme recommandé par le NIST, via la <a href="https://www.w3.org/TR/WebCryptoAPI/" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 hover:underline">Web Crypto API</a> du W3C. Le serveur ne reçoit que des données chiffrées et ne voit jamais le contenu en clair.',
+    'faq_a5' => 'Votre navigateur génère une clé aléatoire et chiffre le contenu localement avec <a href="https://csrc.nist.gov/pubs/sp/800/38d/final" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 underline underline-offset-2 hover:text-violet-700 dark:hover:text-violet-300">AES-256-GCM</a>, l’algorithme recommandé par le NIST, via la <a href="https://www.w3.org/TR/WebCryptoAPI/" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 underline underline-offset-2 hover:text-violet-700 dark:hover:text-violet-300">Web Crypto API</a> du W3C. Le serveur ne reçoit que des données chiffrées et ne voit jamais le contenu en clair.',
     'faq_q6' => "Le serveur peut-il lire mes secrets\u{00A0}?",
     'faq_a6' => 'Non. La clé de déchiffrement reste dans le fragment de l’URL (après le #), et les navigateurs n’envoient jamais ce fragment au serveur. Sans la clé, le serveur n’a aucun moyen de déchiffrer vos secrets.',
     'faq_q7' => "Que se passe-t-il après la lecture\u{00A0}?",
@@ -239,7 +239,7 @@ return [
     'secure_by_design_title' => 'Secure by design',
     'secure_by_design_intro' => 'Chacun des choix d’architecture ci-dessous limite ce à quoi un attaquant pourrait accéder, et ce à quoi nous-mêmes avons accès.',
     'sbd_zk_title' => 'Zero-knowledge',
-    'sbd_zk_desc' => 'Le serveur ne reçoit jamais la clé de chiffrement, conformément aux principes de <a href="https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 hover:underline">stockage cryptographique OWASP</a>. Un attaquant qui vole la base de données n’obtient que des données chiffrées qu’il ne peut pas déchiffrer.',
+    'sbd_zk_desc' => 'Le serveur ne reçoit jamais la clé de chiffrement, conformément aux principes de <a href="https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 underline underline-offset-2 hover:text-violet-700 dark:hover:text-violet-300">stockage cryptographique OWASP</a>. Un attaquant qui vole la base de données n’obtient que des données chiffrées qu’il ne peut pas déchiffrer.',
     'sbd_ml_title' => 'Authentification sans mot de passe',
     'sbd_ml_desc' => "Un magic link à usage unique remplace le mot de passe. La base de données ne stocke aucun identifiant\u{00A0}: un attaquant qui la vole n’a rien à casser.",
     'sbd_fragment_title' => 'La clé ne transite pas',
@@ -568,6 +568,8 @@ return [
     'label_note' => "Note\u{00A0}:",
 
     // Passphrase strength criteria
+    'passphrase_criteria_all' => 'Tous les critères de la phrase secrète sont remplis.',
+    'passphrase_criteria_status' => "Phrase secrète\u{00A0}: :met critères remplis sur :total. Manquants\u{00A0}: :missing.",
     'passphrase_min_length' => "12\u{00A0}caractères min.",
     'passphrase_lowercase' => 'Minuscule',
     'passphrase_uppercase' => 'Majuscule',

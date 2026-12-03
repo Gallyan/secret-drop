@@ -80,7 +80,7 @@ return [
     'share_split_instruction' => 'リンクとキーは別々の経路で送ってください',
     'warning_link_contains_key' => 'このリンクには復号化キーが含まれています。意図した受信者のみに共有してください。',
     'warning_passphrase_required' => '受信者はシークレットを復号化するためにパスフレーズを入力する必要があります。',
-    'success_admin_hint' => 'ページ下部の「:link」リンクからこのシークレットを管理（取り消し、延長）できます。',
+    'success_admin_hint' => 'このシークレットは :link ページで管理（取り消し、延長）できます。新しいタブで開きます。',
 
     // QR Code
     'show_qr_code' => 'QRコードを表示',
@@ -176,7 +176,7 @@ return [
     'how_step1_title' => '秘密を書く',
     'how_step1_desc' => 'ブラウザでメッセージを入力するか、ファイルを選択します。',
     'how_step2_title' => 'ブラウザで暗号化',
-    'how_step2_desc' => 'ブラウザがランダムな鍵を生成し、<a href="https://www.w3.org/TR/WebCryptoAPI/" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 hover:underline">Web Crypto API</a>を通じて<a href="https://csrc.nist.gov/pubs/sp/800/38d/final" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 hover:underline">AES-256-GCM</a>でコンテンツをローカルで暗号化します。',
+    'how_step2_desc' => 'ブラウザがランダムな鍵を生成し、<a href="https://www.w3.org/TR/WebCryptoAPI/" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 underline underline-offset-2 hover:text-violet-700 dark:hover:text-violet-300">Web Crypto API</a>を通じて<a href="https://csrc.nist.gov/pubs/sp/800/38d/final" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 underline underline-offset-2 hover:text-violet-700 dark:hover:text-violet-300">AES-256-GCM</a>でコンテンツをローカルで暗号化します。',
     'how_step3_title' => 'サーバーが暗号文を保存',
     'how_step3_desc' => 'サーバーは暗号化されたデータを鍵なしで保存するため、復号する手段がありません。',
     'how_step4_title' => '鍵はURLに残る',
@@ -211,7 +211,7 @@ return [
     'faq_q4' => 'ファイルの最大サイズは？',
     'faq_a4' => 'ファイルは最大10MB、メッセージは最大50,000文字です。ブラウザがアップロード前にファイルを暗号化します。',
     'faq_q5' => 'データはどのように暗号化されますか？',
-    'faq_a5' => 'ブラウザがランダムな鍵を生成し、W3Cの<a href="https://www.w3.org/TR/WebCryptoAPI/" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 hover:underline">Web Crypto API</a>を通じて、NISTが推奨するアルゴリズムである<a href="https://csrc.nist.gov/pubs/sp/800/38d/final" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 hover:underline">AES-256-GCM</a>でコンテンツをローカルで暗号化します。サーバーが受け取るのは暗号化されたデータだけで、平文を見ることはありません。',
+    'faq_a5' => 'ブラウザがランダムな鍵を生成し、W3Cの<a href="https://www.w3.org/TR/WebCryptoAPI/" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 underline underline-offset-2 hover:text-violet-700 dark:hover:text-violet-300">Web Crypto API</a>を通じて、NISTが推奨するアルゴリズムである<a href="https://csrc.nist.gov/pubs/sp/800/38d/final" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 underline underline-offset-2 hover:text-violet-700 dark:hover:text-violet-300">AES-256-GCM</a>でコンテンツをローカルで暗号化します。サーバーが受け取るのは暗号化されたデータだけで、平文を見ることはありません。',
     'faq_q6' => 'サーバーは秘密を読めますか？',
     'faq_a6' => 'いいえ。復号キーはURLフラグメント（#の後）にとどまり、ブラウザがフラグメントをサーバーに送信することはありません。鍵がなければ、サーバーには秘密を復号する手段がありません。',
     'faq_q7' => '閲覧後はどうなりますか？',
@@ -231,7 +231,7 @@ return [
     'secure_by_design_title' => 'Secure by design',
     'secure_by_design_intro' => '以下のアーキテクチャ上の選択は、それぞれ攻撃者がアクセスできる範囲と、私たち自身がアクセスできる範囲を制限します。',
     'sbd_zk_title' => 'ゼロナレッジ',
-    'sbd_zk_desc' => 'サーバーは暗号化キーを受け取りません。この設計は<a href="https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 hover:underline">OWASPの暗号化ストレージ</a>原則に沿っています。データベースを盗んだ攻撃者が得られるのは、復号できない暗号化データだけです。',
+    'sbd_zk_desc' => 'サーバーは暗号化キーを受け取りません。この設計は<a href="https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 underline underline-offset-2 hover:text-violet-700 dark:hover:text-violet-300">OWASPの暗号化ストレージ</a>原則に沿っています。データベースを盗んだ攻撃者が得られるのは、復号できない暗号化データだけです。',
     'sbd_ml_title' => 'パスワード不要の認証',
     'sbd_ml_desc' => '使い捨てのマジックリンクがパスワードの代わりになります。データベースには認証情報が保存されていないため、データベースを盗んだ攻撃者が解読できるものはありません。',
     'sbd_fragment_title' => '鍵はデバイスから出ません',
@@ -561,6 +561,8 @@ return [
     'label_note' => '注：',
 
     // Passphrase strength criteria
+    'passphrase_criteria_all' => 'パスフレーズの条件をすべて満たしています。',
+    'passphrase_criteria_status' => 'パスフレーズ：:total 件中 :met 件の条件を満たしています。不足：:missing。',
     'passphrase_min_length' => '12文字以上',
     'passphrase_lowercase' => '小文字',
     'passphrase_uppercase' => '大文字',

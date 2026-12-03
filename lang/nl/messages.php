@@ -80,7 +80,7 @@ return [
     'share_split_instruction' => 'Stuur de link en de sleutel via twee verschillende kanalen',
     'warning_link_contains_key' => 'Deze link bevat de ontsleutelingssleutel. Deel alleen met de beoogde ontvanger.',
     'warning_passphrase_required' => 'De ontvanger moet de wachtwoordzin invoeren om het geheim te ontsleutelen.',
-    'success_admin_hint' => 'U kunt dit geheim beheren (intrekken, verlengen) via de “:link” link onderaan de pagina.',
+    'success_admin_hint' => 'U kunt dit geheim beheren (intrekken, verlengen) via de pagina :link, die in een nieuw tabblad opent.',
 
     // QR Code
     'show_qr_code' => 'QR-code tonen',
@@ -176,7 +176,7 @@ return [
     'how_step1_title' => 'U schrijft uw geheim',
     'how_step1_desc' => 'U voert uw bericht in of selecteert een bestand in uw browser.',
     'how_step2_title' => 'Encryptie in uw browser',
-    'how_step2_desc' => 'Uw browser genereert een willekeurige sleutel en versleutelt de inhoud lokaal met <a href="https://csrc.nist.gov/pubs/sp/800/38d/final" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 hover:underline">AES-256-GCM</a> via de <a href="https://www.w3.org/TR/WebCryptoAPI/" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 hover:underline">Web Crypto API</a>.',
+    'how_step2_desc' => 'Uw browser genereert een willekeurige sleutel en versleutelt de inhoud lokaal met <a href="https://csrc.nist.gov/pubs/sp/800/38d/final" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 underline underline-offset-2 hover:text-violet-700 dark:hover:text-violet-300">AES-256-GCM</a> via de <a href="https://www.w3.org/TR/WebCryptoAPI/" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 underline underline-offset-2 hover:text-violet-700 dark:hover:text-violet-300">Web Crypto API</a>.',
     'how_step3_title' => 'Server slaat versleutelde gegevens op',
     'how_step3_desc' => 'De server slaat de versleutelde gegevens op zonder de sleutel en kan ze dus op geen enkele manier ontsleutelen.',
     'how_step4_title' => 'Sleutel blijft in de URL',
@@ -211,7 +211,7 @@ return [
     'faq_q4' => 'Wat is de maximale bestandsgrootte?',
     'faq_a4' => 'Tot 10 MB voor bestanden en 50.000 tekens voor berichten. Uw browser versleutelt bestanden vóór het uploaden.',
     'faq_q5' => 'Hoe worden mijn gegevens versleuteld?',
-    'faq_a5' => 'Uw browser genereert een willekeurige sleutel en versleutelt de inhoud lokaal met <a href="https://csrc.nist.gov/pubs/sp/800/38d/final" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 hover:underline">AES-256-GCM</a>, het door NIST aanbevolen algoritme, via de <a href="https://www.w3.org/TR/WebCryptoAPI/" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 hover:underline">Web Crypto API</a> van het W3C. De server ontvangt alleen versleutelde gegevens en ziet nooit de leesbare inhoud.',
+    'faq_a5' => 'Uw browser genereert een willekeurige sleutel en versleutelt de inhoud lokaal met <a href="https://csrc.nist.gov/pubs/sp/800/38d/final" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 underline underline-offset-2 hover:text-violet-700 dark:hover:text-violet-300">AES-256-GCM</a>, het door NIST aanbevolen algoritme, via de <a href="https://www.w3.org/TR/WebCryptoAPI/" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 underline underline-offset-2 hover:text-violet-700 dark:hover:text-violet-300">Web Crypto API</a> van het W3C. De server ontvangt alleen versleutelde gegevens en ziet nooit de leesbare inhoud.',
     'faq_q6' => 'Kan de server mijn geheimen lezen?',
     'faq_a6' => 'Nee. De decryptiesleutel blijft in het URL-fragment (na de #), en browsers sturen het fragment nooit naar de server. Zonder de sleutel kan de server uw geheimen op geen enkele manier ontsleutelen.',
     'faq_q7' => 'Wat gebeurt er na het lezen?',
@@ -231,7 +231,7 @@ return [
     'secure_by_design_title' => 'Secure by design',
     'secure_by_design_intro' => 'Elke architectuurkeuze hieronder beperkt waar een aanvaller bij zou kunnen, en waar wijzelf bij kunnen.',
     'sbd_zk_title' => 'Zero-knowledge',
-    'sbd_zk_desc' => 'De server ontvangt nooit de encryptiesleutel, in overeenstemming met de <a href="https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 hover:underline">OWASP-richtlijnen voor cryptografische opslag</a>. Een aanvaller die de database steelt, krijgt alleen versleutelde gegevens die hij niet kan ontsleutelen.',
+    'sbd_zk_desc' => 'De server ontvangt nooit de encryptiesleutel, in overeenstemming met de <a href="https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 underline underline-offset-2 hover:text-violet-700 dark:hover:text-violet-300">OWASP-richtlijnen voor cryptografische opslag</a>. Een aanvaller die de database steelt, krijgt alleen versleutelde gegevens die hij niet kan ontsleutelen.',
     'sbd_ml_title' => 'Authenticatie zonder wachtwoord',
     'sbd_ml_desc' => 'Een eenmalige magic link vervangt het wachtwoord. De database bevat geen inloggegevens, dus een aanvaller die hem steelt, heeft niets om te kraken.',
     'sbd_fragment_title' => 'De sleutel verlaat uw apparaat nooit',
@@ -561,6 +561,8 @@ return [
     'label_note' => 'Opmerking:',
 
     // Passphrase strength criteria
+    'passphrase_criteria_all' => 'Aan alle criteria voor de wachtwoordzin is voldaan.',
+    'passphrase_criteria_status' => 'Wachtwoordzin: aan :met van :total criteria voldaan. Ontbreekt: :missing.',
     'passphrase_min_length' => '12 tekens min.',
     'passphrase_lowercase' => 'Kleine letter',
     'passphrase_uppercase' => 'Hoofdletter',

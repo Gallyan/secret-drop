@@ -1,6 +1,7 @@
 import { t, formatFileSize, buildCipherMeta, copyText } from '../utils.js';
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
+const PASSPHRASE_ANNOUNCEMENT_DELAY = 1000;
 // Limite exprimée en caractères, comme le compteur affiché sous le champ : parler
 // d'octets n'a pas de sens pour l'utilisateur. Pire cas côté serveur : 50 000
 // caractères à 3 octets en UTF-8 (150 000 octets) + 16 octets de tag AES-GCM par
@@ -44,6 +45,8 @@ export default () => ({
         qrCodeDataUrl: null,
         qrKeyDataUrl: null,
         maxSecuritySnapshot: null,
+        passphraseAnnouncement: '',
+        passphraseAnnouncementTimer: null,
 
         init() {
             this.$watch('secret', () => this.clearMissingContentError());
@@ -52,6 +55,8 @@ export default () => ({
                 if (this.isPassphraseError() && !this.isPassphraseTooShort()) {
                     this.error = null;
                 }
+
+                this.schedulePassphraseAnnouncement();
             });
         },
 
@@ -181,6 +186,71 @@ export default () => ({
 
         setModeFile() {
             this.setMode('file');
+        },
+
+        /**
+         * Screen readers hear the criteria once typing pauses, not on every keystroke.
+         * The region is emptied first so the same sentence is read again after a change.
+         */
+        schedulePassphraseAnnouncement() {
+            clearTimeout(this.passphraseAnnouncementTimer);
+            this.passphraseAnnouncement = '';
+
+            if (!this.trimmedPassphrase()) {
+                return;
+            }
+
+            this.passphraseAnnouncementTimer = setTimeout(() => {
+                this.passphraseAnnouncement = this.passphraseCriteriaSummary();
+            }, PASSPHRASE_ANNOUNCEMENT_DELAY);
+        },
+
+        passphraseCriteriaSummary() {
+            const criteria = [
+                ['passphrase_min_length', this.hasMinLength()],
+                ['passphrase_lowercase', this.hasLowercase()],
+                ['passphrase_uppercase', this.hasUppercase()],
+                ['passphrase_digit', this.hasDigit()],
+                ['passphrase_special', this.hasSpecial()],
+            ];
+            const missing = criteria.filter(([, met]) => !met).map(([key]) => t(key));
+
+            if (missing.length === 0) {
+                return t('passphrase_criteria_all');
+            }
+
+            return t('passphrase_criteria_status')
+                .replace(':met', String(criteria.length - missing.length))
+                .replace(':total', String(criteria.length))
+                .replace(':missing', missing.join(', '));
+        },
+
+        /** ARIA tabs pattern: arrows, Home and End move between the two tabs and select them. */
+        handleTabKeydown(event) {
+            const modes = ['text', 'file'];
+            const isRtl = document.documentElement.dir === 'rtl';
+            const step = { ArrowRight: isRtl ? -1 : 1, ArrowLeft: isRtl ? 1 : -1 }[event.key];
+            let next = null;
+
+            if (step) {
+                next = modes[(modes.indexOf(this.mode) + step + modes.length) % modes.length];
+            }
+
+            if (event.key === 'Home') {
+                next = modes[0];
+            }
+
+            if (event.key === 'End') {
+                next = modes[modes.length - 1];
+            }
+
+            if (!next) {
+                return;
+            }
+
+            event.preventDefault();
+            this.setMode(next);
+            document.getElementById(`tab-${next}`)?.focus();
         },
 
         fileName() {

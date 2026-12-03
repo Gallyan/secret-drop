@@ -78,7 +78,7 @@
                 <div class="p-4 bg-gray-50 dark:bg-slate-700/30 border border-gray-200 dark:border-slate-600/30 rounded-xl">
                     <dt class="font-medium text-gray-900 dark:text-white mb-2">{{ __("messages.faq_q{$i}") }}</dt>
                     <dd class="text-sm text-gray-600 dark:text-slate-400">{!! __("messages.faq_a{$i}", [
-                        'manage_link' => '<a href="' . route('admin.index') . '" class="text-violet-600 dark:text-violet-400 hover:underline">' . e(__('messages.footer_manage')) . '</a>',
+                        'manage_link' => '<a href="' . route('admin.index') . '" class="text-violet-600 dark:text-violet-400 underline underline-offset-2 hover:text-violet-700 dark:hover:text-violet-300">' . e(__('messages.footer_manage')) . '</a>',
                         'minutes' => config('secrets.magic_link_ttl'),
                     ]) !!}</dd>
                 </div>

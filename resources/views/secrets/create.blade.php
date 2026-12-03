@@ -68,12 +68,13 @@
                         </div>
 
                         {{-- Mode tabs --}}
-                        <div class="flex rounded-xl bg-gray-100 dark:bg-slate-900/50 p-1" role="tablist" aria-label="{{ __('messages.tab_text') }} / {{ __('messages.tab_file') }}">
+                        <div class="flex rounded-xl bg-gray-100 dark:bg-slate-900/50 p-1" role="tablist" aria-label="{{ __('messages.tab_text') }} / {{ __('messages.tab_file') }}" @keydown="handleTabKeydown($event)">
                             <button
                                 type="button"
                                 id="tab-text"
                                 role="tab"
                                 :aria-selected="mode === 'text'"
+                                :tabindex="mode === 'text' ? 0 : -1"
                                 aria-controls="tabpanel-text"
                                 @click="setModeText()"
                                 :class="mode === 'text' ? 'bg-white dark:bg-slate-700 text-gray-900 dark:text-white shadow' : 'text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-slate-200'"
@@ -87,6 +88,7 @@
                                 id="tab-file"
                                 role="tab"
                                 :aria-selected="mode === 'file'"
+                                :tabindex="mode === 'file' ? 0 : -1"
                                 aria-controls="tabpanel-file"
                                 @click="setModeFile()"
                                 :class="mode === 'file' ? 'bg-white dark:bg-slate-700 text-gray-900 dark:text-white shadow' : 'text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-slate-200'"
@@ -223,7 +225,7 @@
                                 aria-controls="advancedOptions"
                                 class="flex items-center gap-2 whitespace-nowrap text-sm text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white transition cursor-pointer"
                             >
-                                <x-icon.chevron-right class="w-4 h-4 transition-transform rtl:-scale-x-100" x-bind:class="{ 'rotate-90': showAdvanced }" />
+                                <x-icon.chevron-right class="w-4 h-4 transition-transform rtl:-scale-x-100" x-bind:class="{ 'rotate-90 rtl:-rotate-90': showAdvanced }" />
                                 {{ __('messages.advanced_options') }}
                             </button>
 
@@ -302,8 +304,6 @@
                                         x-transition:enter-start="opacity-0"
                                         x-transition:enter-end="opacity-100"
                                         class="mt-1.5"
-                                        aria-live="polite"
-                                        aria-atomic="true"
                                     >
                                         <div class="h-1 w-full bg-gray-200 dark:bg-slate-700 rounded-full overflow-hidden" role="progressbar" :aria-valuenow="getPassphraseStrength()" aria-valuemin="0" aria-valuemax="100" :aria-label="'{{ __('messages.passphrase') }}' + ' ' + getPassphraseStrength() + '%'">
                                             <div
@@ -346,6 +346,8 @@
                                         </ul>
                                     </div>
                                 </div>
+
+                                <p class="sr-only" aria-live="polite" x-text="passphraseAnnouncement"></p>
 
                                 {{-- Creator email --}}
                                 <div>
@@ -605,7 +607,8 @@
                         </div>
 
                         <p x-show="creatorEmail" class="text-sm text-gray-600 dark:text-slate-400 text-center">
-                            {{ __('messages.success_admin_hint', ['link' => __('messages.footer_manage')]) }}
+                            @php([$manageBefore, $manageAfter] = explode(':link', __('messages.success_admin_hint'), 2) + ['', ''])
+                            {{ $manageBefore }}<a href="{{ route('admin.index') }}" target="_blank" rel="noopener" class="font-medium text-violet-600 dark:text-violet-400 underline underline-offset-2 hover:text-violet-700 dark:hover:text-violet-300">{{ __('messages.footer_manage') }}</a>{{ $manageAfter }}
                         </p>
 
                         <div class="space-y-3">

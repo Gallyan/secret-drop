@@ -80,7 +80,7 @@ return [
     'share_split_instruction' => '링크와 키를 서로 다른 경로로 보내세요',
     'warning_link_contains_key' => '이 링크에는 복호화 키가 포함되어 있습니다. 의도한 수신자에게만 공유하세요.',
     'warning_passphrase_required' => '수신자는 비밀을 복호화하기 위해 암호문구를 입력해야 합니다.',
-    'success_admin_hint' => '페이지 하단의 “:link” 링크를 통해 이 비밀을 관리(취소, 연장)할 수 있습니다.',
+    'success_admin_hint' => ':link 페이지에서 이 비밀을 관리(취소, 연장)할 수 있습니다. 새 탭에서 열립니다.',
 
     // QR Code
     'show_qr_code' => 'QR 코드 표시',
@@ -176,7 +176,7 @@ return [
     'how_step1_title' => '비밀 작성',
     'how_step1_desc' => '브라우저에서 메시지를 입력하거나 파일을 선택합니다.',
     'how_step2_title' => '브라우저에서 암호화',
-    'how_step2_desc' => '브라우저가 임의의 키를 생성하고 <a href="https://www.w3.org/TR/WebCryptoAPI/" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 hover:underline">Web Crypto API</a>를 통해 <a href="https://csrc.nist.gov/pubs/sp/800/38d/final" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 hover:underline">AES-256-GCM</a>으로 콘텐츠를 로컬에서 암호화합니다.',
+    'how_step2_desc' => '브라우저가 임의의 키를 생성하고 <a href="https://www.w3.org/TR/WebCryptoAPI/" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 underline underline-offset-2 hover:text-violet-700 dark:hover:text-violet-300">Web Crypto API</a>를 통해 <a href="https://csrc.nist.gov/pubs/sp/800/38d/final" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 underline underline-offset-2 hover:text-violet-700 dark:hover:text-violet-300">AES-256-GCM</a>으로 콘텐츠를 로컬에서 암호화합니다.',
     'how_step3_title' => '서버가 암호문을 저장',
     'how_step3_desc' => '서버는 암호화된 데이터를 키 없이 저장하므로 이를 복호화할 방법이 없습니다.',
     'how_step4_title' => '키는 URL에 유지',
@@ -211,7 +211,7 @@ return [
     'faq_q4' => '최대 파일 크기는?',
     'faq_a4' => '파일은 최대 10MB, 메시지는 최대 50,000자입니다. 브라우저가 업로드 전에 파일을 암호화합니다.',
     'faq_q5' => '데이터는 어떻게 암호화되나요?',
-    'faq_a5' => '브라우저가 무작위 키를 생성하고, W3C의 <a href="https://www.w3.org/TR/WebCryptoAPI/" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 hover:underline">Web Crypto API</a>를 통해 NIST가 권장하는 알고리즘인 <a href="https://csrc.nist.gov/pubs/sp/800/38d/final" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 hover:underline">AES-256-GCM</a>으로 콘텐츠를 로컬에서 암호화합니다. 서버는 암호화된 데이터만 받으며 평문을 보지 못합니다.',
+    'faq_a5' => '브라우저가 무작위 키를 생성하고, W3C의 <a href="https://www.w3.org/TR/WebCryptoAPI/" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 underline underline-offset-2 hover:text-violet-700 dark:hover:text-violet-300">Web Crypto API</a>를 통해 NIST가 권장하는 알고리즘인 <a href="https://csrc.nist.gov/pubs/sp/800/38d/final" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 underline underline-offset-2 hover:text-violet-700 dark:hover:text-violet-300">AES-256-GCM</a>으로 콘텐츠를 로컬에서 암호화합니다. 서버는 암호화된 데이터만 받으며 평문을 보지 못합니다.',
     'faq_q6' => '서버가 비밀을 읽을 수 있나요?',
     'faq_a6' => '아니요. 복호화 키는 URL 프래그먼트(# 뒤)에 머물며, 브라우저는 프래그먼트를 서버로 전송하지 않습니다. 키가 없으면 서버는 비밀을 복호화할 방법이 없습니다.',
     'faq_q7' => '열람 후에는 어떻게 되나요?',
@@ -231,7 +231,7 @@ return [
     'secure_by_design_title' => 'Secure by design',
     'secure_by_design_intro' => '아래의 각 아키텍처 선택은 공격자가 접근할 수 있는 범위와 저희 스스로 접근할 수 있는 범위를 제한합니다.',
     'sbd_zk_title' => '제로 지식',
-    'sbd_zk_desc' => '서버는 암호화 키를 받지 않으며, 이는 <a href="https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 hover:underline">OWASP 암호화 저장소</a> 원칙을 따릅니다. 데이터베이스를 탈취한 공격자는 복호화할 수 없는 암호화된 데이터만 얻게 됩니다.',
+    'sbd_zk_desc' => '서버는 암호화 키를 받지 않으며, 이는 <a href="https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 underline underline-offset-2 hover:text-violet-700 dark:hover:text-violet-300">OWASP 암호화 저장소</a> 원칙을 따릅니다. 데이터베이스를 탈취한 공격자는 복호화할 수 없는 암호화된 데이터만 얻게 됩니다.',
     'sbd_ml_title' => '비밀번호 없는 인증',
     'sbd_ml_desc' => '일회용 매직 링크가 비밀번호를 대체합니다. 데이터베이스에 자격 증명이 저장되지 않으므로, 데이터베이스를 탈취한 공격자가 해독할 대상이 없습니다.',
     'sbd_fragment_title' => '키는 기기를 떠나지 않습니다',
@@ -561,6 +561,8 @@ return [
     'label_note' => '참고:',
 
     // Passphrase strength criteria
+    'passphrase_criteria_all' => '암호문구의 모든 조건을 충족했습니다.',
+    'passphrase_criteria_status' => '암호문구: :total개 조건 중 :met개 충족. 부족: :missing.',
     'passphrase_min_length' => '최소 12자',
     'passphrase_lowercase' => '소문자',
     'passphrase_uppercase' => '대문자',

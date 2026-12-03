@@ -91,7 +91,7 @@ class SchemaJsonLdTest extends TestCase
 
         $faq = $this->findByType($this->schemasFromResponse($response), 'FAQPage');
         $this->assertStringContainsString('via the “Manage my secrets” link', $faq->mainEntity[11]->acceptedAnswer->text);
-        $response->assertSee('hover:underline">Manage my secrets</a>”', false);
+        $response->assertSee('dark:hover:text-violet-300">Manage my secrets</a>”', false);
     }
 
     /** Vérifie qu'une traduction contenant guillemet, antislash, saut de ligne et balise script reste du JSON valide sans fermer le script. */

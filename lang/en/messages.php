@@ -80,7 +80,7 @@ return [
     'share_split_instruction' => 'Send the link and the key through two different channels',
     'warning_link_contains_key' => 'This link contains the decryption key. Only share it with the intended recipient.',
     'warning_passphrase_required' => 'The recipient will need to enter the passphrase to decrypt the secret.',
-    'success_admin_hint' => 'You can manage this secret (revoke, extend) via the “:link” link at the bottom of the page.',
+    'success_admin_hint' => 'You can manage this secret (revoke, extend) from the :link page, which opens in a new tab.',
 
     // QR Code
     'show_qr_code' => 'Show QR code',
@@ -176,7 +176,7 @@ return [
     'how_step1_title' => 'You write your secret',
     'how_step1_desc' => 'You enter your message or select a file in your browser.',
     'how_step2_title' => 'Encryption in your browser',
-    'how_step2_desc' => 'Your browser generates a random key and encrypts the content locally with <a href="https://csrc.nist.gov/pubs/sp/800/38d/final" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 hover:underline">AES-256-GCM</a> via the <a href="https://www.w3.org/TR/WebCryptoAPI/" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 hover:underline">Web Crypto API</a>.',
+    'how_step2_desc' => 'Your browser generates a random key and encrypts the content locally with <a href="https://csrc.nist.gov/pubs/sp/800/38d/final" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 underline underline-offset-2 hover:text-violet-700 dark:hover:text-violet-300">AES-256-GCM</a> via the <a href="https://www.w3.org/TR/WebCryptoAPI/" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 underline underline-offset-2 hover:text-violet-700 dark:hover:text-violet-300">Web Crypto API</a>.',
     'how_step3_title' => 'Server stores ciphertext',
     'how_step3_desc' => 'The server stores the encrypted data without the key, so it has no way to decrypt it.',
     'how_step4_title' => 'Key stays in the URL',
@@ -211,7 +211,7 @@ return [
     'faq_q4' => 'What is the maximum file size?',
     'faq_a4' => 'Up to 10 MB for files and 50,000 characters for messages. Your browser encrypts files before upload.',
     'faq_q5' => 'How is my data encrypted?',
-    'faq_a5' => 'Your browser generates a random key and encrypts the content locally with <a href="https://csrc.nist.gov/pubs/sp/800/38d/final" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 hover:underline">AES-256-GCM</a>, the algorithm recommended by NIST, via the <a href="https://www.w3.org/TR/WebCryptoAPI/" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 hover:underline">Web Crypto API</a> from the W3C. The server only receives encrypted data and never sees the plaintext.',
+    'faq_a5' => 'Your browser generates a random key and encrypts the content locally with <a href="https://csrc.nist.gov/pubs/sp/800/38d/final" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 underline underline-offset-2 hover:text-violet-700 dark:hover:text-violet-300">AES-256-GCM</a>, the algorithm recommended by NIST, via the <a href="https://www.w3.org/TR/WebCryptoAPI/" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 underline underline-offset-2 hover:text-violet-700 dark:hover:text-violet-300">Web Crypto API</a> from the W3C. The server only receives encrypted data and never sees the plaintext.',
     'faq_q6' => 'Can the server read my secrets?',
     'faq_a6' => 'No. The decryption key stays in the URL fragment (after the #), and browsers never send the fragment to the server. Without the key, the server has no way to decrypt your secrets.',
     'faq_q7' => 'What happens after a secret is read?',
@@ -231,7 +231,7 @@ return [
     'secure_by_design_title' => 'Secure by design',
     'secure_by_design_intro' => 'Each architecture choice below limits what an attacker could access, and what we can access ourselves.',
     'sbd_zk_title' => 'Zero-knowledge',
-    'sbd_zk_desc' => 'The server never receives the encryption key, following <a href="https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 hover:underline">OWASP cryptographic storage</a> principles. An attacker who steals the database only gets encrypted data they cannot decrypt.',
+    'sbd_zk_desc' => 'The server never receives the encryption key, following <a href="https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 underline underline-offset-2 hover:text-violet-700 dark:hover:text-violet-300">OWASP cryptographic storage</a> principles. An attacker who steals the database only gets encrypted data they cannot decrypt.',
     'sbd_ml_title' => 'Passwordless authentication',
     'sbd_ml_desc' => 'A single-use magic link replaces the password. The database stores no credentials, so an attacker who steals it has nothing to crack.',
     'sbd_fragment_title' => 'The key never leaves your device',
@@ -560,6 +560,8 @@ return [
     'label_note' => 'Note:',
 
     // Passphrase strength criteria
+    'passphrase_criteria_all' => 'All passphrase criteria are met.',
+    'passphrase_criteria_status' => 'Passphrase: :met of :total criteria met. Missing: :missing.',
     'passphrase_min_length' => '12 characters min.',
     'passphrase_lowercase' => 'Lowercase',
     'passphrase_uppercase' => 'Uppercase',

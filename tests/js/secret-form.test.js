@@ -22,6 +22,13 @@ const TRANSLATIONS = {
     file_too_large: 'FILE_TOO_LARGE',
     qr_generation_failed: 'QR_FAILED',
     crypto_clipboard_failed: 'CLIPBOARD_FAILED',
+    passphrase_min_length: 'MIN',
+    passphrase_lowercase: 'LOWER',
+    passphrase_uppercase: 'UPPER',
+    passphrase_digit: 'DIGIT',
+    passphrase_special: 'SPECIAL',
+    passphrase_criteria_all: 'ALL_MET',
+    passphrase_criteria_status: ':met/:total missing :missing',
 };
 
 function jsonResponse(body, { ok = true, status = 200 } = {}) {
@@ -825,6 +832,106 @@ describe('secretForm', () => {
 
             expect(form.file).toBeNull();
             expect(input.value).toBe('');
+        });
+    });
+
+    describe('onglets au clavier', () => {
+        function keydown(key) {
+            return { key, preventDefault: vi.fn() };
+        }
+
+        beforeEach(() => {
+            document.body.innerHTML = '<button id="tab-text"></button><button id="tab-file"></button>';
+        });
+
+        afterEach(() => {
+            document.documentElement.removeAttribute('dir');
+        });
+
+        it('passe à l’onglet suivant avec la flèche droite et lui donne le focus', () => {
+            const form = createForm();
+            const event = keydown('ArrowRight');
+
+            form.handleTabKeydown(event);
+
+            expect(form.mode).toBe('file');
+            expect(document.activeElement.id).toBe('tab-file');
+            expect(event.preventDefault).toHaveBeenCalled();
+        });
+
+        it('boucle et inverse les flèches en arabe', () => {
+            document.documentElement.dir = 'rtl';
+            const form = createForm();
+
+            form.handleTabKeydown(keydown('ArrowLeft'));
+            expect(form.mode).toBe('file');
+
+            form.handleTabKeydown(keydown('ArrowLeft'));
+            expect(form.mode).toBe('text');
+        });
+
+        it('va au premier et au dernier onglet avec Début et Fin', () => {
+            const form = createForm();
+
+            form.handleTabKeydown(keydown('End'));
+            expect(form.mode).toBe('file');
+
+            form.handleTabKeydown(keydown('Home'));
+            expect(form.mode).toBe('text');
+        });
+
+        it('laisse passer les autres touches', () => {
+            const form = createForm();
+            const event = keydown('Tab');
+
+            form.handleTabKeydown(event);
+
+            expect(form.mode).toBe('text');
+            expect(event.preventDefault).not.toHaveBeenCalled();
+        });
+    });
+
+    describe('annonce des critères de la phrase secrète', () => {
+        beforeEach(() => {
+            vi.useFakeTimers();
+        });
+
+        afterEach(() => {
+            vi.useRealTimers();
+        });
+
+        it('n’annonce rien pendant la saisie, puis résume une fois la saisie en pause', () => {
+            const form = createForm({ passphrase: 'abc' });
+
+            form.schedulePassphraseAnnouncement();
+            vi.advanceTimersByTime(500);
+            expect(form.passphraseAnnouncement).toBe('');
+
+            form.passphrase = 'abcD';
+            form.schedulePassphraseAnnouncement();
+            vi.advanceTimersByTime(999);
+            expect(form.passphraseAnnouncement).toBe('');
+
+            vi.advanceTimersByTime(1);
+            expect(form.passphraseAnnouncement).toBe('2/5 missing MIN, DIGIT, SPECIAL');
+        });
+
+        it('signale quand tous les critères sont remplis', () => {
+            const form = createForm({ passphrase: 'Abcdefghij1!' });
+
+            form.schedulePassphraseAnnouncement();
+            vi.runAllTimers();
+
+            expect(form.passphraseAnnouncement).toBe('ALL_MET');
+        });
+
+        it('se tait quand le champ est vidé', () => {
+            const form = createForm({ passphrase: '' });
+
+            form.schedulePassphraseAnnouncement();
+            vi.runAllTimers();
+
+            expect(form.passphraseAnnouncement).toBe('');
         });
     });
 });
