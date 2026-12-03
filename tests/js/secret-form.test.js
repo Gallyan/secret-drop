@@ -258,6 +258,18 @@ describe('secretForm', () => {
             );
         });
 
+        it('formate le compteur dans la langue de la page, pas celle du navigateur', () => {
+            document.documentElement.lang = 'fr';
+            const form = createForm({ secret: 'a'.repeat(1234) });
+
+            expect(form.secretCounterLabel()).toBe('1\u202f234 / 50\u202f000');
+
+            document.documentElement.lang = 'en';
+            expect(form.secretCounterLabel()).toBe('1,234 / 50,000');
+
+            document.documentElement.removeAttribute('lang');
+        });
+
         it('refuse un texte vide ou blanc', async () => {
             const form = createForm({ secret: '   ' });
 

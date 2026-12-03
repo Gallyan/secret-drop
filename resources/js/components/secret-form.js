@@ -99,7 +99,9 @@ export default () => ({
 
         /** Compteur affiché sous le champ, dans le format « 12 345 / 50 000 ». */
         secretCounterLabel() {
-            return `${this.secretLength().toLocaleString()} / ${MAX_TEXT_CHARS.toLocaleString()}`;
+            const locale = document.documentElement.lang || undefined;
+
+            return `${this.secretLength().toLocaleString(locale)} / ${MAX_TEXT_CHARS.toLocaleString(locale)}`;
         },
 
         isSecretTooLong() {
