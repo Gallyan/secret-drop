@@ -97,7 +97,7 @@
                 </x-btn-primary>
                 <div class="mt-6">
                     <a href="{{ localized_route('faq') }}" class="text-sm text-violet-600 dark:text-violet-400 hover:text-violet-700 dark:hover:text-violet-300 transition-colors">
-                        {{ __('messages.faq_title') }} &rarr;
+                        {{ __('messages.faq_title') }} <span aria-hidden="true" class="inline-block rtl:-scale-x-100">&rarr;</span>
                     </a>
                 </div>
             </div>

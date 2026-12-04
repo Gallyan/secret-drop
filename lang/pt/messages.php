@@ -230,7 +230,7 @@ return [
     'faq_a12' => 'Se indicou o seu e-mail, pode revogar ou estender os seus segredos através do link «:manage_link» no rodapé de cada página. Vai receber um magic link de utilização única, válido durante :minutes minutos. Sem palavra-passe, não há nada para roubar.',
     'faq_meta_description' => 'Encontre respostas às perguntas frequentes sobre o Secret Drop: encriptação, zero-knowledge, privacidade, partilha de ficheiros e mais.',
     'faq_see_how' => 'Saiba como funciona o Secret Drop',
-    'secure_by_design_title' => 'Secure by design',
+    'secure_by_design_title' => 'Seguro por design',
     'secure_by_design_intro' => 'Cada escolha de arquitetura abaixo limita aquilo a que um atacante poderia aceder, e aquilo a que nós próprios podemos aceder.',
     'sbd_zk_title' => 'Zero-knowledge',
     'sbd_zk_desc' => 'O servidor nunca recebe a chave de encriptação, seguindo os princípios de <a href="https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 underline underline-offset-2 hover:text-violet-700 dark:hover:text-violet-300">armazenamento criptográfico da OWASP</a>. Um atacante que roube a base de dados obtém apenas dados encriptados que não consegue desencriptar.',

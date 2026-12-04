@@ -230,7 +230,7 @@ return [
     'faq_a12' => '이메일을 입력했다면 각 페이지 하단의 “:manage_link” 링크에서 비밀을 취소하거나 연장할 수 있습니다. :minutes분간 유효한 일회용 매직 링크를 받게 됩니다. 비밀번호가 없으므로 훔칠 것도 없습니다.',
     'faq_meta_description' => 'Secret Drop에 대한 자주 묻는 질문 답변: 암호화, 제로 지식, 개인정보 보호, 파일 공유 등.',
     'faq_see_how' => 'Secret Drop 작동 방식 알아보기',
-    'secure_by_design_title' => 'Secure by design',
+    'secure_by_design_title' => '설계 수준의 보안',
     'secure_by_design_intro' => '아래의 각 아키텍처 선택은 공격자가 접근할 수 있는 범위와 저희 스스로 접근할 수 있는 범위를 제한합니다.',
     'sbd_zk_title' => '제로 지식',
     'sbd_zk_desc' => '서버는 암호화 키를 받지 않으며, 이는 <a href="https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 underline underline-offset-2 hover:text-violet-700 dark:hover:text-violet-300">OWASP 암호화 저장소</a> 원칙을 따릅니다. 데이터베이스를 탈취한 공격자는 복호화할 수 없는 암호화된 데이터만 얻게 됩니다.',

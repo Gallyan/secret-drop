@@ -230,7 +230,7 @@ return [
     'faq_a12' => 'Als u uw e-mailadres hebt opgegeven, kunt u uw geheimen intrekken of verlengen via de link “:manage_link” onderaan elke pagina. U ontvangt een eenmalige magic link die :minutes minuten geldig is. Zonder wachtwoord valt er niets te stelen.',
     'faq_meta_description' => 'Vind antwoorden op veelgestelde vragen over Secret Drop: versleuteling, zero-knowledge, privacy, bestandsdeling en meer.',
     'faq_see_how' => 'Ontdek hoe Secret Drop werkt',
-    'secure_by_design_title' => 'Secure by design',
+    'secure_by_design_title' => 'Veilig door ontwerp',
     'secure_by_design_intro' => 'Elke architectuurkeuze hieronder beperkt waar een aanvaller bij zou kunnen, en waar wijzelf bij kunnen.',
     'sbd_zk_title' => 'Zero-knowledge',
     'sbd_zk_desc' => 'De server ontvangt nooit de encryptiesleutel, in overeenstemming met de <a href="https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 underline underline-offset-2 hover:text-violet-700 dark:hover:text-violet-300">OWASP-richtlijnen voor cryptografische opslag</a>. Een aanvaller die de database steelt, krijgt alleen versleutelde gegevens die hij niet kan ontsleutelen.',

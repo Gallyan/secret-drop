@@ -103,7 +103,7 @@
             <x-page-header :title="__('messages.how_it_works_title')" />
 
             {{-- Introduction --}}
-            <p class="text-gray-600 dark:text-slate-400 mb-10 text-lg">
+            <p class="max-w-[65ch] text-gray-600 dark:text-slate-400 mb-10 text-lg">
                 {{ __('messages.how_it_works_intro') }}
             </p>
 
@@ -123,23 +123,21 @@
                         ['key' => 'how_step6', 'iconName' => 'icon.trash'],
                     ];
                 @endphp
-                <ol class="space-y-4 list-none">
+                <ol class="list-none">
                     @foreach($steps as $i => $step)
-                        <li>
-                            @if($i > 0)
-                            <div class="flex justify-center mb-4" aria-hidden="true">
-                                <x-icon.arrow-down class="w-5 h-5 text-gray-300 dark:text-slate-600" />
-                            </div>
-                            @endif
+                        <li class="relative pb-8 last:pb-0">
+                            @unless($loop->last)
+                            <span class="absolute top-12 bottom-2 start-[19px] w-0.5 rounded-full bg-violet-200 dark:bg-violet-500/25" aria-hidden="true"></span>
+                            @endunless
                             <div class="flex items-start gap-4">
                                 <div class="flex items-center justify-center w-10 h-10 rounded-full bg-violet-100 dark:bg-violet-500/20 text-violet-600 dark:text-violet-400 font-bold shrink-0" aria-hidden="true">
                                     {{ $i + 1 }}
                                 </div>
-                                <div class="flex-1 pt-1">
+                                <div class="flex-1 pt-1 max-w-[65ch]">
                                     <h3 class="font-medium text-gray-900 dark:text-white mb-1">{{ __("messages.{$step['key']}_title") }}</h3>
                                     <p class="text-gray-600 dark:text-slate-400 text-sm">{!! __("messages.{$step['key']}_desc") !!}</p>
                                 </div>
-                                <div class="hidden sm:flex items-center justify-center w-12 h-12 rounded-xl bg-violet-50 dark:bg-violet-500/10 shrink-0" aria-hidden="true">
+                                <div class="hidden sm:flex ms-auto items-center justify-center w-12 h-12 rounded-xl bg-violet-50 dark:bg-violet-500/10 shrink-0" aria-hidden="true">
                                     <x-dynamic-component :component="$step['iconName']" class="w-6 h-6 text-violet-500 dark:text-violet-400" />
                                 </div>
                             </div>
@@ -153,7 +151,7 @@
                 <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">
                     {{ __('messages.secure_by_design_title') }}
                 </h2>
-                <p class="text-gray-600 dark:text-slate-400 mb-6">
+                <p class="max-w-[65ch] text-gray-600 dark:text-slate-400 mb-6">
                     {{ __('messages.secure_by_design_intro') }}
                 </p>
 
@@ -174,7 +172,7 @@
                 </x-btn-primary>
                 <div class="mt-6">
                     <a href="{{ localized_route('use-cases') }}" class="text-sm text-violet-600 dark:text-violet-400 hover:text-violet-700 dark:hover:text-violet-300 transition-colors">
-                        {{ __('messages.how_see_use_cases') }} &rarr;
+                        {{ __('messages.how_see_use_cases') }} <span aria-hidden="true" class="inline-block rtl:-scale-x-100">&rarr;</span>
                     </a>
                 </div>
             </div>

@@ -230,7 +230,7 @@ return [
     'faq_a12' => 'メールアドレスを入力した場合は、各ページ下部の「:manage_link」リンクからシークレットの取り消しや延長ができます。:minutes分間有効な使い捨てのマジックリンクが届きます。パスワードがないため、盗まれるものもありません。',
     'faq_meta_description' => 'Secret Dropに関するよくある質問の回答：暗号化、ゼロナレッジ、プライバシー、ファイル共有など。',
     'faq_see_how' => 'Secret Dropの仕組みを見る',
-    'secure_by_design_title' => 'Secure by design',
+    'secure_by_design_title' => '設計レベルで安全',
     'secure_by_design_intro' => '以下のアーキテクチャ上の選択は、それぞれ攻撃者がアクセスできる範囲と、私たち自身がアクセスできる範囲を制限します。',
     'sbd_zk_title' => 'ゼロナレッジ',
     'sbd_zk_desc' => 'サーバーは暗号化キーを受け取りません。この設計は<a href="https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 underline underline-offset-2 hover:text-violet-700 dark:hover:text-violet-300">OWASPの暗号化ストレージ</a>原則に沿っています。データベースを盗んだ攻撃者が得られるのは、復号できない暗号化データだけです。',

@@ -230,7 +230,7 @@ return [
     'faq_a12' => 'Wenn Sie Ihre E-Mail angegeben haben, können Sie Ihre Geheimnisse über den Link „:manage_link“ am Ende jeder Seite widerrufen oder verlängern. Sie erhalten einen Magic Link zur einmaligen Verwendung, gültig für :minutes Minuten. Ohne Passwort gibt es nichts zu stehlen.',
     'faq_meta_description' => 'Antworten auf häufige Fragen zu Secret Drop: Verschlüsselung, Zero-Knowledge, Datenschutz, Dateifreigabe und mehr.',
     'faq_see_how' => 'Erfahren Sie, wie Secret Drop funktioniert',
-    'secure_by_design_title' => 'Secure by Design',
+    'secure_by_design_title' => 'Sicher durch Design',
     'secure_by_design_intro' => 'Jede der folgenden Architekturentscheidungen begrenzt, worauf ein Angreifer zugreifen könnte und worauf wir selbst zugreifen können.',
     'sbd_zk_title' => 'Zero-Knowledge',
     'sbd_zk_desc' => 'Der Server erhält nie den Verschlüsselungsschlüssel, gemäß den <a href="https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html" target="_blank" rel="noopener" class="text-violet-600 dark:text-violet-400 underline underline-offset-2 hover:text-violet-700 dark:hover:text-violet-300">OWASP-Richtlinien für kryptografische Speicherung</a>. Ein Angreifer, der die Datenbank stiehlt, erhält nur verschlüsselte Daten, die er nicht entschlüsseln kann.',
