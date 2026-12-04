@@ -20,6 +20,7 @@ class TrackResponseTime
     private const SECRET_ROUTE_GROUPS = [
         'secrets.store' => 'create',
         'secrets.show' => 'read',
+        'secrets.meta' => 'read',
         'secrets.fetch' => 'read',
         'secrets.confirmRead' => 'read',
         'secrets.download' => 'read',

@@ -158,6 +158,21 @@ class SecretsController extends Controller
         return view('secrets.show', ['token' => $token]);
     }
 
+    /**
+     * What the read page needs before the reader acts, without the ciphertext and without counting a fetch:
+     * a link scanner that runs the page's JavaScript but never confirms the read leaves no trace.
+     */
+    public function meta(#[\SensitiveParameter] string $token): JsonResponse
+    {
+        $secret = Secret::where('token', $token)->first();
+
+        if (! $secret || ! $secret->isAccessible()) {
+            return response()->json(['error' => 'not_found'], 404);
+        }
+
+        return response()->json($this->publicMetadata($secret));
+    }
+
     public function fetch(#[\SensitiveParameter] string $token): JsonResponse
     {
         $secret = Secret::where('token', $token)->first();
@@ -166,15 +181,7 @@ class SecretsController extends Controller
             return response()->json(['error' => 'not_found'], 404);
         }
 
-        $willBeDestroyed = $secret->max_views !== null
-            && $secret->read_count + 1 >= $secret->max_views;
-
-        $data = [
-            'type' => $secret->type->value,
-            'cipher_meta' => $secret->cipher_meta,
-            'will_be_destroyed' => $willBeDestroyed,
-            'single_use' => $secret->max_views === 1,
-        ];
+        $data = $this->publicMetadata($secret);
 
         if ($secret->type->isText()) {
             $data['previous_fetches'] = $secret->fetch_count;
@@ -255,6 +262,24 @@ class SecretsController extends Controller
      * The final fetch count lets the viewer warn after the fact about a download that landed
      * between its own download and this confirmation.
      */
+    /**
+     * @return array{
+     *     type: string,
+     *     cipher_meta: array<string, mixed>,
+     *     will_be_destroyed: bool,
+     *     single_use: bool
+     * }
+     */
+    private function publicMetadata(Secret $secret): array
+    {
+        return [
+            'type' => $secret->type->value,
+            'cipher_meta' => $secret->cipher_meta,
+            'will_be_destroyed' => $secret->max_views !== null && $secret->read_count + 1 >= $secret->max_views,
+            'single_use' => $secret->max_views === 1,
+        ];
+    }
+
     private function readConfirmed(Secret $secret): JsonResponse
     {
         return response()->json(['success' => true, 'fetch_count' => $secret->fetch_count]);

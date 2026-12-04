@@ -137,6 +137,45 @@ class ShowSecretTest extends TestCase
         $this->assertSame(0, $secret->fetch_count);
     }
 
+    /** Vérifie que les métadonnées d'un secret à lecture unique ne livrent ni le chiffré ni le compteur, et ne comptent rien. */
+    public function testApiMetaReturnsMetadataWithoutCiphertextNorCountingFetch(): void
+    {
+        $secret = Secret::factory()->singleUse()->withPassphrase()->create();
+
+        $this->getJson("/api/secrets/{$secret->token}/meta")->assertOk();
+        $response = $this->getJson("/api/secrets/{$secret->token}/meta");
+
+        $response->assertOk();
+        $response->assertExactJson([
+            'type' => 'text',
+            'cipher_meta' => $secret->cipher_meta,
+            'will_be_destroyed' => true,
+            'single_use' => true,
+        ]);
+
+        $secret->refresh();
+        $this->assertSame(0, $secret->fetch_count);
+        $this->assertSame(0, $secret->read_count);
+    }
+
+    /**
+     * Vérifie qu'un secret inconnu ou inaccessible renvoie le même 404 sur les métadonnées.
+     *
+     * @param  'expired'|'revoked'|'consumed'  $state
+     */
+    #[DataProvider('inaccessibleStates')]
+    public function testApiMetaReturns404ForInaccessibleSecret(string $state): void
+    {
+        $secret = $this->createInaccessibleSecret($state);
+
+        $this->getJson("/api/secrets/{$secret->token}/meta")
+            ->assertNotFound()
+            ->assertExactJson(['error' => 'not_found']);
+        $this->getJson('/api/secrets/'.self::UNKNOWN_TOKEN.'/meta')
+            ->assertNotFound()
+            ->assertExactJson(['error' => 'not_found']);
+    }
+
     /** Vérifie que chaque confirmation de lecture incrémente read_count et ne fixe first_read_at qu'une fois. */
     public function testApiConfirmReadIncrementsReadCountAndSetsFirstReadAtOnce(): void
     {

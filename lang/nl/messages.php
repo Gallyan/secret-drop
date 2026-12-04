@@ -537,6 +537,7 @@ return [
     'stat_page_superadmin_access_sent' => 'Super Admin - E-mail verzonden',
     'stat_page_content' => 'Inhoudspagina',
     'stat_page_unknown' => 'Onbekende route',
+    'stat_page_secret_meta' => 'Link geopend (API)',
     'stat_page_secret_fetch' => 'Lezen (API)',
     'stat_page_contact' => 'Contact',
     'stat_page_sitemap' => 'Sitemap',

@@ -537,6 +537,7 @@ return [
     'stat_page_superadmin_access_sent' => 'المشرف العام - تم إرسال البريد',
     'stat_page_content' => 'صفحة محتوى',
     'stat_page_unknown' => 'مسار غير معروف',
+    'stat_page_secret_meta' => 'فتح الرابط (API)',
     'stat_page_secret_fetch' => 'قراءة (API)',
     'stat_page_contact' => 'اتصل بنا',
     'stat_page_sitemap' => 'خريطة الموقع',

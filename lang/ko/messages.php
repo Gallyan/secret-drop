@@ -537,6 +537,7 @@ return [
     'stat_page_superadmin_access_sent' => '슈퍼 관리자 - 이메일 전송됨',
     'stat_page_content' => '콘텐츠 페이지',
     'stat_page_unknown' => '알 수 없는 경로',
+    'stat_page_secret_meta' => '링크 열기 (API)',
     'stat_page_secret_fetch' => '읽기 (API)',
     'stat_page_contact' => '문의',
     'stat_page_sitemap' => '사이트맵',

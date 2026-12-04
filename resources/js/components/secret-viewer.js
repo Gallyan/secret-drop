@@ -61,12 +61,14 @@ export default () => ({
 
         confirmAndDecrypt() {
             this.awaitingConfirmation = false;
-            this.decrypt();
+
+            return this.decrypt();
         },
 
         async loadSecret() {
             try {
-                const response = await fetch(`/api/secrets/${this.token}`);
+                // Metadata only: the ciphertext, and the fetch it counts, wait for the reader to decrypt
+                const response = await fetch(`/api/secrets/${this.token}/meta`);
                 const data = await response.json();
 
                 if (!response.ok) {
@@ -90,11 +92,6 @@ export default () => ({
                 this.cipherMeta = data.cipher_meta;
                 this.willBeDestroyed = data.will_be_destroyed;
                 this.singleUse = data.single_use === true;
-                this.previousFetches = Number(data.previous_fetches) || 0;
-
-                if (data.type === 'text') {
-                    this.ciphertext = data.ciphertext;
-                }
                 // For files, metadata (filename, mime, size) is encrypted in the payload
 
                 this.parseFragment();
@@ -223,7 +220,31 @@ export default () => ({
             }
         },
 
+        async fetchCiphertext() {
+            if (this.ciphertext !== null) {
+                return;
+            }
+
+            let response;
+
+            try {
+                response = await fetch(`/api/secrets/${this.token}`);
+            } catch {
+                throw new Error(t('error_connection'));
+            }
+
+            if (!response.ok) {
+                throw new Error(response.status === 404 ? t('secret_unavailable_generic') : t('error_loading'));
+            }
+
+            const data = await response.json();
+            this.previousFetches = Number(data.previous_fetches) || 0;
+            this.ciphertext = data.ciphertext;
+        },
+
         async decryptText(salt, passphrase) {
+            await this.fetchCiphertext();
+
             const iv2 = this.cipherMeta.iv2 || null;
             this.plaintext = await window.SecretCrypto.decryptSecret(
                 this.ciphertext,

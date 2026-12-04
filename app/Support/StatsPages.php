@@ -24,6 +24,7 @@ class StatsPages
         'sitemap' => 'messages.stat_page_sitemap',
         'secrets.store' => 'messages.stat_route_create',
         'secrets.show' => 'messages.view_secret_title',
+        'secrets.meta' => 'messages.stat_page_secret_meta',
         'secrets.fetch' => 'messages.stat_page_secret_fetch',
         'secrets.confirmRead' => 'messages.stat_route_confirm_read',
         'secrets.download' => 'messages.stat_page_download',

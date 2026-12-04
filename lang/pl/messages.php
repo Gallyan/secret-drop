@@ -537,6 +537,7 @@ return [
     'stat_page_superadmin_access_sent' => 'Super Admin - E-mail wysłany',
     'stat_page_content' => 'Strona treści',
     'stat_page_unknown' => 'Nieznana trasa',
+    'stat_page_secret_meta' => 'Otwarcie linku (API)',
     'stat_page_secret_fetch' => 'Odczyt (API)',
     'stat_page_contact' => 'Kontakt',
     'stat_page_sitemap' => 'Mapa strony',

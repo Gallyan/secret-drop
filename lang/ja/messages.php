@@ -537,6 +537,7 @@ return [
     'stat_page_superadmin_access_sent' => 'スーパー管理者 - メール送信済み',
     'stat_page_content' => 'コンテンツページ',
     'stat_page_unknown' => '不明なルート',
+    'stat_page_secret_meta' => 'リンクを開く (API)',
     'stat_page_secret_fetch' => '閲覧 (API)',
     'stat_page_contact' => 'お問い合わせ',
     'stat_page_sitemap' => 'サイトマップ',

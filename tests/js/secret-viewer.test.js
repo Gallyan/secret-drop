@@ -99,44 +99,57 @@ describe('secretViewer', () => {
             expect(viewer.previousFetchesText()).toBe('Retrievals before you: 1');
         });
 
-        it('lit le compteur et le drapeau lecture unique depuis l’API', async () => {
+        it('lit le drapeau lecture unique dans les métadonnées, sans le compteur ni le contenu', async () => {
             global.fetch = vi.fn(async () => jsonResponse({
                 type: 'text',
                 cipher_meta: { iv: 'iv' },
-                ciphertext: 'ct',
-                will_be_destroyed: false,
+                will_be_destroyed: true,
                 single_use: true,
-                previous_fetches: '3',
             }));
             setHash(`#${FRAGMENT}`);
             const viewer = createViewer();
-            viewer.token = 'tok_abcdef';
-            viewer.previousFetchesTemplate = PREVIOUS_FETCHES_TEMPLATE;
 
             await viewer.loadSecret();
 
-            expect(viewer.previousFetches).toBe(3);
+            expect(global.fetch).toHaveBeenCalledTimes(1);
+            expect(global.fetch.mock.calls[0][0]).toBe('/api/secrets/tok_abcdef/meta');
             expect(viewer.singleUse).toBe(true);
+            expect(viewer.ciphertext).toBeNull();
+            expect(viewer.previousFetches).toBe(0);
+        });
+
+        it('lit le compteur avec le contenu chiffré', async () => {
+            global.fetch = vi.fn(async () => jsonResponse({ ciphertext: 'ct', previous_fetches: '3' }));
+            const viewer = createViewer({ singleUse: true });
+            viewer.previousFetchesTemplate = PREVIOUS_FETCHES_TEMPLATE;
+
+            await viewer.fetchCiphertext();
+
+            expect(global.fetch.mock.calls[0][0]).toBe('/api/secrets/tok_abcdef');
+            expect(viewer.ciphertext).toBe('ct');
+            expect(viewer.previousFetches).toBe(3);
             expect(viewer.hasSuspiciousPreviousFetches()).toBe(true);
             expect(viewer.previousFetchesText()).toBe('Retrievals before you: 3');
         });
 
         it('retombe sur 0 quand le compteur est absent ou illisible', async () => {
-            global.fetch = vi.fn(async () => jsonResponse({
-                type: 'text',
-                cipher_meta: { iv: 'iv' },
-                ciphertext: 'ct',
-                single_use: 1,
-            }));
+            global.fetch = vi.fn(async () => jsonResponse({ ciphertext: 'ct', previous_fetches: 'n/a' }));
+            const viewer = createViewer({ singleUse: true });
+
+            await viewer.fetchCiphertext();
+
+            expect(viewer.previousFetches).toBe(0);
+            expect(viewer.hasSuspiciousPreviousFetches()).toBe(false);
+        });
+
+        it('ne tient pour lecture unique que le booléen true', async () => {
+            global.fetch = vi.fn(async () => jsonResponse({ type: 'text', cipher_meta: { iv: 'iv' }, single_use: 1 }));
             setHash(`#${FRAGMENT}`);
             const viewer = createViewer();
-            viewer.token = 'tok_abcdef';
 
             await viewer.loadSecret();
 
-            expect(viewer.previousFetches).toBe(0);
             expect(viewer.singleUse).toBe(false);
-            expect(viewer.hasSuspiciousPreviousFetches()).toBe(false);
         });
 
         it('relève le compteur avec l’en-tête du téléchargement, sans compter ses propres appels', () => {
@@ -417,6 +430,54 @@ describe('secretViewer', () => {
             expect(viewer.error).toBe(TRANSLATIONS.crypto_passphrase_required);
         });
 
+        it('ne récupère le contenu chiffré qu’une fois, même après une passphrase incorrecte', async () => {
+            const failure = new Error('bad');
+            failure.name = 'OperationError';
+            vi.spyOn(window.SecretCrypto, 'decryptSecret')
+                .mockRejectedValueOnce(failure)
+                .mockResolvedValueOnce('le secret');
+            global.fetch = vi.fn(async () => jsonResponse({ ciphertext: 'ct', previous_fetches: 0 }));
+            const viewer = textViewer({
+                ciphertext: null,
+                needsPassphrase: true,
+                passphrase: 'mauvaise',
+                cipherMeta: { iv: 'iv', salt: 'salt', iv2: 'iv2', has_passphrase: true },
+            });
+
+            await viewer.decrypt();
+            expect(viewer.error).toBe(TRANSLATIONS.crypto_passphrase_incorrect);
+
+            viewer.passphrase = 'bonne';
+            await viewer.decrypt();
+
+            const contentFetches = global.fetch.mock.calls.filter(([url]) => url === '/api/secrets/tok_abcdef');
+            expect(contentFetches).toHaveLength(1);
+            expect(viewer.plaintext).toBe('le secret');
+        });
+
+        it('ne récupère pas le contenu tant que la passphrase est vide', async () => {
+            const viewer = textViewer({
+                ciphertext: null,
+                needsPassphrase: true,
+                passphrase: '',
+                cipherMeta: { iv: 'iv', salt: 'salt', iv2: 'iv2', has_passphrase: true },
+            });
+
+            await viewer.decrypt();
+
+            expect(global.fetch).not.toHaveBeenCalled();
+        });
+
+        it('signale un secret devenu indisponible entre l’ouverture et le déchiffrement', async () => {
+            global.fetch = vi.fn(async () => jsonResponse({}, { ok: false, status: 404 }));
+            const viewer = textViewer({ ciphertext: null });
+
+            await viewer.decrypt();
+
+            expect(viewer.error).toBe(TRANSLATIONS.secret_unavailable_generic);
+            expect(viewer.decrypted).toBe(false);
+        });
+
         it('échoue proprement quand WebCrypto est indisponible', async () => {
             window.SecretCrypto.isCryptoAvailable = () => false;
             const viewer = textViewer();
@@ -602,6 +663,7 @@ describe('secretViewer', () => {
 
             expect(viewer.awaitingConfirmation).toBe(true);
             expect(decryptSecret).not.toHaveBeenCalled();
+            expect(global.fetch.mock.calls.map(([url]) => url)).toEqual(['/api/secrets/tok_abcdef/meta']);
 
             await viewer.confirmAndDecrypt();
 

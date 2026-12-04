@@ -11,6 +11,7 @@ Route::post('/secrets', [SecretsController::class, 'store'])
 Route::middleware(['throttle:20,1,secret-api', 'no.cache'])
     ->where(['token' => TokenService::PUBLIC_TOKEN_PATTERN])
     ->group(function () {
+        Route::get('/secrets/{token}/meta', [SecretsController::class, 'meta'])->name('secrets.meta');
         Route::get('/secrets/{token}', [SecretsController::class, 'fetch'])->name('secrets.fetch');
         Route::post('/secrets/{token}/read', [SecretsController::class, 'confirmRead'])->name('secrets.confirmRead');
     });
