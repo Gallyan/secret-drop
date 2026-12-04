@@ -97,7 +97,7 @@ class CipherValidationTest extends TestCase
         ]));
 
         $response->assertUnprocessable();
-        $response->assertJsonValidationErrors(['cipher_meta.has_passphrase' => 'Passphrase flag requires salt and IV2 to be present.']);
+        $response->assertJsonValidationErrors(['cipher_meta.has_passphrase' => 'Link password flag requires salt and IV2 to be present.']);
     }
 
     /** Vérifie que salt et iv2 sans has_passphrase sont acceptés et persistés tels quels. */
