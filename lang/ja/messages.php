@@ -33,7 +33,7 @@ return [
     'passphrase_placeholder' => '追加の保護',
     'your_email' => 'メールアドレス',
     'email_placeholder' => 'your@email.com',
-    'email_hint' => '任意。メールがないと、このシークレットの取り消しや延長はできません。',
+    'email_hint' => '任意。メールを入力すると、後からこのシークレットを取り消したり延長したりできます。',
 
     // Form tabs
     'tab_text' => 'テキスト',

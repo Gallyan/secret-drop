@@ -33,7 +33,7 @@ return [
     'passphrase_placeholder' => 'حماية إضافية',
     'your_email' => 'بريدك الإلكتروني',
     'email_placeholder' => 'your@email.com',
-    'email_hint' => 'اختياري. بدون بريد إلكتروني لن تتمكن من إلغاء هذا السر أو تمديده.',
+    'email_hint' => 'اختياري. مع بريدك الإلكتروني ستتمكن لاحقاً من إلغاء هذا السر أو تمديده.',
 
     // Form tabs
     'tab_text' => 'نص',

@@ -33,7 +33,7 @@ return [
     'passphrase_placeholder' => 'Additional protection',
     'your_email' => 'Your email',
     'email_placeholder' => 'your@email.com',
-    'email_hint' => 'Optional. Without an email, you won’t be able to revoke or extend this secret.',
+    'email_hint' => 'Optional. With your email, you’ll be able to revoke or extend this secret later.',
 
     // Form tabs
     'tab_text' => 'Text',

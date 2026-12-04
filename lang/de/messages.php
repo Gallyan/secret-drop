@@ -33,7 +33,7 @@ return [
     'passphrase_placeholder' => 'Zusätzlicher Schutz',
     'your_email' => 'Ihre E-Mail',
     'email_placeholder' => 'ihre@email.de',
-    'email_hint' => 'Optional. Ohne E-Mail können Sie dieses Geheimnis weder widerrufen noch verlängern.',
+    'email_hint' => 'Optional. Mit Ihrer E-Mail können Sie dieses Geheimnis später widerrufen oder verlängern.',
 
     // Form tabs
     'tab_text' => 'Text',

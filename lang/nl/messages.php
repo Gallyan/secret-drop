@@ -33,7 +33,7 @@ return [
     'passphrase_placeholder' => 'Extra bescherming',
     'your_email' => 'Uw e-mail',
     'email_placeholder' => 'uw@email.nl',
-    'email_hint' => 'Optioneel. Zonder e-mail kunt u dit geheim niet intrekken of verlengen.',
+    'email_hint' => 'Optioneel. Met uw e-mail kunt u dit geheim later intrekken of verlengen.',
 
     // Form tabs
     'tab_text' => 'Tekst',

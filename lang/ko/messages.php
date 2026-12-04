@@ -33,7 +33,7 @@ return [
     'passphrase_placeholder' => '추가 보호',
     'your_email' => '이메일',
     'email_placeholder' => 'your@email.com',
-    'email_hint' => '선택 사항. 이메일이 없으면 이 비밀을 취소하거나 연장할 수 없습니다.',
+    'email_hint' => '선택 사항. 이메일을 입력하면 나중에 이 비밀을 취소하거나 연장할 수 있습니다.',
 
     // Form tabs
     'tab_text' => '텍스트',
