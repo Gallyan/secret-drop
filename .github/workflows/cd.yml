@@ -197,11 +197,14 @@ jobs:
               echo "skip=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Clean old build assets
+      # Les anciens assets restent servis : une page ouverte avant le déploiement
+      # charge encore ses modules à la demande (QR code) sous leur ancien nom haché.
+      # Seuls ceux qu'aucun déploiement n'a renvoyés depuis 7 jours sont supprimés.
+      - name: Prune stale build assets
         if: steps.verify.outputs.skip != 'true'
         env:
           SSH_PATH: ${{ secrets.SSH_PATH }}
-        run: ssh -n production "rm -rf $(printf %q "$SSH_PATH")/public/build"
+        run: ssh -n production "find $(printf %q "$SSH_PATH")/public/build/assets -type f -mtime +7 -delete 2>/dev/null || true"
 
       - name: Transfer built assets to server
         if: steps.verify.outputs.skip != 'true'
