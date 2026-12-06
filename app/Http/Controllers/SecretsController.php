@@ -241,11 +241,11 @@ class SecretsController extends Controller
                 $maxViewsReached = $secret->hasReachedMaxViews();
             }
 
-            defer(function () use ($isFirstRead, $delaySeconds, $maxViewsReached) {
+            defer(function () use ($delaySeconds, $maxViewsReached) {
                 $this->stats->increment(StatsService::SECRETS_READ);
                 $this->stats->incrementHeatmap(StatsService::HEATMAP_SECRETS_READ);
 
-                if ($isFirstRead && $delaySeconds !== null) {
+                if ($delaySeconds !== null) {
                     $this->stats->trackFirstReadDelay($delaySeconds);
                 }
 
