@@ -510,6 +510,8 @@ return [
     'stat_by_referrer' => '트래픽 소스별',
     'stat_no_data' => '아직 데이터가 없습니다.',
     'stat_gini_tooltip' => 'Gini: 0 = 균등 분포, 1 = 한 명이 독점',
+    'stat_creators_new_returning' => '신규 / 재방문 생성자',
+    'stat_creators_returning_tooltip' => '재방문: 생성 시점에 해당 주소의 활성 비밀이 남아 있던 경우입니다. 모든 비밀이 삭제되면 다시 신규로 집계됩니다. 이메일 주소와 함께 생성된 비밀만 집계됩니다.',
     'hint_first_read_delay' => '생성부터 첫 조회까지의 시간. 중앙값은 이상값의 영향을 받지 않아 더 대표적입니다. 평균이 중앙값보다 훨씬 높으면 일부 비밀이 매우 늦게 조회되고 있습니다.',
     'stat_5xx_by_route' => '페이지별 5xx 오류',
     'stat_404_paths' => '404 경로',

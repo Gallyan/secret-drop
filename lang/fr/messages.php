@@ -518,6 +518,8 @@ return [
     'stat_by_referrer' => 'Par source de trafic',
     'stat_no_data' => 'Aucune donnée pour le moment.',
     'stat_gini_tooltip' => "Gini\u{00A0}: 0 = usage réparti également, 1 = un seul créateur domine",
+    'stat_creators_new_returning' => 'Créateurs nouveaux / récurrents',
+    'stat_creators_returning_tooltip' => "Récurrent\u{00A0}: l’adresse avait encore un secret actif à la création. Une fois tous ses secrets purgés, elle compte de nouveau comme nouvelle. Seuls les secrets créés avec une adresse sont comptés.",
     'hint_first_read_delay' => 'Temps entre la création et la première lecture. La médiane est plus représentative car elle est insensible aux valeurs extrêmes. Si la moyenne est bien supérieure à la médiane, quelques secrets sont lus très tardivement.',
     'stat_5xx_by_route' => 'Erreurs 5xx par page',
     'stat_404_paths' => 'Chemins en 404',

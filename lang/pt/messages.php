@@ -510,6 +510,8 @@ return [
     'stat_by_referrer' => 'Por fonte de tráfego',
     'stat_no_data' => 'Nenhum dado por enquanto.',
     'stat_gini_tooltip' => 'Gini: 0 = utilização distribuída, 1 = um único criador domina',
+    'stat_creators_new_returning' => 'Criadores novos / recorrentes',
+    'stat_creators_returning_tooltip' => 'Recorrente: o endereço ainda tinha um segredo ativo no momento da criação. Quando todos os seus segredos são eliminados, volta a contar como novo. Só são contados os segredos criados com um endereço de email.',
     'hint_first_read_delay' => 'Tempo entre a criação e a primeira leitura. A mediana é mais representativa porque não é afetada por valores extremos. Se a média for muito superior à mediana, alguns segredos são lidos muito tarde.',
     'stat_5xx_by_route' => 'Erros 5xx por página',
     'stat_404_paths' => 'Caminhos com 404',

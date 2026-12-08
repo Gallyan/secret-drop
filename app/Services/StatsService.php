@@ -27,6 +27,12 @@ class StatsService
 
     public const SECRETS_SPLIT_MODE = 'secrets_split_mode';
 
+    /** Secret created with an email that had no live secret: nothing is kept about it beyond this counter. */
+    public const CREATORS_NEW = 'creators_new';
+
+    /** Secret created with an email that still had a live secret. */
+    public const CREATORS_RETURNING = 'creators_returning';
+
     public const TOTAL_FILE_SIZE_BYTES = 'total_file_size_bytes';
 
     public const TOTAL_TEXT_SIZE_BYTES = 'total_text_size_bytes';

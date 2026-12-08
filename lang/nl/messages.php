@@ -510,6 +510,8 @@ return [
     'stat_by_referrer' => 'Per verkeersbron',
     'stat_no_data' => 'Nog geen gegevens.',
     'stat_gini_tooltip' => 'Gini: 0 = gelijkmatig verdeeld, 1 = één maker domineert',
+    'stat_creators_new_returning' => 'Nieuwe / terugkerende makers',
+    'stat_creators_returning_tooltip' => 'Terugkerend: het adres had bij het aanmaken nog een actief geheim. Zodra al zijn geheimen zijn verwijderd, telt het weer als nieuw. Alleen geheimen met een e-mailadres worden geteld.',
     'hint_first_read_delay' => 'Tijd tussen aanmaken en eerste lezing. De mediaan is representatiever omdat deze niet wordt beïnvloed door uitschieters. Als het gemiddelde veel hoger is dan de mediaan, worden sommige geheimen zeer laat gelezen.',
     'stat_5xx_by_route' => '5xx-fouten per pagina',
     'stat_404_paths' => '404-paden',

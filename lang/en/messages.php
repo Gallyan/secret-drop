@@ -510,6 +510,8 @@ return [
     'stat_by_referrer' => 'By traffic source',
     'stat_no_data' => 'No data yet.',
     'stat_gini_tooltip' => 'Gini: 0 = evenly distributed usage, 1 = one creator dominates',
+    'stat_creators_new_returning' => 'New / returning creators',
+    'stat_creators_returning_tooltip' => 'Returning: the email address still had a live secret at creation time. Once all its secrets are purged, it counts as new again. Only secrets created with an email address are counted.',
     'hint_first_read_delay' => 'Time between creation and first read. The median is more representative as it is not affected by outliers. If the average is much higher than the median, a few secrets are being read very late.',
     'stat_5xx_by_route' => '5xx errors by page',
     'stat_404_paths' => '404 paths',

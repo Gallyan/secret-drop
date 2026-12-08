@@ -510,6 +510,8 @@ return [
     'stat_by_referrer' => 'Nach Traffic-Quelle',
     'stat_no_data' => 'Noch keine Daten.',
     'stat_gini_tooltip' => 'Gini: 0 = gleichmäßig verteilt, 1 = ein Ersteller dominiert',
+    'stat_creators_new_returning' => 'Neue / wiederkehrende Ersteller',
+    'stat_creators_returning_tooltip' => 'Wiederkehrend: Die E-Mail-Adresse hatte beim Erstellen noch ein aktives Geheimnis. Sind alle ihre Geheimnisse gelöscht, zählt sie wieder als neu. Nur Geheimnisse mit E-Mail-Adresse werden gezählt.',
     'hint_first_read_delay' => 'Zeit zwischen Erstellung und erstem Abruf. Der Median ist aussagekräftiger, da er nicht von Extremwerten beeinflusst wird. Liegt der Durchschnitt deutlich über dem Median, werden einige Geheimnisse sehr spät abgerufen.',
     'stat_5xx_by_route' => '5xx-Fehler nach Seite',
     'stat_404_paths' => '404-Pfade',

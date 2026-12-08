@@ -83,6 +83,12 @@ class SecretsController extends Controller
         $token = $this->tokenService->generatePublicToken();
 
         $creatorEmail = $request->creatorEmail();
+        $creatorEmailHash = $creatorEmail ? MagicLink::hashEmail($creatorEmail) : null;
+
+        // Read before the insert, or the new secret would count itself; null without an email
+        $isReturningCreator = $creatorEmailHash === null
+            ? null
+            : Secret::where('creator_email_hash', $creatorEmailHash)->exists();
 
         $secretData = [
             'token' => $token,
@@ -90,7 +96,7 @@ class SecretsController extends Controller
             'cipher_meta' => $request->cipherMeta(),
             'max_views' => $request->maxViews(),
             'expire_at' => $expireAt,
-            'creator_email_hash' => $creatorEmail ? MagicLink::hashEmail($creatorEmail) : null,
+            'creator_email_hash' => $creatorEmailHash,
         ];
 
         try {
@@ -110,7 +116,13 @@ class SecretsController extends Controller
         $hasPassphrase = $request->hasPassphrase();
         $splitMode = $request->isSplitMode();
 
-        defer(fn () => $this->trackCreationStats($secret, $hasPassphrase, $splitMode, $fileSize ?: null));
+        defer(fn () => $this->trackCreationStats(
+            $secret,
+            $hasPassphrase,
+            $splitMode,
+            $fileSize ?: null,
+            $isReturningCreator,
+        ));
 
         return response()->json([
             'token' => $secret->token,
@@ -123,6 +135,7 @@ class SecretsController extends Controller
         bool $hasPassphrase,
         bool $splitMode,
         ?int $fileSize = null,
+        ?bool $isReturningCreator = null,
     ): void {
         if ($secret->type->isText()) {
             $this->stats->increment(StatsService::SECRETS_CREATED_TEXT);
@@ -148,6 +161,10 @@ class SecretsController extends Controller
 
         if ($splitMode) {
             $this->stats->increment(StatsService::SECRETS_SPLIT_MODE);
+        }
+
+        if ($isReturningCreator !== null) {
+            $this->stats->increment($isReturningCreator ? StatsService::CREATORS_RETURNING : StatsService::CREATORS_NEW);
         }
 
         $this->stats->incrementHeatmap(StatsService::HEATMAP_SECRETS_CREATED);

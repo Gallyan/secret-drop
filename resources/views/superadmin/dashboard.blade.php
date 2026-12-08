@@ -183,10 +183,11 @@
         <section id="section-lifecycle" aria-labelledby="h-lifecycle" class="scroll-mt-40 mb-24">
             <h2 id="h-lifecycle" class="text-3xl font-bold text-gray-900 dark:text-white mb-8 pb-3 border-b border-gray-200 dark:border-slate-700">{{ __('messages.superadmin_section_lifecycle') }}</h2>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
                 <x-stat-card kpi="creators" :label="__('messages.stat_unique_creators')" :hint="__('messages.stat_gini_tooltip')" hintId="giniHint">
                     <div class="text-3xl font-bold text-gray-900 dark:text-white" data-kpi="creators">{{ nfmt($creatorConcentration['unique_creators']) }} <span class="text-lg font-normal text-gray-500 dark:text-slate-400">G={{ nfmt($creatorConcentration['gini'], 2) }}</span></div>
                 </x-stat-card>
+                <x-stat-card kpi="creators_new_returning" :value="nfmt($totals['creators_new'] ?? 0) . ' / ' . nfmt($totals['creators_returning'] ?? 0)" :label="__('messages.stat_creators_new_returning')" :hint="__('messages.stat_creators_returning_tooltip')" hintId="creatorsReturningHint" />
                 <x-card class="p-6">
                     <div class="text-3xl font-bold text-gray-900 dark:text-white" data-kpi="health">{{ $systemHealth['pending_cleanup'] }} / {{ $systemHealth['total_files'] }}</div>
                     <div class="text-sm text-gray-600 dark:text-slate-400 mt-1">{{ __('messages.stat_health_cleanup_short') }} / {{ __('messages.stat_health_files_short') }}</div>

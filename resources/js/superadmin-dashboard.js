@@ -166,6 +166,8 @@ function updateKpis(data) {
         `${fmt(cc.unique_creators)} <span class="text-lg font-normal text-gray-500 dark:text-slate-400">G=${fmtDec(cc.gini, 2)}</span>`
     );
 
+    kpi('creators_new_returning', `${fmt(t.creators_new || 0)} / ${fmt(t.creators_returning || 0)}`);
+
     const h = data.systemHealth;
     kpi('health', `${h.pending_cleanup} / ${h.total_files}`);
 

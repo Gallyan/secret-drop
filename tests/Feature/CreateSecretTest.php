@@ -97,6 +97,37 @@ class CreateSecretTest extends TestCase
         $this->assertDatabaseMissing('stats_daily', ['metric' => StatsService::SECRETS_SPLIT_MODE]);
     }
 
+    /** Vérifie qu'un premier secret compte comme nouveau créateur, le suivant (casse ignorée) comme récurrent. */
+    public function testCreatorIsNewThenReturningWhileASecretIsLive(): void
+    {
+        $this->postJson('/api/secrets', $this->validPayload(['creator_email' => 'creator@example.com']))->assertCreated();
+        $this->postJson('/api/secrets', $this->validPayload(['creator_email' => 'CREATOR@example.com']))->assertCreated();
+
+        $this->assertStatCount(StatsService::CREATORS_NEW, 1);
+        $this->assertStatCount(StatsService::CREATORS_RETURNING, 1);
+    }
+
+    /** Vérifie qu'une adresse dont tous les secrets ont été purgés compte de nouveau comme nouvelle. */
+    public function testCreatorCountsAsNewAgainOnceItsSecretsArePurged(): void
+    {
+        $this->postJson('/api/secrets', $this->validPayload(['creator_email' => 'creator@example.com']))->assertCreated();
+        Secret::query()->delete();
+
+        $this->postJson('/api/secrets', $this->validPayload(['creator_email' => 'creator@example.com']))->assertCreated();
+
+        $this->assertStatCount(StatsService::CREATORS_NEW, 2);
+        $this->assertStatCount(StatsService::CREATORS_RETURNING, 0);
+    }
+
+    /** Vérifie qu'un secret sans adresse ne compte ni comme nouveau ni comme récurrent créateur. */
+    public function testSecretWithoutCreatorEmailDoesNotTrackCreatorStats(): void
+    {
+        $this->postJson('/api/secrets', $this->validPayload())->assertCreated();
+
+        $this->assertDatabaseMissing('stats_daily', ['metric' => StatsService::CREATORS_NEW]);
+        $this->assertDatabaseMissing('stats_daily', ['metric' => StatsService::CREATORS_RETURNING]);
+    }
+
     /**
      * @return array<string, array{0: string, 1: bool}>
      */
