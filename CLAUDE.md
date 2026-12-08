@@ -63,7 +63,7 @@ npm run dev
 
 - Laravel 13 with PHP 8.5+
 - Alpine.js 3.15 (CSP build) + Tailwind CSS 4.2 + Vite
-- MySQL or SQLite database
+- PostgreSQL 17 (tests on the local `secret_drop_test` database)
 
 ### Security Layer
 
