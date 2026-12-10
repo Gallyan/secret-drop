@@ -101,6 +101,15 @@
         },
         "allow-plugins": {
             "php-http/discovery": true
+        },
+        "policy": {
+            "advisories": {
+                "ignore-id": {
+                    "PKSA-8qx3-n5y5-vvnd": "Plage mal formée sur Packagist (<11.44.1|>=12|<12.1.1) ; GHSA-78fx-h6xr-vch4 corrigé en 12.1.1.",
+                    "PKSA-4hy6-m98j-dz9f": "Plage mal formée sur Packagist (>=12.45.0|<13.27.0) ; GHSA-5wcm-3v2w-8362 corrigé en 13.27.0.",
+                    "PKSA-88pq-9bwm-q4nh": "Plage mal formée sur Packagist (>=1.0.0|>=0.8.0) ; GHSA-m25c-38v7-94p8 corrigé en 1.1.0 et 0.9.7."
+                }
+            }
         }
     },
     "minimum-stability": "stable",
