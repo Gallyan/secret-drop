@@ -58,7 +58,7 @@ php artisan test tests/Feature/ExampleTest.php
 npm run build
 npm run dev
 
-# Accessibility (axe in Chromium, starts artisan serve on port 8765)
+# Accessibility (axe in Chromium, starts artisan serve on port 8765; seeds and removes its own rows in the .env database)
 npm run test:a11y
 ```
 

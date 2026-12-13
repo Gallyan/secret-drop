@@ -4,7 +4,7 @@
     class="card-accent bg-white/80 dark:bg-slate-800/50 backdrop-blur-xl border border-gray-200 dark:border-slate-700/50 rounded-2xl shadow-xl overflow-hidden transition-colors"
 >
     {{-- Secret header --}}
-    <button type="button" class="w-full p-5 flex items-center justify-between cursor-pointer text-left" @click="expanded = !expanded" :aria-expanded="expanded" aria-label="{{ __('messages.a11y_expand_secret') }}">
+    <button type="button" class="w-full p-5 flex items-center justify-between cursor-pointer text-left" @click="expanded = !expanded" :aria-expanded="expanded">
         <div class="flex items-center gap-4">
             {{-- Type icon --}}
             <div class="flex items-center justify-center w-10 h-10 rounded-xl shrink-0 {{ $secret->type->isText() ? 'bg-violet-100 dark:bg-violet-500/10' : 'bg-indigo-100 dark:bg-indigo-500/10' }}">

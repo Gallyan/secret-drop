@@ -493,7 +493,6 @@ return [
     'a11y_back' => 'Zurück',
     'a11y_period_selector' => 'Zeitraum auswählen',
     'a11y_extend_days' => 'Anzahl der Tage zur Verlängerung',
-    'a11y_expand_secret' => 'Geheimnis-Details anzeigen',
     'a11y_language_selector' => 'Sprache auswählen',
 
     // Split mode

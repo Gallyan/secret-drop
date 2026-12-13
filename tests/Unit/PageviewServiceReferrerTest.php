@@ -16,7 +16,7 @@ class PageviewServiceReferrerTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->service = new PageviewService();
+        $this->service = $this->app->make(PageviewService::class);
     }
 
     /** @return array<string, array{string}> */
