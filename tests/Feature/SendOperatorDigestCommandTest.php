@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Mail\OperatorDigestMail;
 use App\Services\ScheduledTaskFailures;
+use App\Support\StatsPages;
 use Illuminate\Console\Scheduling\Event;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Cache;
@@ -60,6 +61,26 @@ class SendOperatorDigestCommandTest extends TestCase
                 ['route' => 'secrets.store', 'status' => 500, 'count' => 7],
                 ['route' => 'secrets.show', 'status' => 503, 'count' => 2],
             ]);
+    }
+
+    /** Vérifie que la page de maintenance d'un déploiement (503 avant le routage) ne déclenche pas de résumé, contrairement à une 503 de l'appli. */
+    public function testIgnoresTheMaintenancePageOfADeployment(): void
+    {
+        $this->insertErrorRoute(self::YESTERDAY, 503, StatsPages::UNKNOWN, 2);
+
+        $this->artisan('operator:digest')
+            ->expectsOutputToContain('No server error nor failed scheduled task')
+            ->assertSuccessful();
+
+        Mail::assertNothingSent();
+
+        $this->insertErrorRoute(self::YESTERDAY, 503, 'secrets.store', 1);
+
+        $this->artisan('operator:digest')->assertSuccessful();
+
+        Mail::assertSent(OperatorDigestMail::class, fn (OperatorDigestMail $mail): bool => $mail->serverErrors === [
+            ['route' => 'secrets.store', 'status' => 503, 'count' => 1],
+        ]);
     }
 
     /** Vérifie que les erreurs 4xx et les 5xx d'un autre jour que la veille sont ignorées. */

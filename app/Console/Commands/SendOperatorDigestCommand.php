@@ -4,7 +4,9 @@ namespace App\Console\Commands;
 
 use App\Mail\OperatorDigestMail;
 use App\Services\ScheduledTaskFailures;
+use App\Support\StatsPages;
 use Illuminate\Console\Command;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -118,6 +120,8 @@ class SendOperatorDigestCommand extends Command
             ->select('route', 'status', 'count')
             ->where('date', $date)
             ->where('status', '>=', 500)
+            // A 503 raised before routing is the maintenance page shown during a deployment
+            ->whereNot(fn (Builder $query) => $query->where('status', 503)->where('route', StatsPages::UNKNOWN))
             ->orderByDesc('count')
             ->orderBy('route')
             ->orderBy('status')
