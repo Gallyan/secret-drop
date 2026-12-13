@@ -3,7 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\Secret;
-use App\Services\StatsService;
+use App\Services\StatsReaderService;
+use App\Support\StatsMetrics;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -49,8 +50,8 @@ class StatsTrackingTest extends TestCase
 
         $this->postJson('/api/secrets', $this->textSecretPayload())->assertCreated();
 
-        $this->assertSame(1, $this->metricCount(StatsService::SECRETS_CREATED_TEXT));
-        $this->assertSame(43, $this->metricCount(StatsService::TOTAL_TEXT_SIZE_BYTES));
+        $this->assertSame(1, $this->metricCount(StatsMetrics::SECRETS_CREATED_TEXT));
+        $this->assertSame(43, $this->metricCount(StatsMetrics::TOTAL_TEXT_SIZE_BYTES));
     }
 
     /** Vérifie que la création d'un secret fichier incrémente le compteur et la taille du fichier chiffré. */
@@ -70,8 +71,8 @@ class StatsTrackingTest extends TestCase
             'expiration' => '7d',
         ])->assertCreated();
 
-        $this->assertSame(1, $this->metricCount(StatsService::SECRETS_CREATED_FILE));
-        $this->assertSame(256 * 1024, $this->metricCount(StatsService::TOTAL_FILE_SIZE_BYTES));
+        $this->assertSame(1, $this->metricCount(StatsMetrics::SECRETS_CREATED_FILE));
+        $this->assertSame(256 * 1024, $this->metricCount(StatsMetrics::TOTAL_FILE_SIZE_BYTES));
     }
 
     /** Vérifie que la création incrémente la heatmap au jour et à l'heure de création. */
@@ -81,7 +82,7 @@ class StatsTrackingTest extends TestCase
 
         $this->postJson('/api/secrets', $this->textSecretPayload())->assertCreated();
 
-        $this->assertSame(1, app(StatsService::class)->getHeatmap(StatsService::HEATMAP_SECRETS_CREATED)[2][14]);
+        $this->assertSame(1, app(StatsReaderService::class)->getHeatmap(StatsMetrics::HEATMAP_SECRETS_CREATED)[2][14]);
     }
 
     /** Vérifie que confirm-read incrémente les lectures et la heatmap de lecture au jour et à l'heure de lecture. */
@@ -92,8 +93,8 @@ class StatsTrackingTest extends TestCase
 
         $this->postJson("/api/secrets/{$secret->token}/read")->assertOk();
 
-        $this->assertSame(1, $this->metricCount(StatsService::SECRETS_READ));
-        $this->assertSame(1, app(StatsService::class)->getHeatmap(StatsService::HEATMAP_SECRETS_READ)[2][14]);
+        $this->assertSame(1, $this->metricCount(StatsMetrics::SECRETS_READ));
+        $this->assertSame(1, app(StatsReaderService::class)->getHeatmap(StatsMetrics::HEATMAP_SECRETS_READ)[2][14]);
     }
 
     /** Vérifie que l'atteinte du max_views incrémente les stats. */
@@ -104,7 +105,7 @@ class StatsTrackingTest extends TestCase
 
         $this->postJson("/api/secrets/{$secret->token}/read")->assertOk();
 
-        $this->assertSame(1, $this->metricCount(StatsService::SECRETS_MAX_VIEWS_REACHED));
+        $this->assertSame(1, $this->metricCount(StatsMetrics::SECRETS_MAX_VIEWS_REACHED));
     }
 
     /** Vérifie que la première lecture enregistre le délai écoulé depuis la création. */
@@ -116,8 +117,8 @@ class StatsTrackingTest extends TestCase
 
         $this->postJson("/api/secrets/{$secret->token}/read")->assertOk();
 
-        $this->assertSame(90, $this->metricCount(StatsService::FIRST_READ_DELAY_TOTAL));
-        $this->assertSame(1, $this->metricCount(StatsService::FIRST_READ_DELAY_COUNT));
+        $this->assertSame(90, $this->metricCount(StatsMetrics::FIRST_READ_DELAY_TOTAL));
+        $this->assertSame(1, $this->metricCount(StatsMetrics::FIRST_READ_DELAY_COUNT));
     }
 
     /** Vérifie que le délai n'est pas suivi sur les lectures suivantes. */
@@ -129,7 +130,7 @@ class StatsTrackingTest extends TestCase
         $this->postJson("/api/secrets/{$secret->token}/read")->assertOk();
         $this->postJson("/api/secrets/{$secret->token}/read")->assertOk();
 
-        $this->assertSame(1, $this->metricCount(StatsService::FIRST_READ_DELAY_COUNT));
-        $this->assertSame(2, $this->metricCount(StatsService::SECRETS_READ));
+        $this->assertSame(1, $this->metricCount(StatsMetrics::FIRST_READ_DELAY_COUNT));
+        $this->assertSame(2, $this->metricCount(StatsMetrics::SECRETS_READ));
     }
 }

@@ -4,6 +4,8 @@ namespace App\Models;
 
 use App\Enums\SecretType;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -115,6 +117,17 @@ class Secret extends Model
         }
 
         $this->save();
+    }
+
+    /**
+     * Secrets created by the owner of this email hash, the only ones their admin session may see or act on.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ownedBy(Builder $query, string $emailHash): void
+    {
+        $query->where('creator_email_hash', $emailHash);
     }
 
     public function hasCreatorEmail(): bool

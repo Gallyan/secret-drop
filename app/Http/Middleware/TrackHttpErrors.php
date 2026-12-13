@@ -2,8 +2,9 @@
 
 namespace App\Http\Middleware;
 
-use App\Services\StatsService;
+use App\Services\StatsCollectorService;
 use App\Support\NotFoundPath;
+use App\Support\StatsMetrics;
 use App\Support\StatsPages;
 use Closure;
 use Illuminate\Http\Request;
@@ -25,7 +26,7 @@ class TrackHttpErrors
     private const NOT_FOUND_PATHS_PER_IP_PER_MINUTE = 30;
 
     public function __construct(
-        private StatsService $stats,
+        private StatsCollectorService $stats,
     ) {
     }
 
@@ -56,13 +57,13 @@ class TrackHttpErrors
     private function record(Request $request, int $status): void
     {
         if ($status >= 500) {
-            $this->stats->incrementDailyAndHourly(StatsService::HTTP_ERRORS_5XX);
+            $this->stats->incrementDailyAndHourly(StatsMetrics::HTTP_ERRORS_5XX);
 
             $this->stats->trackErrorRoute($status, mb_substr($this->identifyRoute($request), 0, 100));
         }
 
         if ($status < 500) {
-            $this->stats->incrementDailyAndHourly(StatsService::HTTP_ERRORS_4XX);
+            $this->stats->incrementDailyAndHourly(StatsMetrics::HTTP_ERRORS_4XX);
         }
 
         if ($status === 404) {
@@ -81,7 +82,7 @@ class TrackHttpErrors
         $key = 'not-found-paths:'.$request->ip();
 
         if (RateLimiter::tooManyAttempts($key, self::NOT_FOUND_PATHS_PER_IP_PER_MINUTE)) {
-            return StatsService::NOT_FOUND_OVERFLOW_PATH;
+            return StatsCollectorService::NOT_FOUND_OVERFLOW_PATH;
         }
 
         RateLimiter::hit($key, 60);

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureAdminSession;
 use App\Http\Middleware\ForceHttps;
 use App\Http\Middleware\NoCacheHeaders;
 use App\Http\Middleware\PreventRequestForgery;
@@ -72,6 +73,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'throttle.pow' => ThrottleWithPow::class,
             'no.cache' => NoCacheHeaders::class,
+            'admin.session' => EnsureAdminSession::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

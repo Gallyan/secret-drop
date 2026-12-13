@@ -5,7 +5,8 @@ namespace App\Console\Commands;
 use App\Models\MagicLink;
 use App\Models\Secret;
 use App\Services\SecretStorageService;
-use App\Services\StatsService;
+use App\Services\StatsCollectorService;
+use App\Support\StatsMetrics;
 use Illuminate\Console\Command;
 use Illuminate\Support\Str;
 
@@ -17,7 +18,7 @@ class CleanExpiredSecretsCommand extends Command
 
     protected $description = 'Delete expired secrets, files, and magic links';
 
-    public function handle(SecretStorageService $storage, StatsService $stats): int
+    public function handle(SecretStorageService $storage, StatsCollectorService $stats): int
     {
         $dryRun = $this->option('dry-run');
 
@@ -65,7 +66,7 @@ class CleanExpiredSecretsCommand extends Command
             }
 
             if (! $dryRun && $expiredUnread > 0) {
-                $stats->increment(StatsService::SECRETS_EXPIRED_UNREAD, $expiredUnread);
+                $stats->increment(StatsMetrics::SECRETS_EXPIRED_UNREAD, $expiredUnread);
             }
 
             $prefix = $dryRun ? '[DRY RUN] Would delete' : 'Deleted';

@@ -5,7 +5,7 @@ namespace Tests\Feature;
 use App\Mail\MagicLinkMail;
 use App\Models\MagicLink;
 use App\Models\Secret;
-use App\Services\StatsService;
+use App\Support\StatsMetrics;
 use Closure;
 use Database\Factories\SecretFactory;
 use Illuminate\Support\Defer\DeferredCallbackCollection;
@@ -99,13 +99,13 @@ class AdminControllerTest extends TestCase
 
         $this->assertDatabaseHas('stats_daily', [
             'date' => '2026-09-15',
-            'metric' => StatsService::MAGIC_LINKS_REQUESTED,
+            'metric' => StatsMetrics::MAGIC_LINKS_REQUESTED,
             'count' => 1,
         ]);
         $this->assertDatabaseHas('stats_heatmap', [
             'date' => '2026-09-15',
             'hour' => 14,
-            'metric' => StatsService::MAGIC_LINKS_REQUESTED,
+            'metric' => StatsMetrics::MAGIC_LINKS_REQUESTED,
             'count' => 1,
         ]);
     }
@@ -227,7 +227,7 @@ class AdminControllerTest extends TestCase
         Mail::assertNothingSent();
 
         $this->assertDatabaseCount('magic_links', 0);
-        $this->assertDatabaseMissing('stats_daily', ['metric' => StatsService::MAGIC_LINKS_REQUESTED]);
+        $this->assertDatabaseMissing('stats_daily', ['metric' => StatsMetrics::MAGIC_LINKS_REQUESTED]);
     }
 
     /** Vérifie qu'un email sans secret ne reçoit rien et obtient la même réponse, sans délai artificiel. */
@@ -243,7 +243,7 @@ class AdminControllerTest extends TestCase
         Mail::assertNothingSent();
 
         $this->assertDatabaseCount('magic_links', 0);
-        $this->assertDatabaseMissing('stats_daily', ['metric' => StatsService::MAGIC_LINKS_REQUESTED]);
+        $this->assertDatabaseMissing('stats_daily', ['metric' => StatsMetrics::MAGIC_LINKS_REQUESTED]);
 
         Sleep::assertNeverSlept();
     }
@@ -426,13 +426,13 @@ class AdminControllerTest extends TestCase
 
         $this->assertDatabaseHas('stats_daily', [
             'date' => '2026-09-15',
-            'metric' => StatsService::MAGIC_LINKS_USED,
+            'metric' => StatsMetrics::MAGIC_LINKS_USED,
             'count' => 1,
         ]);
         $this->assertDatabaseHas('stats_heatmap', [
             'date' => '2026-09-15',
             'hour' => 10,
-            'metric' => StatsService::MAGIC_LINKS_USED,
+            'metric' => StatsMetrics::MAGIC_LINKS_USED,
             'count' => 1,
         ]);
     }
@@ -469,7 +469,7 @@ class AdminControllerTest extends TestCase
         $response->assertSessionMissing('admin_email_hash');
 
         $this->assertSame($usedAtBefore, $magicLink->refresh()->used_at?->toDateTimeString());
-        $this->assertDatabaseMissing('stats_daily', ['metric' => StatsService::MAGIC_LINKS_USED]);
+        $this->assertDatabaseMissing('stats_daily', ['metric' => StatsMetrics::MAGIC_LINKS_USED]);
     }
 
     /** Vérifie qu'un lien consommé par une requête concurrente entre sa lecture et sa consommation n'ouvre pas de session. */
@@ -485,7 +485,7 @@ class AdminControllerTest extends TestCase
         $response->assertViewIs('admin.invalid-link');
         $response->assertSessionMissing('admin_email_hash');
 
-        $this->assertDatabaseMissing('stats_daily', ['metric' => StatsService::MAGIC_LINKS_USED]);
+        $this->assertDatabaseMissing('stats_daily', ['metric' => StatsMetrics::MAGIC_LINKS_USED]);
     }
 
     /** Vérifie que verify est limité à 5 tentatives par minute, en GET comme en POST. */
@@ -658,7 +658,7 @@ class AdminControllerTest extends TestCase
 
         $this->assertDatabaseHas('stats_daily', [
             'date' => '2026-09-15',
-            'metric' => StatsService::SECRETS_REVOKED,
+            'metric' => StatsMetrics::SECRETS_REVOKED,
             'count' => 1,
         ]);
     }
@@ -715,7 +715,7 @@ class AdminControllerTest extends TestCase
         $response->assertExactJson(['error' => $error]);
 
         $this->assertSame($revokedAtBefore, $secret->refresh()->revoked_at?->toDateTimeString());
-        $this->assertDatabaseMissing('stats_daily', ['metric' => StatsService::SECRETS_REVOKED]);
+        $this->assertDatabaseMissing('stats_daily', ['metric' => StatsMetrics::SECRETS_REVOKED]);
     }
 
     /** Vérifie qu'un admin ne peut pas révoquer le secret d'un autre email : 404 et secret intact. */
@@ -819,13 +819,13 @@ class AdminControllerTest extends TestCase
 
         $this->assertDatabaseHas('stats_daily', [
             'date' => '2026-09-15',
-            'metric' => StatsService::SECRETS_EXTENDED,
+            'metric' => StatsMetrics::SECRETS_EXTENDED,
             'count' => 1,
         ]);
         $this->assertDatabaseHas('stats_heatmap', [
             'date' => '2026-09-15',
             'hour' => 10,
-            'metric' => StatsService::SECRETS_EXTENDED,
+            'metric' => StatsMetrics::SECRETS_EXTENDED,
             'count' => 1,
         ]);
     }
@@ -866,7 +866,7 @@ class AdminControllerTest extends TestCase
         $response->assertExactJson(['error' => $error]);
 
         $this->assertSame($expireAtBefore, $secret->refresh()->expire_at?->toDateTimeString());
-        $this->assertDatabaseMissing('stats_daily', ['metric' => StatsService::SECRETS_EXTENDED]);
+        $this->assertDatabaseMissing('stats_daily', ['metric' => StatsMetrics::SECRETS_EXTENDED]);
     }
 
     /** Vérifie que le dashboard ne propose ni prolongation ni révocation pour un secret expiré ou consommé. */
@@ -959,7 +959,7 @@ class AdminControllerTest extends TestCase
         $response->assertRedirect('/fr/admin/access-sent');
         Mail::assertNothingSent();
         $this->assertDatabaseCount('magic_links', 0);
-        $this->assertDatabaseHas('stats_daily', ['date' => '2026-09-15', 'metric' => StatsService::HONEYPOT_HITS, 'count' => 1]);
-        $this->assertDatabaseMissing('stats_daily', ['metric' => StatsService::MAGIC_LINKS_REQUESTED]);
+        $this->assertDatabaseHas('stats_daily', ['date' => '2026-09-15', 'metric' => StatsMetrics::HONEYPOT_HITS, 'count' => 1]);
+        $this->assertDatabaseMissing('stats_daily', ['metric' => StatsMetrics::MAGIC_LINKS_REQUESTED]);
     }
 }

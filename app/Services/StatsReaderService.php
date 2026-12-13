@@ -3,104 +3,29 @@
 namespace App\Services;
 
 use App\Models\Secret;
-use App\Support\CounterExpression;
+use App\Support\StatsMetrics;
+use FilesystemIterator;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
+use SplFileInfo;
 
 /**
  * Aggregates and queries analytics data for the superadmin dashboard.
  *
  * All counters are stored in stats_daily (date × metric → count).
  * Heatmaps, pageviews, response times and error routes have dedicated tables.
+ * StatsCollectorService, PageviewService and the TrackResponseTime middleware write them.
  */
-class StatsService
+class StatsReaderService
 {
-    public const SECRETS_CREATED_TEXT = 'secrets_created_text';
-
-    public const SECRETS_CREATED_FILE = 'secrets_created_file';
-
-    public const SECRETS_WITH_PASSPHRASE = 'secrets_with_passphrase';
-
-    public const SECRETS_WITH_MAX_VIEWS = 'secrets_with_max_views';
-
-    public const SECRETS_SPLIT_MODE = 'secrets_split_mode';
-
-    /** Secret created with an email that had no live secret: nothing is kept about it beyond this counter. */
-    public const CREATORS_NEW = 'creators_new';
-
-    /** Secret created with an email that still had a live secret. */
-    public const CREATORS_RETURNING = 'creators_returning';
-
-    public const TOTAL_FILE_SIZE_BYTES = 'total_file_size_bytes';
-
-    public const TOTAL_TEXT_SIZE_BYTES = 'total_text_size_bytes';
-
-    public const SECRETS_READ = 'secrets_read';
-
-    public const SECRETS_EXPIRED_UNREAD = 'secrets_expired_unread';
-
-    public const SECRETS_REVOKED = 'secrets_revoked';
-
-    public const SECRETS_MAX_VIEWS_REACHED = 'secrets_max_views_reached';
-
-    public const MAGIC_LINKS_REQUESTED = 'magic_links_requested';
-
-    public const MAGIC_LINKS_USED = 'magic_links_used';
-
-    public const SECRETS_EXTENDED = 'secrets_extended';
-
-    public const FIRST_READ_DELAY_TOTAL = 'first_read_delay_total';
-
-    public const FIRST_READ_DELAY_COUNT = 'first_read_delay_count';
-
-    public const HEATMAP_SECRETS_CREATED = 'secrets_created';
-
-    public const HEATMAP_SECRETS_READ = 'secrets_read';
-
-    public const HONEYPOT_HITS = 'honeypot_hits';
-
-    public const HTTP_ERRORS_4XX = 'http_errors_4xx';
-
-    public const HTTP_ERRORS_5XX = 'http_errors_5xx';
-
-    public const HTTP_ERRORS_404 = 'http_errors_404';
-
-    public const HTTP_ERRORS_422 = 'http_errors_422';
-
-    public const HTTP_ERRORS_429 = 'http_errors_429';
-
-    public const HTTP_ERRORS_500 = 'http_errors_500';
-
     /** Number of referrer domains shown on the dashboard. */
     public const TOP_REFERRERS_LIMIT = 20;
 
     public const TOP_NOT_FOUND_PATHS_LIMIT = 50;
-
-    /** Distinct 404 paths kept per day; the paths are attacker-chosen, so beyond this they share one row. */
-    public const NOT_FOUND_PATHS_PER_DAY = 1000;
-
-    /** Row that counts the 404s whose path is not kept on its own. */
-    public const NOT_FOUND_OVERFLOW_PATH = '(other)';
-
-    /** Upsert a daily counter (insert or add to existing). */
-    public function increment(string $metric, int $amount = 1): void
-    {
-        $date = now()->toDateString();
-
-        DB::table('stats_daily')->upsert(
-            [
-                'date' => $date,
-                'metric' => $metric,
-                'count' => $amount,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ],
-            ['date', 'metric'],
-            ['count' => CounterExpression::addTo('stats_daily', $amount), 'updated_at' => now()]
-        );
-    }
 
     /**
      * @return array{
@@ -172,35 +97,6 @@ class StatsService
     public function getAllTimeTotals(): array
     {
         return $this->getTotals(null);
-    }
-
-    /** Records a metric at both the daily and the hourly granularity, under the same name. */
-    public function incrementDailyAndHourly(string $metric, int $amount = 1): void
-    {
-        $this->increment($metric, $amount);
-        $this->incrementHeatmap($metric);
-    }
-
-    public function incrementHeatmap(string $metric): void
-    {
-        $now = now();
-        $date = $now->toDateString();
-        $dayOfWeek = (int) $now->dayOfWeek;
-        $hour = (int) $now->hour;
-
-        DB::table('stats_heatmap')->upsert(
-            [
-                'date' => $date,
-                'day_of_week' => $dayOfWeek,
-                'hour' => $hour,
-                'metric' => $metric,
-                'count' => 1,
-                'created_at' => $now,
-                'updated_at' => $now,
-            ],
-            ['date', 'day_of_week', 'hour', 'metric'],
-            ['count' => CounterExpression::addTo('stats_heatmap', 1), 'updated_at' => $now]
-        );
     }
 
     /**
@@ -288,7 +184,7 @@ class StatsService
         $query = DB::table('stats_daily')
             ->select('metric', DB::raw('SUM(count) as total'))
             ->where('metric', 'like', 'http_errors_%')
-            ->whereNotIn('metric', [self::HTTP_ERRORS_4XX, self::HTTP_ERRORS_5XX])
+            ->whereNotIn('metric', [StatsMetrics::HTTP_ERRORS_4XX, StatsMetrics::HTTP_ERRORS_5XX])
             ->groupBy('metric')
             ->orderByDesc('total');
 
@@ -304,17 +200,11 @@ class StatsService
         return $result;
     }
 
-    public function trackFirstReadDelay(int $delaySeconds): void
-    {
-        $this->increment(self::FIRST_READ_DELAY_TOTAL, $delaySeconds);
-        $this->increment(self::FIRST_READ_DELAY_COUNT);
-    }
-
     public function getAverageFirstReadDelay(?string $startDate = null, ?string $endDate = null): ?float
     {
         $totals = $this->getTotals($startDate, $endDate);
-        $total = $totals[self::FIRST_READ_DELAY_TOTAL] ?? 0;
-        $count = $totals[self::FIRST_READ_DELAY_COUNT] ?? 0;
+        $total = $totals[StatsMetrics::FIRST_READ_DELAY_TOTAL] ?? 0;
+        $count = $totals[StatsMetrics::FIRST_READ_DELAY_COUNT] ?? 0;
 
         if ($count === 0) {
             return null;
@@ -327,14 +217,14 @@ class StatsService
     {
         $totals = $this->getTotals($startDate, $endDate);
 
-        $created = ($totals[self::SECRETS_CREATED_TEXT] ?? 0)
-            + ($totals[self::SECRETS_CREATED_FILE] ?? 0);
+        $created = ($totals[StatsMetrics::SECRETS_CREATED_TEXT] ?? 0)
+            + ($totals[StatsMetrics::SECRETS_CREATED_FILE] ?? 0);
 
         if ($created === 0) {
             return null;
         }
 
-        $read = $totals[self::SECRETS_READ] ?? 0;
+        $read = $totals[StatsMetrics::SECRETS_READ] ?? 0;
 
         return ($read / $created) * 100;
     }
@@ -417,13 +307,19 @@ class StatsService
                 return 0;
             }
 
-            $output = @exec('du -sb '.escapeshellarg(rtrim($path, '/')).' 2>/dev/null');
+            $files = new RecursiveIteratorIterator(
+                new RecursiveDirectoryIterator($path, FilesystemIterator::SKIP_DOTS),
+            );
 
-            if ($output && preg_match('/^(\d+)/', $output, $matches)) {
-                return (int) $matches[1];
+            $total = 0;
+
+            foreach ($files as $file) {
+                if ($file instanceof SplFileInfo && $file->isFile()) {
+                    $total += $file->getSize();
+                }
             }
 
-            return 0;
+            return $total;
         });
     }
 
@@ -579,25 +475,6 @@ class StatsService
         return $result;
     }
 
-    /** Upsert a 5xx error occurrence for the given route. */
-    public function trackErrorRoute(int $status, string $route): void
-    {
-        $now = now();
-
-        DB::table('stats_error_routes')->upsert(
-            [
-                'date' => $now->toDateString(),
-                'status' => $status,
-                'route' => $route,
-                'count' => 1,
-                'created_at' => $now,
-                'updated_at' => $now,
-            ],
-            ['date', 'status', 'route'],
-            ['count' => CounterExpression::addTo('stats_error_routes', 1), 'updated_at' => $now]
-        );
-    }
-
     /**
      * Chemins en 404 de la période, du plus fréquent au moins fréquent.
      *
@@ -621,40 +498,6 @@ class StatsService
         }
 
         return $paths;
-    }
-
-    /** Upsert a 404 occurrence for the given sanitized path. */
-    public function trackNotFoundPath(string $path): void
-    {
-        $now = now();
-
-        if ($this->notFoundPathsFullFor($now->toDateString(), $path)) {
-            $path = self::NOT_FOUND_OVERFLOW_PATH;
-        }
-
-        DB::table('stats_not_found_paths')->upsert(
-            [
-                'date' => $now->toDateString(),
-                'path' => $path,
-                'count' => 1,
-                'created_at' => $now,
-                'updated_at' => $now,
-            ],
-            ['date', 'path'],
-            ['count' => CounterExpression::addTo('stats_not_found_paths', 1), 'updated_at' => $now]
-        );
-    }
-
-    /** A path already recorded today keeps counting on its own row; a new one needs room under the daily cap. */
-    private function notFoundPathsFullFor(string $date, string $path): bool
-    {
-        $paths = DB::table('stats_not_found_paths')->where('date', $date);
-
-        if ((clone $paths)->where('path', $path)->exists()) {
-            return false;
-        }
-
-        return $paths->count() >= self::NOT_FOUND_PATHS_PER_DAY;
     }
 
     /**
@@ -698,12 +541,12 @@ class StatsService
     {
         $totals = $this->getTotals($startDate, $endDate);
 
-        $textCount = $totals[self::SECRETS_CREATED_TEXT] ?? 0;
-        $textBytes = $totals[self::TOTAL_TEXT_SIZE_BYTES] ?? 0;
+        $textCount = $totals[StatsMetrics::SECRETS_CREATED_TEXT] ?? 0;
+        $textBytes = $totals[StatsMetrics::TOTAL_TEXT_SIZE_BYTES] ?? 0;
         $textAvg = $textCount > 0 ? (float) ($textBytes / $textCount) : null;
 
-        $fileCount = $totals[self::SECRETS_CREATED_FILE] ?? 0;
-        $fileBytes = $totals[self::TOTAL_FILE_SIZE_BYTES] ?? 0;
+        $fileCount = $totals[StatsMetrics::SECRETS_CREATED_FILE] ?? 0;
+        $fileBytes = $totals[StatsMetrics::TOTAL_FILE_SIZE_BYTES] ?? 0;
         $fileAvg = $fileCount > 0 ? (float) ($fileBytes / $fileCount) : null;
 
         return [

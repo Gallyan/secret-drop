@@ -2,13 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\CreateSecret;
+use App\Exceptions\StorageQuotaExceededException;
+use App\Exceptions\UploadBudgetExceededException;
 use App\Http\Requests\StoreSecretRequest;
-use App\Models\MagicLink;
 use App\Models\Secret;
 use App\Services\SecretStorageService;
-use App\Services\StatsService;
-use App\Services\TokenService;
-use App\Services\UploadBudgetService;
+use App\Services\StatsCollectorService;
+use App\Support\StatsMetrics;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -16,11 +17,9 @@ use Illuminate\Http\Response;
 use function Illuminate\Support\defer;
 
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
-use Throwable;
 
 class SecretsController extends Controller
 {
@@ -29,10 +28,8 @@ class SecretsController extends Controller
     private const READ_ID_TTL_SECONDS = 86400;
 
     public function __construct(
-        private TokenService $tokenService,
         private SecretStorageService $storage,
-        private StatsService $stats,
-        private UploadBudgetService $uploadBudget,
+        private StatsCollectorService $stats,
     ) {
     }
 
@@ -41,11 +38,11 @@ class SecretsController extends Controller
         return view('secrets.create');
     }
 
-    public function store(StoreSecretRequest $request): JsonResponse
+    public function store(StoreSecretRequest $request, CreateSecret $createSecret): JsonResponse
     {
         // Honeypot: bots fill hidden fields, humans don't — return fake success to avoid retries
         if ($request->filled('website')) {
-            defer(fn () => $this->stats->increment(StatsService::HONEYPOT_HITS));
+            defer(fn () => $this->stats->increment(StatsMetrics::HONEYPOT_HITS));
 
             return response()->json([
                 'token' => bin2hex(random_bytes(16)),
@@ -53,121 +50,24 @@ class SecretsController extends Controller
             ], 201);
         }
 
-        $type = $request->secretType();
-
-        // The global storage quota covers blobs and text ciphertexts alike, so both types are refused
-        if ($this->storage->isQuotaExceeded()) {
+        try {
+            $secret = $createSecret->handle($request);
+        } catch (StorageQuotaExceededException) {
             return response()->json([
                 'error' => 'service_unavailable',
                 'message' => __('messages.storage_quota_exceeded'),
             ], 503);
-        }
-
-        $fileSize = $type->isFile() ? (int) $request->file('encrypted_file')->getSize() : 0;
-        $ciphertext = $type->isText() ? $request->ciphertext() : '';
-
-        // Text secrets weigh on the same per-IP budget as files: their ciphertext is stored too
-        $storedBytes = $type->isFile() ? $fileSize : strlen($ciphertext);
-
-        $ip = (string) $request->ip();
-        $bucket = $this->uploadBudget->reserve($ip, $request->expiration(), $storedBytes);
-
-        if ($bucket === null) {
+        } catch (UploadBudgetExceededException) {
             return response()->json([
                 'error' => 'upload_budget_exceeded',
                 'message' => __('messages.upload_budget_exceeded'),
             ], 429);
         }
 
-        $expireAt = $this->calculateExpireAt($request->expiration());
-        $token = $this->tokenService->generatePublicToken();
-
-        $creatorEmail = $request->creatorEmail();
-        $creatorEmailHash = $creatorEmail ? MagicLink::hashEmail($creatorEmail) : null;
-
-        // Read before the insert, or the new secret would count itself; null without an email
-        $isReturningCreator = $creatorEmailHash === null
-            ? null
-            : Secret::where('creator_email_hash', $creatorEmailHash)->exists();
-
-        $secretData = [
-            'token' => $token,
-            'type' => $type,
-            'cipher_meta' => $request->cipherMeta(),
-            'max_views' => $request->maxViews(),
-            'expire_at' => $expireAt,
-            'creator_email_hash' => $creatorEmailHash,
-        ];
-
-        try {
-            if ($type->isText()) {
-                $secretData['ciphertext'] = $ciphertext;
-            } else {
-                $secretData['file_path'] = $this->storage->store($token, $request->file('encrypted_file'));
-            }
-
-            $secret = Secret::create($secretData);
-        } catch (Throwable $exception) {
-            $this->uploadBudget->release($ip, $bucket, $storedBytes);
-
-            throw $exception;
-        }
-
-        $hasPassphrase = $request->hasPassphrase();
-        $splitMode = $request->isSplitMode();
-
-        defer(fn () => $this->trackCreationStats(
-            $secret,
-            $hasPassphrase,
-            $splitMode,
-            $fileSize ?: null,
-            $isReturningCreator,
-        ));
-
         return response()->json([
             'token' => $secret->token,
-            'expire_at' => $expireAt->toIso8601String(),
+            'expire_at' => $secret->expire_at?->toIso8601String(),
         ], 201);
-    }
-
-    private function trackCreationStats(
-        Secret $secret,
-        bool $hasPassphrase,
-        bool $splitMode,
-        ?int $fileSize = null,
-        ?bool $isReturningCreator = null,
-    ): void {
-        if ($secret->type->isText()) {
-            $this->stats->increment(StatsService::SECRETS_CREATED_TEXT);
-
-            $textSize = strlen((string) $secret->ciphertext);
-            if ($textSize > 0) {
-                $this->stats->increment(StatsService::TOTAL_TEXT_SIZE_BYTES, $textSize);
-            }
-        } else {
-            $this->stats->increment(StatsService::SECRETS_CREATED_FILE);
-            if ($fileSize !== null && $fileSize > 0) {
-                $this->stats->increment(StatsService::TOTAL_FILE_SIZE_BYTES, $fileSize);
-            }
-        }
-
-        if ($hasPassphrase) {
-            $this->stats->increment(StatsService::SECRETS_WITH_PASSPHRASE);
-        }
-
-        if ($secret->max_views !== null) {
-            $this->stats->increment(StatsService::SECRETS_WITH_MAX_VIEWS);
-        }
-
-        if ($splitMode) {
-            $this->stats->increment(StatsService::SECRETS_SPLIT_MODE);
-        }
-
-        if ($isReturningCreator !== null) {
-            $this->stats->increment($isReturningCreator ? StatsService::CREATORS_RETURNING : StatsService::CREATORS_NEW);
-        }
-
-        $this->stats->incrementHeatmap(StatsService::HEATMAP_SECRETS_CREATED);
     }
 
     public function show(#[\SensitiveParameter] string $token): View
@@ -259,15 +159,15 @@ class SecretsController extends Controller
             }
 
             defer(function () use ($delaySeconds, $maxViewsReached) {
-                $this->stats->increment(StatsService::SECRETS_READ);
-                $this->stats->incrementHeatmap(StatsService::HEATMAP_SECRETS_READ);
+                $this->stats->increment(StatsMetrics::SECRETS_READ);
+                $this->stats->incrementHeatmap(StatsMetrics::HEATMAP_SECRETS_READ);
 
                 if ($delaySeconds !== null) {
                     $this->stats->trackFirstReadDelay($delaySeconds);
                 }
 
                 if ($maxViewsReached) {
-                    $this->stats->increment(StatsService::SECRETS_MAX_VIEWS_REACHED);
+                    $this->stats->increment(StatsMetrics::SECRETS_MAX_VIEWS_REACHED);
                 }
             });
 
@@ -325,15 +225,5 @@ class SecretsController extends Controller
         $response->headers->set('X-Previous-Fetches', (string) $previousFetches);
 
         return $response;
-    }
-
-    private function calculateExpireAt(string $expiration): \Carbon\Carbon
-    {
-        $hours = Config::integer(
-            'secrets.expirations.'.$expiration,
-            Config::integer('secrets.expirations.'.Config::string('secrets.default_expiration'))
-        );
-
-        return now()->addHours($hours);
     }
 }

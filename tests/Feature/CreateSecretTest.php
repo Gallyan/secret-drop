@@ -5,8 +5,8 @@ namespace Tests\Feature;
 use App\Enums\SecretType;
 use App\Http\Requests\StoreSecretRequest;
 use App\Models\Secret;
-use App\Services\StatsService;
 use App\Support\LocaleConfig;
+use App\Support\StatsMetrics;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -82,9 +82,9 @@ class CreateSecretTest extends TestCase
         $this->assertTrue($secret->verifyCreatorEmail('creator@example.com'));
         $this->assertTrue($secret->verifyCreatorEmail('CREATOR@EXAMPLE.COM'));
 
-        $this->assertStatCount(StatsService::SECRETS_WITH_PASSPHRASE, 1);
-        $this->assertStatCount(StatsService::SECRETS_SPLIT_MODE, 1);
-        $this->assertStatCount(StatsService::SECRETS_WITH_MAX_VIEWS, 1);
+        $this->assertStatCount(StatsMetrics::SECRETS_WITH_PASSPHRASE, 1);
+        $this->assertStatCount(StatsMetrics::SECRETS_SPLIT_MODE, 1);
+        $this->assertStatCount(StatsMetrics::SECRETS_WITH_MAX_VIEWS, 1);
     }
 
     /** Vérifie qu'un secret sans passphrase ni mode séparé n'incrémente pas ces stats. */
@@ -93,8 +93,8 @@ class CreateSecretTest extends TestCase
         $response = $this->postJson('/api/secrets', $this->validPayload());
 
         $response->assertCreated();
-        $this->assertDatabaseMissing('stats_daily', ['metric' => StatsService::SECRETS_WITH_PASSPHRASE]);
-        $this->assertDatabaseMissing('stats_daily', ['metric' => StatsService::SECRETS_SPLIT_MODE]);
+        $this->assertDatabaseMissing('stats_daily', ['metric' => StatsMetrics::SECRETS_WITH_PASSPHRASE]);
+        $this->assertDatabaseMissing('stats_daily', ['metric' => StatsMetrics::SECRETS_SPLIT_MODE]);
     }
 
     /** Vérifie qu'un premier secret compte comme nouveau créateur, le suivant (casse ignorée) comme récurrent. */
@@ -103,8 +103,8 @@ class CreateSecretTest extends TestCase
         $this->postJson('/api/secrets', $this->validPayload(['creator_email' => 'creator@example.com']))->assertCreated();
         $this->postJson('/api/secrets', $this->validPayload(['creator_email' => 'CREATOR@example.com']))->assertCreated();
 
-        $this->assertStatCount(StatsService::CREATORS_NEW, 1);
-        $this->assertStatCount(StatsService::CREATORS_RETURNING, 1);
+        $this->assertStatCount(StatsMetrics::CREATORS_NEW, 1);
+        $this->assertStatCount(StatsMetrics::CREATORS_RETURNING, 1);
     }
 
     /** Vérifie qu'une adresse dont tous les secrets ont été purgés compte de nouveau comme nouvelle. */
@@ -115,8 +115,8 @@ class CreateSecretTest extends TestCase
 
         $this->postJson('/api/secrets', $this->validPayload(['creator_email' => 'creator@example.com']))->assertCreated();
 
-        $this->assertStatCount(StatsService::CREATORS_NEW, 2);
-        $this->assertStatCount(StatsService::CREATORS_RETURNING, 0);
+        $this->assertStatCount(StatsMetrics::CREATORS_NEW, 2);
+        $this->assertStatCount(StatsMetrics::CREATORS_RETURNING, 0);
     }
 
     /** Vérifie qu'un secret sans adresse ne compte ni comme nouveau ni comme récurrent créateur. */
@@ -124,8 +124,8 @@ class CreateSecretTest extends TestCase
     {
         $this->postJson('/api/secrets', $this->validPayload())->assertCreated();
 
-        $this->assertDatabaseMissing('stats_daily', ['metric' => StatsService::CREATORS_NEW]);
-        $this->assertDatabaseMissing('stats_daily', ['metric' => StatsService::CREATORS_RETURNING]);
+        $this->assertDatabaseMissing('stats_daily', ['metric' => StatsMetrics::CREATORS_NEW]);
+        $this->assertDatabaseMissing('stats_daily', ['metric' => StatsMetrics::CREATORS_RETURNING]);
     }
 
     /**
@@ -148,7 +148,7 @@ class CreateSecretTest extends TestCase
         $response = $this->postJson('/api/secrets', $this->validPayload(['split_mode' => $value]));
 
         $response->assertCreated();
-        $this->assertSame($expectedSplitMode, $this->statCount(StatsService::SECRETS_SPLIT_MODE) === 1);
+        $this->assertSame($expectedSplitMode, $this->statCount(StatsMetrics::SECRETS_SPLIT_MODE) === 1);
     }
 
     /** Vérifie qu'un split_mode non booléen est refusé avec le message de validation. */

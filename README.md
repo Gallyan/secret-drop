@@ -55,8 +55,8 @@ composer dev      # start dev server
 ## Tests
 
 ```bash
-composer test                          # full suite (470+ tests)
-php artisan test --filter=SecretTest   # run a single test
+composer test                                # full suite (1100+ tests)
+php artisan test --filter=CreateSecretTest   # run a single test class
 ```
 
 ## Security

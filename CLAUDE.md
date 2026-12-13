@@ -26,14 +26,16 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ### Data Model
 
-- `secrets`: token, type (text|file), cipher_meta (JSON), ciphertext/file_path, max_views, read_count, expire_at, revoked_at, creator_email_hash
-- `magic_links`: secret_id, email, token_hash, expire_at, used_at
+- `secrets` (UUID key): token (unique), type (text|file), cipher_meta (JSON), ciphertext or file_path, max_views, read_count, fetch_count, first_read_at, last_read_at, expire_at, revoked_at, creator_email_hash (nullable), timestamps
+- `magic_links` (UUID key): email_hash, token_hash (unique), expire_at, used_at, timestamps. Not tied to a secret.
+
+Admin access works by email, not per secret. The owner enters their email; if secrets exist with that `creator_email_hash`, a magic link is sent. Opening it lists all their secrets. Email hashes are HMAC-SHA256 with a pepper (`MagicLink::hashEmail`). Superadmin links use the `superadmin` marker as email_hash and are sent only to `app.super_admin_email`. A used link opens a session with a sliding expiry (`secrets.admin_session_ttl`, `secrets.super_admin_session_ttl`).
 
 ### Security Constraints
 
 - XSS is critical (would compromise secrets) → strict CSP already in place
 - Tokens must be >= 128 bits, non-guessable
-- Never log: full URLs, tokens, admin_tokens, ciphertext
+- Never log: full URLs, tokens, magic link tokens, ciphertext
 - Rate limiting on creation and admin access
 
 ## Development Commands
@@ -62,7 +64,7 @@ npm run dev
 ### Stack
 
 - Laravel 13 with PHP 8.5+
-- Alpine.js 3.15 (CSP build) + Tailwind CSS 4.2 + Vite
+- Alpine.js 3.17 (CSP build) + Tailwind CSS 4.3 + Vite
 - PostgreSQL 17 (tests on the local `secret_drop_test` database)
 
 ### Security Layer
@@ -85,6 +87,13 @@ This project has a security-first architecture with custom middleware and loggin
 
 - Custom Monolog processor that redacts sensitive data (passwords, tokens, API keys, SSN, etc.)
 - Applied to all logging channels via `config/logging.php`
+
+### Admin and Stats
+
+- `admin.session:{area},{page|json}` middleware (`EnsureAdminSession`) guards every admin and superadmin route that needs a session. `AdminArea` holds what differs between the two areas.
+- `MagicLinkAccessService` runs the magic link flow shared by both controllers (honeypot, verify, logout). Each controller decides who may receive a link.
+- Stats: `StatsCollectorService` writes the counters, `StatsReaderService` reads them for the superadmin dashboard. Metric names live in `App\Support\StatsMetrics`.
+- `App\Actions\CreateSecret` stores a new secret (quota, upload budget, storage, creation stats).
 
 ### Key Files
 

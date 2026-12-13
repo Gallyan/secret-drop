@@ -3,7 +3,8 @@
 namespace Tests\Unit;
 
 use App\Models\Secret;
-use App\Services\StatsService;
+use App\Services\StatsReaderService;
+use App\Support\StatsMetrics;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
@@ -11,38 +12,16 @@ use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
-class StatsServiceTest extends TestCase
+class StatsReaderServiceTest extends TestCase
 {
     private const TODAY = '2026-09-15';
 
-    private StatsService $statsService;
+    private StatsReaderService $statsReader;
 
     protected function setUp(): void
     {
         parent::setUp();
-        $this->statsService = new StatsService();
-    }
-
-    /** Vérifie que increment crée un nouvel enregistrement du jour. */
-    public function testIncrementCreatesNewRecord(): void
-    {
-        $this->travelTo(self::TODAY.' 12:00:00');
-
-        $this->statsService->increment('test_metric');
-
-        $this->assertDatabaseHas('stats_daily', ['date' => self::TODAY, 'metric' => 'test_metric', 'count' => 1]);
-    }
-
-    /** Vérifie que increment insère le montant demandé puis l'ajoute à la ligne existante. */
-    public function testIncrementAddsAmountToExistingRecord(): void
-    {
-        $this->travelTo(self::TODAY.' 12:00:00');
-
-        $this->statsService->increment('test_amount', 100);
-        $this->statsService->increment('test_amount', 25);
-
-        $this->assertDatabaseCount('stats_daily', 1);
-        $this->assertDatabaseHas('stats_daily', ['date' => self::TODAY, 'metric' => 'test_amount', 'count' => 125]);
+        $this->statsReader = new StatsReaderService();
     }
 
     /** @return array<string, array{string, ?int, string}> */
@@ -64,7 +43,7 @@ class StatsServiceTest extends TestCase
     {
         $this->travelTo(self::TODAY.' 12:00:00');
 
-        $stats = $this->statsService->getStats($period);
+        $stats = $this->statsReader->getStats($period);
 
         $this->assertSame($period, $stats['period']);
         $this->assertSame($expectedDays, $stats['days']);
@@ -79,7 +58,7 @@ class StatsServiceTest extends TestCase
         $this->insertDaily('2026-09-14', 'test_metric', 5);
         $this->insertDaily(self::TODAY, 'test_metric', 2);
 
-        $stats = $this->statsService->getStats('today');
+        $stats = $this->statsReader->getStats('today');
 
         $this->assertSame(['test_metric' => [self::TODAY => 2]], $stats['metrics']);
         $this->assertSame(['test_metric' => 2], $stats['totals']);
@@ -92,7 +71,7 @@ class StatsServiceTest extends TestCase
         $this->insertDaily('2025-01-10', 'test_metric', 3);
         $this->insertDaily(self::TODAY, 'test_metric', 2);
 
-        $stats = $this->statsService->getStats('all');
+        $stats = $this->statsReader->getStats('all');
 
         $this->assertNull($stats['days']);
         $this->assertSame('2025-01-10', $stats['start_date']);
@@ -105,7 +84,7 @@ class StatsServiceTest extends TestCase
     {
         $this->travelTo(self::TODAY.' 12:00:00');
 
-        $stats = $this->statsService->getStats('all');
+        $stats = $this->statsReader->getStats('all');
 
         $this->assertSame(self::TODAY, $stats['start_date']);
         $this->assertSame([], $stats['metrics']);
@@ -118,7 +97,7 @@ class StatsServiceTest extends TestCase
         $this->insertDaily('2026-09-08', 'test_totals', 5);
         $this->insertDaily(self::TODAY, 'test_totals', 10);
 
-        $totals = $this->statsService->getTotals('2026-09-08');
+        $totals = $this->statsReader->getTotals('2026-09-08');
 
         $this->assertSame(['test_totals' => 15], $totals);
     }
@@ -129,48 +108,34 @@ class StatsServiceTest extends TestCase
         $this->insertDaily('2025-06-07', 'test_alltime', 50);
         $this->insertDaily(self::TODAY, 'test_alltime', 25);
 
-        $this->assertSame(['test_alltime' => 75], $this->statsService->getAllTimeTotals());
+        $this->assertSame(['test_alltime' => 75], $this->statsReader->getAllTimeTotals());
     }
 
     /** Vérifie que le taux de lecture vient des compteurs texte et fichier, et vaut null sans création. */
     public function testGetReadRateUsesStatsCounters(): void
     {
-        $this->assertNull($this->statsService->getReadRate());
+        $this->assertNull($this->statsReader->getReadRate());
 
-        $this->insertDaily(self::TODAY, StatsService::SECRETS_CREATED_TEXT, 4);
-        $this->insertDaily(self::TODAY, StatsService::SECRETS_CREATED_FILE, 1);
-        $this->insertDaily(self::TODAY, StatsService::SECRETS_READ, 4);
+        $this->insertDaily(self::TODAY, StatsMetrics::SECRETS_CREATED_TEXT, 4);
+        $this->insertDaily(self::TODAY, StatsMetrics::SECRETS_CREATED_FILE, 1);
+        $this->insertDaily(self::TODAY, StatsMetrics::SECRETS_READ, 4);
 
-        $this->assertSame(80.0, $this->statsService->getReadRate());
+        $this->assertSame(80.0, $this->statsReader->getReadRate());
     }
 
     /** Vérifie la ventilation par code HTTP, sans les agrégats 4xx/5xx, triée par volume et filtrée par date. */
     public function testGetErrorCodeBreakdownListsCodesByVolume(): void
     {
-        $this->insertDaily('2026-08-01', StatsService::HTTP_ERRORS_404, 100);
-        $this->insertDaily(self::TODAY, StatsService::HTTP_ERRORS_4XX, 9);
-        $this->insertDaily(self::TODAY, StatsService::HTTP_ERRORS_5XX, 3);
-        $this->insertDaily(self::TODAY, StatsService::HTTP_ERRORS_404, 7);
-        $this->insertDaily(self::TODAY, StatsService::HTTP_ERRORS_429, 2);
-        $this->insertDaily(self::TODAY, StatsService::HTTP_ERRORS_500, 3);
+        $this->insertDaily('2026-08-01', StatsMetrics::HTTP_ERRORS_404, 100);
+        $this->insertDaily(self::TODAY, StatsMetrics::HTTP_ERRORS_4XX, 9);
+        $this->insertDaily(self::TODAY, StatsMetrics::HTTP_ERRORS_5XX, 3);
+        $this->insertDaily(self::TODAY, StatsMetrics::HTTP_ERRORS_404, 7);
+        $this->insertDaily(self::TODAY, StatsMetrics::HTTP_ERRORS_429, 2);
+        $this->insertDaily(self::TODAY, StatsMetrics::HTTP_ERRORS_500, 3);
 
-        $breakdown = $this->statsService->getErrorCodeBreakdown('2026-09-01');
+        $breakdown = $this->statsReader->getErrorCodeBreakdown('2026-09-01');
 
         $this->assertSame([404 => 7, 500 => 3, 429 => 2], $breakdown);
-    }
-
-    /** Vérifie que trackFirstReadDelay cumule durée et nombre, et que la moyenne en découle. */
-    public function testFirstReadDelayAverageComesFromTrackedTotals(): void
-    {
-        $this->travelTo(self::TODAY.' 12:00:00');
-        $this->assertNull($this->statsService->getAverageFirstReadDelay());
-
-        $this->statsService->trackFirstReadDelay(120);
-        $this->statsService->trackFirstReadDelay(60);
-
-        $this->assertDatabaseHas('stats_daily', ['metric' => StatsService::FIRST_READ_DELAY_TOTAL, 'count' => 180]);
-        $this->assertDatabaseHas('stats_daily', ['metric' => StatsService::FIRST_READ_DELAY_COUNT, 'count' => 2]);
-        $this->assertSame(90.0, $this->statsService->getAverageFirstReadDelay(self::TODAY));
     }
 
     /** Vérifie le nombre de créateurs et le coefficient de Gini de leurs volumes de secrets. */
@@ -181,7 +146,7 @@ class StatsServiceTest extends TestCase
         Secret::factory()->withCreatorEmail('carol@example.com')->count(4)->create();
         Secret::factory()->create();
 
-        $concentration = $this->statsService->getCreatorConcentration();
+        $concentration = $this->statsReader->getCreatorConcentration();
 
         // Volumes 1, 1, 4 : somme des écarts absolus 12 / (2 × 3² × moyenne 2) = 1/3
         $this->assertSame(['unique_creators' => 3, 'gini' => 0.33], $concentration);
@@ -193,7 +158,7 @@ class StatsServiceTest extends TestCase
         Secret::factory()->withCreatorEmail('alice@example.com')->count(2)->create();
         Secret::factory()->withCreatorEmail('bob@example.com')->count(2)->create();
 
-        $this->assertSame(['unique_creators' => 2, 'gini' => 0.0], $this->statsService->getCreatorConcentration());
+        $this->assertSame(['unique_creators' => 2, 'gini' => 0.0], $this->statsReader->getCreatorConcentration());
     }
 
     /** Vérifie qu'un seul créateur donne un Gini nul sans calcul. */
@@ -201,7 +166,7 @@ class StatsServiceTest extends TestCase
     {
         Secret::factory()->withCreatorEmail('alice@example.com')->count(3)->create();
 
-        $this->assertSame(['unique_creators' => 1, 'gini' => 0.0], $this->statsService->getCreatorConcentration());
+        $this->assertSame(['unique_creators' => 1, 'gini' => 0.0], $this->statsReader->getCreatorConcentration());
     }
 
     /** Vérifie le décompte des secrets actifs, des fichiers sur disque et des contenus en attente de purge. */
@@ -218,25 +183,25 @@ class StatsServiceTest extends TestCase
         Secret::factory()->revoked()->create();
         Secret::factory()->consumed()->create();
 
-        $health = $this->statsService->getSystemHealth();
+        $health = $this->statsReader->getSystemHealth();
 
         $this->assertSame(['active_secrets' => 3, 'total_files' => 1, 'pending_cleanup' => 3], $health);
     }
 
-    /** Vérifie que l'usage disque mesuré couvre au moins le contenu stocké et reste en cache une heure. */
-    public function testGetCurrentDiskUsageMeasuresDiskAndCachesTheResult(): void
+    /** Vérifie que l'usage disque additionne les fichiers de tous les sous-répertoires et reste en cache une heure. */
+    public function testGetCurrentDiskUsageSumsFileSizesAndCachesTheResult(): void
     {
         Storage::fake('secrets');
         Storage::disk('secrets')->put('ab/blob', str_repeat('x', 5000));
+        Storage::disk('secrets')->put('ab/cd/blob', str_repeat('x', 300));
+        Storage::disk('secrets')->put('root-blob', str_repeat('x', 20));
 
-        $measured = $this->statsService->getCurrentDiskUsage();
-        Storage::disk('secrets')->put('cd/blob', str_repeat('x', 50000));
+        $measured = $this->statsReader->getCurrentDiskUsage();
+        Storage::disk('secrets')->put('ef/blob', str_repeat('x', 50000));
 
-        // du -sb ajoute les entrées de répertoire, dont la taille apparente dépend du système de fichiers
-        $this->assertGreaterThanOrEqual(5000, $measured);
-        $this->assertLessThan(55000, $measured);
-        $this->assertSame($measured, $this->statsService->getCurrentDiskUsage());
-        $this->assertSame($measured, Cache::get('disk_usage_secrets'));
+        $this->assertSame(5320, $measured);
+        $this->assertSame(5320, $this->statsReader->getCurrentDiskUsage());
+        $this->assertSame(5320, Cache::get('disk_usage_secrets'));
     }
 
     /** Vérifie que l'usage disque vaut 0 quand le répertoire du disque n'existe pas. */
@@ -245,7 +210,7 @@ class StatsServiceTest extends TestCase
         Storage::fake('secrets');
         File::deleteDirectory(Storage::disk('secrets')->path(''));
 
-        $this->assertSame(0, $this->statsService->getCurrentDiskUsage());
+        $this->assertSame(0, $this->statsReader->getCurrentDiskUsage());
     }
 
     /** Vérifie les agrégations des vues de page : totaux, pages, pays, langues, heures et jours, sur la période. */
@@ -259,7 +224,7 @@ class StatsServiceTest extends TestCase
         $this->insertCounter('stats_local_hours', '2026-09-01', ['local_hour' => 12], 50);
         $this->insertCounter('stats_local_hours', self::TODAY, ['local_hour' => 12], 6);
 
-        $pageviews = $this->statsService->getPageviews('2026-09-10');
+        $pageviews = $this->statsReader->getPageviews('2026-09-10');
 
         $this->assertSame(9, $pageviews['total_human']);
         $this->assertSame(5, $pageviews['total_bot']);
@@ -287,7 +252,7 @@ class StatsServiceTest extends TestCase
         $this->insertCounter('stats_referrers', self::TODAY, ['referrer_domain' => 'google.com', 'is_bot' => true], 1);
         $this->insertCounter('stats_referrers', self::TODAY, ['referrer_domain' => '(direct)', 'is_bot' => false], 5);
 
-        $referrers = $this->statsService->getReferrers('2026-09-10');
+        $referrers = $this->statsReader->getReferrers('2026-09-10');
 
         $this->assertSame([
             '(direct)' => ['human' => 5, 'bot' => 0],
@@ -306,7 +271,7 @@ class StatsServiceTest extends TestCase
 
         $this->assertSame(
             ['Googlebot' => 6, 'Ahrefs' => 5, 'Bingbot' => 5],
-            $this->statsService->getBotStats('2026-09-10')
+            $this->statsReader->getBotStats('2026-09-10')
         );
     }
 
@@ -317,20 +282,20 @@ class StatsServiceTest extends TestCase
         $this->insertCounter('stats_devices', self::TODAY, ['device_type' => 'mobile'], 3);
         $this->insertCounter('stats_devices', self::TODAY, ['device_type' => 'desktop'], 7);
 
-        $this->assertSame(['desktop' => 7, 'mobile' => 3], $this->statsService->getDeviceStats('2026-09-10'));
+        $this->assertSame(['desktop' => 7, 'mobile' => 3], $this->statsReader->getDeviceStats('2026-09-10'));
     }
 
     /** Vérifie les tailles moyennes texte et fichier issues des compteurs, null sans création. */
     public function testGetAverageSecretSizeFromCounters(): void
     {
-        $this->assertSame(['text' => null, 'file' => null], $this->statsService->getAverageSecretSize());
+        $this->assertSame(['text' => null, 'file' => null], $this->statsReader->getAverageSecretSize());
 
-        $this->insertDaily(self::TODAY, StatsService::SECRETS_CREATED_TEXT, 2);
-        $this->insertDaily(self::TODAY, StatsService::TOTAL_TEXT_SIZE_BYTES, 300);
-        $this->insertDaily(self::TODAY, StatsService::SECRETS_CREATED_FILE, 4);
-        $this->insertDaily(self::TODAY, StatsService::TOTAL_FILE_SIZE_BYTES, 3000);
+        $this->insertDaily(self::TODAY, StatsMetrics::SECRETS_CREATED_TEXT, 2);
+        $this->insertDaily(self::TODAY, StatsMetrics::TOTAL_TEXT_SIZE_BYTES, 300);
+        $this->insertDaily(self::TODAY, StatsMetrics::SECRETS_CREATED_FILE, 4);
+        $this->insertDaily(self::TODAY, StatsMetrics::TOTAL_FILE_SIZE_BYTES, 3000);
 
-        $this->assertSame(['text' => 150.0, 'file' => 750.0], $this->statsService->getAverageSecretSize());
+        $this->assertSame(['text' => 150.0, 'file' => 750.0], $this->statsReader->getAverageSecretSize());
     }
 
     /** Vérifie le P95 global et par groupe tiré des seaux d'histogramme, borne incluse et période filtrée. */
@@ -342,7 +307,7 @@ class StatsServiceTest extends TestCase
         $this->insertCounter('stats_response_times', self::TODAY, ['route_group' => 'read', 'bucket' => 100], 95);
         $this->insertCounter('stats_response_times', self::TODAY, ['route_group' => 'read', 'bucket' => 1000], 5);
 
-        $responseTime = $this->statsService->getResponseTimeP95('2026-09-10');
+        $responseTime = $this->statsReader->getResponseTimeP95('2026-09-10');
 
         // Global : 90 + 95 = 185 sous la 190e réponse sur 200, atteinte dans le seau de 500 ms
         $this->assertSame(500.0, $responseTime['p95']);
@@ -354,7 +319,7 @@ class StatsServiceTest extends TestCase
     /** Vérifie que le P95 est null sans aucune mesure. */
     public function testGetResponseTimeP95IsNullWithoutMeasures(): void
     {
-        $this->assertSame(['p95' => null, 'by_group' => []], $this->statsService->getResponseTimeP95());
+        $this->assertSame(['p95' => null, 'by_group' => []], $this->statsReader->getResponseTimeP95());
     }
 
     private function insertDaily(string $date, string $metric, int $count): void

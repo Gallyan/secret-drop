@@ -2,7 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Services\StatsService;
+use App\Services\StatsCollectorService;
+use App\Support\StatsMetrics;
 use App\Support\StatsPages;
 use Illuminate\Contracts\Foundation\MaintenanceMode;
 use Illuminate\Database\QueryException;
@@ -34,7 +35,7 @@ class ErrorTrackingTest extends TestCase
         $this->get('/foo/bar/baz')->assertNotFound();
 
         $this->assertSame(
-            [StatsService::HTTP_ERRORS_404 => 1, StatsService::HTTP_ERRORS_4XX => 1],
+            [StatsMetrics::HTTP_ERRORS_404 => 1, StatsMetrics::HTTP_ERRORS_4XX => 1],
             $this->httpErrorCounters()
         );
         $this->assertDatabaseCount('stats_error_routes', 0);
@@ -50,7 +51,7 @@ class ErrorTrackingTest extends TestCase
         $this->assertDatabaseHas('stats_heatmap', [
             'date' => '2026-09-15',
             'hour' => 14,
-            'metric' => StatsService::HTTP_ERRORS_4XX,
+            'metric' => StatsMetrics::HTTP_ERRORS_4XX,
             'count' => 1,
         ]);
     }
@@ -61,7 +62,7 @@ class ErrorTrackingTest extends TestCase
         $this->getJson('/api/secrets/'.str_repeat('a', 32))->assertNotFound();
 
         $this->assertSame(
-            [StatsService::HTTP_ERRORS_404 => 1, StatsService::HTTP_ERRORS_4XX => 1],
+            [StatsMetrics::HTTP_ERRORS_404 => 1, StatsMetrics::HTTP_ERRORS_4XX => 1],
             $this->httpErrorCounters()
         );
     }
@@ -74,7 +75,7 @@ class ErrorTrackingTest extends TestCase
         ])->assertUnprocessable();
 
         $this->assertSame(
-            [StatsService::HTTP_ERRORS_422 => 1, StatsService::HTTP_ERRORS_4XX => 1],
+            [StatsMetrics::HTTP_ERRORS_422 => 1, StatsMetrics::HTTP_ERRORS_4XX => 1],
             $this->httpErrorCounters()
         );
     }
@@ -88,7 +89,7 @@ class ErrorTrackingTest extends TestCase
         $this->get('/test-throttled')->assertTooManyRequests();
 
         $this->assertSame(
-            [StatsService::HTTP_ERRORS_429 => 1, StatsService::HTTP_ERRORS_4XX => 1],
+            [StatsMetrics::HTTP_ERRORS_429 => 1, StatsMetrics::HTTP_ERRORS_4XX => 1],
             $this->httpErrorCounters()
         );
     }
@@ -114,14 +115,14 @@ class ErrorTrackingTest extends TestCase
         $this->get('/test-5xx')->assertInternalServerError();
 
         $this->assertSame(
-            [StatsService::HTTP_ERRORS_500 => 1, StatsService::HTTP_ERRORS_5XX => 1],
+            [StatsMetrics::HTTP_ERRORS_500 => 1, StatsMetrics::HTTP_ERRORS_5XX => 1],
             $this->httpErrorCounters()
         );
         $this->assertDatabaseHas('stats_heatmap', [
             'date' => '2026-09-15',
             'day_of_week' => 2,
             'hour' => 14,
-            'metric' => StatsService::HTTP_ERRORS_5XX,
+            'metric' => StatsMetrics::HTTP_ERRORS_5XX,
             'count' => 1,
         ]);
         $this->assertDatabaseHas('stats_error_routes', ['date' => '2026-09-15', 'status' => 500, 'route' => 'test-5xx']);
@@ -242,7 +243,7 @@ class ErrorTrackingTest extends TestCase
         $this->assertSame(32, DB::table('stats_not_found_paths')->count());
         $this->assertDatabaseHas('stats_not_found_paths', [
             'date' => '2026-09-15',
-            'path' => StatsService::NOT_FOUND_OVERFLOW_PATH,
+            'path' => StatsCollectorService::NOT_FOUND_OVERFLOW_PATH,
             'count' => 5,
         ]);
         $this->assertContains('/probe/elsewhere', $this->notFoundPaths());
@@ -258,14 +259,14 @@ class ErrorTrackingTest extends TestCase
             'count' => 1,
             'created_at' => now(),
             'updated_at' => now(),
-        ], range(1, StatsService::NOT_FOUND_PATHS_PER_DAY));
+        ], range(1, StatsCollectorService::NOT_FOUND_PATHS_PER_DAY));
         DB::table('stats_not_found_paths')->insert($rows);
 
         $this->get('/brand-new')->assertNotFound();
         $this->get('/seeded/x1')->assertNotFound();
 
         $this->assertDatabaseMissing('stats_not_found_paths', ['path' => '/brand-new']);
-        $this->assertDatabaseHas('stats_not_found_paths', ['path' => StatsService::NOT_FOUND_OVERFLOW_PATH, 'count' => 1]);
+        $this->assertDatabaseHas('stats_not_found_paths', ['path' => StatsCollectorService::NOT_FOUND_OVERFLOW_PATH, 'count' => 1]);
         $this->assertDatabaseHas('stats_not_found_paths', ['path' => '/seeded/x1', 'count' => 2]);
     }
 

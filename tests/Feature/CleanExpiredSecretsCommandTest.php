@@ -4,7 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\MagicLink;
 use App\Models\Secret;
-use App\Services\StatsService;
+use App\Support\StatsMetrics;
 use Closure;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
@@ -151,7 +151,7 @@ class CleanExpiredSecretsCommandTest extends TestCase
 
         $this->assertDatabaseHas('stats_daily', [
             'date' => '2026-09-15',
-            'metric' => StatsService::SECRETS_EXPIRED_UNREAD,
+            'metric' => StatsMetrics::SECRETS_EXPIRED_UNREAD,
             'count' => 2,
         ]);
     }
@@ -170,7 +170,7 @@ class CleanExpiredSecretsCommandTest extends TestCase
         $this->artisan('secrets:clean')->assertSuccessful();
 
         $this->assertModelMissing($secret);
-        $this->assertDatabaseMissing('stats_daily', ['metric' => StatsService::SECRETS_EXPIRED_UNREAD]);
+        $this->assertDatabaseMissing('stats_daily', ['metric' => StatsMetrics::SECRETS_EXPIRED_UNREAD]);
     }
 
     /** Vérifie que --dry-run annonce la suppression sans supprimer le secret ni alimenter la statistique. */
@@ -185,7 +185,7 @@ class CleanExpiredSecretsCommandTest extends TestCase
             ->assertSuccessful();
 
         $this->assertModelExists($expiredSecret);
-        $this->assertDatabaseMissing('stats_daily', ['metric' => StatsService::SECRETS_EXPIRED_UNREAD]);
+        $this->assertDatabaseMissing('stats_daily', ['metric' => StatsMetrics::SECRETS_EXPIRED_UNREAD]);
     }
 
     /** Vérifie que --dry-run conserve le blob d'un secret fichier expiré et le cache d'usage disque. */

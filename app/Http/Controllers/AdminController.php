@@ -2,14 +2,18 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AdminArea;
 use App\Http\Requests\ExtendSecretRequest;
 use App\Http\Requests\RequestAdminAccessRequest;
 use App\Mail\MagicLinkMail;
 use App\Models\MagicLink;
 use App\Models\Secret;
+use App\Services\AdminSessionService;
+use App\Services\MagicLinkAccessService;
 use App\Services\SecretStorageService;
-use App\Services\StatsService;
+use App\Services\StatsCollectorService;
 use App\Services\TokenService;
+use App\Support\StatsMetrics;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,26 +27,18 @@ use Illuminate\View\View;
 
 class AdminController extends Controller
 {
-    use Concerns\HasSessionAuth;
-
-    protected const SESSION_KEY = 'admin_email_hash';
-    protected const SESSION_EXPIRES_KEY = 'admin_expires_at';
-
-    private function sessionTtl(): int
-    {
-        return Config::integer('secrets.admin_session_ttl');
-    }
-
     public function __construct(
         private TokenService $tokenService,
         private SecretStorageService $storage,
-        private StatsService $stats,
+        private StatsCollectorService $stats,
+        private AdminSessionService $session,
+        private MagicLinkAccessService $access,
     ) {
     }
 
     public function index(Request $request): View|RedirectResponse
     {
-        if ($this->getSessionAuth($request)) {
+        if ($this->session->current($request, AdminArea::Admin)) {
             return redirect()->route('admin.dashboard');
         }
 
@@ -51,9 +47,7 @@ class AdminController extends Controller
 
     public function requestAccess(RequestAdminAccessRequest $request): RedirectResponse
     {
-        if ($request->filled('website')) {
-            defer(fn () => $this->stats->increment(StatsService::HONEYPOT_HITS));
-
+        if ($this->access->caughtInHoneypot($request)) {
             return redirect()->route('admin.accessSent');
         }
 
@@ -73,7 +67,7 @@ class AdminController extends Controller
     {
         $emailHash = MagicLink::hashEmail($email);
 
-        if (! Secret::where('creator_email_hash', $emailHash)->exists()) {
+        if (! Secret::ownedBy($emailHash)->exists()) {
             return;
         }
 
@@ -101,7 +95,7 @@ class AdminController extends Controller
             return;
         }
 
-        $this->stats->incrementDailyAndHourly(StatsService::MAGIC_LINKS_REQUESTED);
+        $this->stats->incrementDailyAndHourly(StatsMetrics::MAGIC_LINKS_REQUESTED);
     }
 
     /**
@@ -134,50 +128,12 @@ class AdminController extends Controller
 
     public function verify(Request $request, string $locale, #[\SensitiveParameter] string $token): View|RedirectResponse
     {
-        $magicLink = MagicLink::findByToken($token);
-
-        if (! $magicLink) {
-            return view('admin.invalid-link');
-        }
-
-        if ($magicLink->isSuperAdmin()) {
-            return view('admin.invalid-link');
-        }
-
-        if (! $magicLink->isValid()) {
-            return view('admin.invalid-link');
-        }
-
-        if ($request->isMethod('GET')) {
-            return view('admin.verify-confirm', [
-                'token' => $token,
-            ]);
-        }
-
-        if (! $magicLink->markAsUsed()) {
-            return view('admin.invalid-link');
-        }
-
-        defer(fn () => $this->stats->incrementDailyAndHourly(StatsService::MAGIC_LINKS_USED));
-
-        $request->session()->regenerate();
-        $request->session()->put(self::SESSION_KEY, $magicLink->email_hash);
-        $request->session()->put(self::SESSION_EXPIRES_KEY, now()->addMinutes($this->sessionTtl())->timestamp);
-
-        return redirect()->route('admin.dashboard');
+        return $this->access->verify($request, AdminArea::Admin, $token);
     }
 
-    public function dashboard(Request $request): View|RedirectResponse
+    public function dashboard(Request $request): View
     {
-        $emailHash = $this->getSessionAuth($request);
-
-        if (! $emailHash) {
-            return redirect()->route('admin.index');
-        }
-
-        $this->renewSessionExpiry($request);
-
-        $secrets = Secret::where('creator_email_hash', $emailHash)
+        $secrets = Secret::ownedBy($this->session->ownerEmailHash($request))
             ->orderByDesc('created_at')
             ->paginate(5);
 
@@ -186,16 +142,10 @@ class AdminController extends Controller
 
     public function poll(Request $request): JsonResponse
     {
-        $emailHash = $this->getSessionAuth($request);
-
-        if (! $emailHash) {
-            return response()->json(['error' => 'unauthenticated'], 401);
-        }
-
         $page = $request->integer('page', 1);
         $knownIds = array_filter(explode(',', $request->string('known')->toString()));
 
-        $secrets = Secret::where('creator_email_hash', $emailHash)
+        $secrets = Secret::ownedBy($this->session->ownerEmailHash($request))
             ->orderByDesc('created_at')
             ->paginate(5, ['*'], 'page', $page);
 
@@ -226,23 +176,12 @@ class AdminController extends Controller
 
     public function logout(Request $request): RedirectResponse
     {
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
-
-        return redirect()->route('admin.index');
+        return $this->access->logout($request, AdminArea::Admin);
     }
 
     public function revoke(Request $request, string $locale, string $id): JsonResponse
     {
-        $emailHash = $this->getSessionAuth($request);
-
-        if (! $emailHash) {
-            return response()->json(['error' => 'unauthenticated'], 401);
-        }
-
-        $secret = Secret::where('id', $id)
-            ->where('creator_email_hash', $emailHash)
-            ->first();
+        $secret = $this->findOwnedSecret($request, $id);
 
         if (! $secret) {
             return response()->json(['error' => 'not_found'], 404);
@@ -263,22 +202,14 @@ class AdminController extends Controller
         $secret->revoked_at = now();
         $secret->destroyContent();
 
-        defer(fn () => $this->stats->increment(StatsService::SECRETS_REVOKED));
+        defer(fn () => $this->stats->increment(StatsMetrics::SECRETS_REVOKED));
 
         return response()->json(['success' => true]);
     }
 
     public function extend(ExtendSecretRequest $request, string $locale, string $id): JsonResponse
     {
-        $emailHash = $this->getSessionAuth($request);
-
-        if (! $emailHash) {
-            return response()->json(['error' => 'unauthenticated'], 401);
-        }
-
-        $secret = Secret::where('id', $id)
-            ->where('creator_email_hash', $emailHash)
-            ->first();
+        $secret = $this->findOwnedSecret($request, $id);
 
         if (! $secret) {
             return response()->json(['error' => 'not_found'], 404);
@@ -307,12 +238,20 @@ class AdminController extends Controller
         $secret->expire_at = $newExpireAt;
         $secret->save();
 
-        defer(fn () => $this->stats->incrementDailyAndHourly(StatsService::SECRETS_EXTENDED));
+        defer(fn () => $this->stats->incrementDailyAndHourly(StatsMetrics::SECRETS_EXTENDED));
 
         return response()->json([
             'success' => true,
             'expire_at' => $secret->expire_at->toIso8601String(),
         ]);
+    }
+
+    /** Another owner's secret is reported as missing, so its existence is not revealed. */
+    private function findOwnedSecret(Request $request, string $id): ?Secret
+    {
+        return Secret::ownedBy($this->session->ownerEmailHash($request))
+            ->where('id', $id)
+            ->first();
     }
 
     private function longestExpirationHours(): int

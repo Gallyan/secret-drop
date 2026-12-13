@@ -2,7 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Services\StatsService;
+use App\Services\StatsReaderService;
+use App\Support\StatsMetrics;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -41,7 +42,7 @@ class SuperAdminDashboardTest extends TestCase
             'date' => '2026-09-15',
             'day_of_week' => 2,
             'hour' => 14,
-            'metric' => StatsService::HEATMAP_SECRETS_CREATED,
+            'metric' => StatsMetrics::HEATMAP_SECRETS_CREATED,
             'count' => 3,
             'created_at' => now(),
             'updated_at' => now(),
@@ -202,7 +203,7 @@ class SuperAdminDashboardTest extends TestCase
 
         $rows = [];
 
-        foreach (range(1, StatsService::TOP_REFERRERS_LIMIT + 5) as $index) {
+        foreach (range(1, StatsReaderService::TOP_REFERRERS_LIMIT + 5) as $index) {
             foreach ([false, true] as $isBot) {
                 $rows[] = [
                     'date' => '2026-09-15',
@@ -221,7 +222,7 @@ class SuperAdminDashboardTest extends TestCase
 
         $response->assertOk();
         $referrers = $response->json('referrers');
-        $this->assertCount(StatsService::TOP_REFERRERS_LIMIT, $referrers);
+        $this->assertCount(StatsReaderService::TOP_REFERRERS_LIMIT, $referrers);
         $this->assertSame(['human' => 25, 'bot' => 1], reset($referrers));
         $this->assertSame('site25.example', array_key_first($referrers));
         $this->assertArrayNotHasKey('site5.example', $referrers);
@@ -235,7 +236,7 @@ class SuperAdminDashboardTest extends TestCase
 
         $rows = [];
 
-        foreach (range(1, StatsService::TOP_NOT_FOUND_PATHS_LIMIT + 5) as $index) {
+        foreach (range(1, StatsReaderService::TOP_NOT_FOUND_PATHS_LIMIT + 5) as $index) {
             $rows[] = [
                 'date' => '2026-09-15',
                 'path' => "/probe-{$index}",
@@ -252,7 +253,7 @@ class SuperAdminDashboardTest extends TestCase
         $response = $this->withSession($this->superAdminSession())->getJson('/fr/superadmin/dashboard/poll?period=7d');
 
         $paths = $response->json('errorStats.not_found_paths');
-        $this->assertCount(StatsService::TOP_NOT_FOUND_PATHS_LIMIT, $paths);
+        $this->assertCount(StatsReaderService::TOP_NOT_FOUND_PATHS_LIMIT, $paths);
         $this->assertSame('/probe-55', array_key_first($paths));
         $this->assertArrayNotHasKey('/ancien', $paths);
         $counts = array_values($paths);
@@ -287,7 +288,7 @@ class SuperAdminDashboardTest extends TestCase
 
         DB::table('stats_daily')->insert([
             'date' => '2026-09-15',
-            'metric' => StatsService::HONEYPOT_HITS,
+            'metric' => StatsMetrics::HONEYPOT_HITS,
             'count' => 7,
             'created_at' => now(),
             'updated_at' => now(),

@@ -54,11 +54,19 @@ Route::prefix('{locale}')
         Route::match(['GET', 'POST'], '/admin/verify/{token}', [AdminController::class, 'verify'])
             ->middleware('throttle:5,1,admin-verify')
             ->name('admin.verify');
-        Route::get('/admin/dashboard', [AdminController::class, 'dashboard'])->name('admin.dashboard');
-        Route::get('/admin/dashboard/poll', [AdminController::class, 'poll'])->name('admin.poll');
+        Route::get('/admin/dashboard', [AdminController::class, 'dashboard'])
+            ->middleware('admin.session:admin,page')
+            ->name('admin.dashboard');
+        Route::get('/admin/dashboard/poll', [AdminController::class, 'poll'])
+            ->middleware('admin.session:admin,json')
+            ->name('admin.poll');
         Route::post('/admin/logout', [AdminController::class, 'logout'])->name('admin.logout');
-        Route::post('/admin/secrets/{id}/revoke', [AdminController::class, 'revoke'])->name('admin.revoke');
-        Route::post('/admin/secrets/{id}/extend', [AdminController::class, 'extend'])->name('admin.extend');
+        Route::post('/admin/secrets/{id}/revoke', [AdminController::class, 'revoke'])
+            ->middleware('admin.session:admin,json')
+            ->name('admin.revoke');
+        Route::post('/admin/secrets/{id}/extend', [AdminController::class, 'extend'])
+            ->middleware('admin.session:admin,json')
+            ->name('admin.extend');
 
         // Super Admin (global statistics)
         Route::get('/superadmin', [SuperAdminController::class, 'index'])->name('superadmin.index');
@@ -69,8 +77,12 @@ Route::prefix('{locale}')
         Route::match(['GET', 'POST'], '/superadmin/verify/{token}', [SuperAdminController::class, 'verify'])
             ->middleware('throttle:5,1,superadmin-verify')
             ->name('superadmin.verify');
-        Route::get('/superadmin/dashboard', [SuperAdminController::class, 'dashboard'])->name('superadmin.dashboard');
-        Route::get('/superadmin/dashboard/poll', [SuperAdminController::class, 'poll'])->name('superadmin.poll');
+        Route::get('/superadmin/dashboard', [SuperAdminController::class, 'dashboard'])
+            ->middleware('admin.session:superadmin,page')
+            ->name('superadmin.dashboard');
+        Route::get('/superadmin/dashboard/poll', [SuperAdminController::class, 'poll'])
+            ->middleware('admin.session:superadmin,json')
+            ->name('superadmin.poll');
         Route::post('/superadmin/logout', [SuperAdminController::class, 'logout'])->name('superadmin.logout');
 
         // Catch-all for localized pages (must be last)

@@ -4,7 +4,7 @@ namespace Tests\Feature;
 
 use App\Mail\SuperAdminMagicLinkMail;
 use App\Models\MagicLink;
-use App\Services\StatsService;
+use App\Support\StatsMetrics;
 use Closure;
 use Illuminate\Support\Defer\DeferredCallbackCollection;
 use Illuminate\Support\Facades\Config;
@@ -96,13 +96,13 @@ class SuperAdminControllerTest extends TestCase
 
         $this->assertDatabaseHas('stats_daily', [
             'date' => '2026-09-15',
-            'metric' => StatsService::MAGIC_LINKS_REQUESTED,
+            'metric' => StatsMetrics::MAGIC_LINKS_REQUESTED,
             'count' => 1,
         ]);
         $this->assertDatabaseHas('stats_heatmap', [
             'date' => '2026-09-15',
             'hour' => 14,
-            'metric' => StatsService::MAGIC_LINKS_REQUESTED,
+            'metric' => StatsMetrics::MAGIC_LINKS_REQUESTED,
             'count' => 1,
         ]);
     }
@@ -133,7 +133,7 @@ class SuperAdminControllerTest extends TestCase
         Mail::assertNothingSent();
 
         $this->assertDatabaseCount('magic_links', 0);
-        $this->assertDatabaseMissing('stats_daily', ['metric' => StatsService::MAGIC_LINKS_REQUESTED]);
+        $this->assertDatabaseMissing('stats_daily', ['metric' => StatsMetrics::MAGIC_LINKS_REQUESTED]);
 
         Sleep::assertNeverSlept();
     }
@@ -313,13 +313,13 @@ class SuperAdminControllerTest extends TestCase
 
         $this->assertDatabaseHas('stats_daily', [
             'date' => '2026-09-15',
-            'metric' => StatsService::MAGIC_LINKS_USED,
+            'metric' => StatsMetrics::MAGIC_LINKS_USED,
             'count' => 1,
         ]);
         $this->assertDatabaseHas('stats_heatmap', [
             'date' => '2026-09-15',
             'hour' => 10,
-            'metric' => StatsService::MAGIC_LINKS_USED,
+            'metric' => StatsMetrics::MAGIC_LINKS_USED,
             'count' => 1,
         ]);
     }
@@ -356,7 +356,7 @@ class SuperAdminControllerTest extends TestCase
         $response->assertSessionMissing('super_admin_verified');
 
         $this->assertSame($usedAtBefore, $magicLink->refresh()->used_at?->toDateTimeString());
-        $this->assertDatabaseMissing('stats_daily', ['metric' => StatsService::MAGIC_LINKS_USED]);
+        $this->assertDatabaseMissing('stats_daily', ['metric' => StatsMetrics::MAGIC_LINKS_USED]);
     }
 
     /** Vérifie qu'un lien consommé par une requête concurrente entre sa lecture et sa consommation n'ouvre pas de session. */
@@ -372,7 +372,7 @@ class SuperAdminControllerTest extends TestCase
         $response->assertViewIs('superadmin.invalid-link');
         $response->assertSessionMissing('super_admin_verified');
 
-        $this->assertDatabaseMissing('stats_daily', ['metric' => StatsService::MAGIC_LINKS_USED]);
+        $this->assertDatabaseMissing('stats_daily', ['metric' => StatsMetrics::MAGIC_LINKS_USED]);
     }
 
     /** Vérifie que verify est limité à 5 tentatives par minute, en GET comme en POST. */
@@ -483,7 +483,7 @@ class SuperAdminControllerTest extends TestCase
         $response->assertRedirect('/fr/superadmin/access-sent');
         Mail::assertNothingSent();
         $this->assertDatabaseCount('magic_links', 0);
-        $this->assertDatabaseHas('stats_daily', ['date' => '2026-09-15', 'metric' => StatsService::HONEYPOT_HITS, 'count' => 1]);
+        $this->assertDatabaseHas('stats_daily', ['date' => '2026-09-15', 'metric' => StatsMetrics::HONEYPOT_HITS, 'count' => 1]);
     }
 
     /** Vérifie que les formulaires d'accès admin et superadmin portent le champ honeypot. */

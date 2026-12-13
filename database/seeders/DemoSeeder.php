@@ -4,7 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\MagicLink;
 use App\Models\Secret;
-use App\Services\StatsService;
+use App\Support\StatsMetrics;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -61,19 +61,19 @@ class DemoSeeder extends Seeder
         DB::table('stats_heatmap')->delete();
 
         $metrics = [
-            StatsService::SECRETS_CREATED_TEXT => [5, 15],
-            StatsService::SECRETS_CREATED_FILE => [1, 5],
-            StatsService::SECRETS_WITH_PASSPHRASE => [0, 3],
-            StatsService::SECRETS_WITH_MAX_VIEWS => [0, 4],
-            StatsService::SECRETS_SPLIT_MODE => [0, 2],
-            StatsService::TOTAL_FILE_SIZE_BYTES => [100000, 5000000],
-            StatsService::SECRETS_READ => [3, 12],
-            StatsService::SECRETS_EXPIRED_UNREAD => [0, 3],
-            StatsService::SECRETS_REVOKED => [0, 2],
-            StatsService::SECRETS_MAX_VIEWS_REACHED => [0, 2],
-            StatsService::MAGIC_LINKS_REQUESTED => [1, 5],
-            StatsService::MAGIC_LINKS_USED => [1, 4],
-            StatsService::SECRETS_EXTENDED => [0, 2],
+            StatsMetrics::SECRETS_CREATED_TEXT => [5, 15],
+            StatsMetrics::SECRETS_CREATED_FILE => [1, 5],
+            StatsMetrics::SECRETS_WITH_PASSPHRASE => [0, 3],
+            StatsMetrics::SECRETS_WITH_MAX_VIEWS => [0, 4],
+            StatsMetrics::SECRETS_SPLIT_MODE => [0, 2],
+            StatsMetrics::TOTAL_FILE_SIZE_BYTES => [100000, 5000000],
+            StatsMetrics::SECRETS_READ => [3, 12],
+            StatsMetrics::SECRETS_EXPIRED_UNREAD => [0, 3],
+            StatsMetrics::SECRETS_REVOKED => [0, 2],
+            StatsMetrics::SECRETS_MAX_VIEWS_REACHED => [0, 2],
+            StatsMetrics::MAGIC_LINKS_REQUESTED => [1, 5],
+            StatsMetrics::MAGIC_LINKS_USED => [1, 4],
+            StatsMetrics::SECRETS_EXTENDED => [0, 2],
         ];
 
         $days = 90;
@@ -95,7 +95,7 @@ class DemoSeeder extends Seeder
                         'updated_at' => now(),
                     ]);
 
-                    if ($metric === StatsService::SECRETS_READ) {
+                    if ($metric === StatsMetrics::SECRETS_READ) {
                         $dailyFirstReadCount += $count;
                         $dailyFirstReadDelay += $count * fake()->numberBetween(60, 86400);
                     }
@@ -105,14 +105,14 @@ class DemoSeeder extends Seeder
             if ($dailyFirstReadCount > 0) {
                 DB::table('stats_daily')->insert([
                     'date' => $date,
-                    'metric' => StatsService::FIRST_READ_DELAY_TOTAL,
+                    'metric' => StatsMetrics::FIRST_READ_DELAY_TOTAL,
                     'count' => $dailyFirstReadDelay,
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]);
                 DB::table('stats_daily')->insert([
                     'date' => $date,
-                    'metric' => StatsService::FIRST_READ_DELAY_COUNT,
+                    'metric' => StatsMetrics::FIRST_READ_DELAY_COUNT,
                     'count' => $dailyFirstReadCount,
                     'created_at' => now(),
                     'updated_at' => now(),
@@ -128,8 +128,8 @@ class DemoSeeder extends Seeder
     private function seedHeatmap(): void
     {
         $heatmapMetrics = [
-            StatsService::HEATMAP_SECRETS_CREATED,
-            StatsService::HEATMAP_SECRETS_READ,
+            StatsMetrics::HEATMAP_SECRETS_CREATED,
+            StatsMetrics::HEATMAP_SECRETS_READ,
         ];
 
         // Generate heatmap data for each day over 90 days

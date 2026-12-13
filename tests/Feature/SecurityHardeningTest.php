@@ -4,8 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\Secret;
 use App\Services\SecretStorageService;
-use App\Services\StatsService;
 use App\Services\UploadBudgetService;
+use App\Support\StatsMetrics;
 use DOMDocument;
 use DOMElement;
 use Illuminate\Http\UploadedFile;
@@ -557,6 +557,6 @@ class SecurityHardeningTest extends TestCase
     {
         $this->postJson('/api/secrets', [...$this->textPayload(), 'website' => 'http://spam.example.com'])->assertCreated();
 
-        $this->assertDatabaseHas('stats_daily', ['metric' => StatsService::HONEYPOT_HITS, 'count' => 1]);
+        $this->assertDatabaseHas('stats_daily', ['metric' => StatsMetrics::HONEYPOT_HITS, 'count' => 1]);
     }
 }
