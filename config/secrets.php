@@ -72,6 +72,20 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Operator Alerts
+    |--------------------------------------------------------------------------
+    |
+    | Master switch of every monitoring email sent to the operator
+    | (app.super_admin_email): the daily incident digest and the storage quota
+    | alert. Magic links are not affected, nor are the --preview options, which
+    | are explicit manual actions. Failures of scheduled tasks are still
+    | recorded while the switch is off.
+    |
+    */
+    'operator_alerts_enabled' => (bool) env('OPERATOR_ALERTS_ENABLED', true),
+
+    /*
+    |--------------------------------------------------------------------------
     | Session & Magic Link Durations (minutes)
     |--------------------------------------------------------------------------
     |

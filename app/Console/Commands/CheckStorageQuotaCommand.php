@@ -6,6 +6,7 @@ use App\Mail\StorageQuotaAlertMail;
 use App\Services\SecretStorageService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Number;
 
@@ -22,6 +23,9 @@ use Illuminate\Support\Number;
  * The --preview=warning|critical option mails a sample alert built on simulated figures,
  * whatever the real usage is, and leaves the de-duplication cache untouched so a preview
  * can neither suppress nor trigger a real alert.
+ *
+ * The secrets.operator_alerts_enabled switch turns the check off; a preview, being an explicit
+ * manual action, is still sent.
  */
 class CheckStorageQuotaCommand extends Command
 {
@@ -57,6 +61,12 @@ class CheckStorageQuotaCommand extends Command
 
         if (is_string($preview) || $this->input->hasParameterOption('--preview')) {
             return $this->sendPreview($storage, is_string($preview) ? $preview : '');
+        }
+
+        if (! Config::boolean('secrets.operator_alerts_enabled')) {
+            $this->comment('Operator alerts are disabled (OPERATOR_ALERTS_ENABLED=false): storage quota not checked, no alert sent.');
+
+            return Command::SUCCESS;
         }
 
         $quota = $storage->quotaBytes();

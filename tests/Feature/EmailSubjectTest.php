@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Console\Commands\CheckStorageQuotaCommand;
 use App\Mail\MagicLinkMail;
+use App\Mail\OperatorDigestMail;
 use App\Mail\StorageQuotaAlertMail;
 use App\Mail\SuperAdminMagicLinkMail;
 use Illuminate\Mail\Mailable;
@@ -86,12 +87,13 @@ class EmailSubjectTest extends TestCase
     public function testEmojisSurviveTheMimeHeaderEncoding(): void
     {
         $mailables = [
-            '🔐' => new MagicLinkMail('https://example.com/fr/admin/verify/abc'),
-            '⚠️' => $this->alertMail(CheckStorageQuotaCommand::LEVEL_WARNING, 850000),
-            '🚨' => $this->alertMail(CheckStorageQuotaCommand::LEVEL_CRITICAL, 970000),
+            ['🔐', new MagicLinkMail('https://example.com/fr/admin/verify/abc')],
+            ['⚠️', $this->alertMail(CheckStorageQuotaCommand::LEVEL_WARNING, 850000)],
+            ['🚨', $this->alertMail(CheckStorageQuotaCommand::LEVEL_CRITICAL, 970000)],
+            ['⚠️', new OperatorDigestMail('2026-12-12', [['route' => 'secrets.store', 'status' => 500, 'count' => 1]], [])],
         ];
 
-        foreach ($mailables as $emoji => $mailable) {
+        foreach ($mailables as [$emoji, $mailable]) {
             $expected = (string) $mailable->envelope()->subject;
             $raw = $this->rawMessage($mailable);
 
@@ -126,7 +128,7 @@ class EmailSubjectTest extends TestCase
             $reference ??= $keys;
             $this->assertSame($reference, $keys, "Locale file {$file} does not hold the same keys as the others.");
 
-            foreach (['email_magic_link_subject', 'email_superadmin_subject', 'email_storage_quota_subject'] as $key) {
+            foreach (['email_magic_link_subject', 'email_superadmin_subject', 'email_storage_quota_subject', 'email_operator_digest_subject'] as $key) {
                 $this->assertArrayHasKey($key, $messages, "Missing {$key} in {$file}.");
 
                 foreach (['🔐', '⚠️', '🚨'] as $emoji) {

@@ -13,21 +13,10 @@ use Illuminate\Support\Number;
 /** Operator alert telling how full the global storage quota is and what happens once it is full. */
 class StorageQuotaAlertMail extends Mailable
 {
+    use HasOperatorIdentity;
     use PrefixesSubjectWithEmoji;
     use Queueable;
     use SerializesModels;
-
-    private const IDENTITY_GRADIENT_START = '#d97706';
-
-    private const IDENTITY_GRADIENT_END = '#ea580c';
-
-    private const IDENTITY_HEADER_BG_START = 'rgba(217, 119, 6, 0.06)';
-
-    private const IDENTITY_HEADER_BG_END = 'rgba(234, 88, 12, 0.02)';
-
-    private const IDENTITY_HEADER_BG_DARK_START = 'rgba(217, 119, 6, 0.12)';
-
-    private const IDENTITY_HEADER_BG_DARK_END = 'rgba(234, 88, 12, 0.04)';
 
     public function __construct(
         public string $level,
@@ -57,12 +46,7 @@ class StorageQuotaAlertMail extends Mailable
                 'percent' => $this->percentage(),
                 'used' => Number::fileSize($this->usedBytes, 2),
                 'total' => Number::fileSize($this->quotaBytes, 2),
-                'gradientStart' => self::IDENTITY_GRADIENT_START,
-                'gradientEnd' => self::IDENTITY_GRADIENT_END,
-                'headerBgStart' => self::IDENTITY_HEADER_BG_START,
-                'headerBgEnd' => self::IDENTITY_HEADER_BG_END,
-                'headerBgDarkStart' => self::IDENTITY_HEADER_BG_DARK_START,
-                'headerBgDarkEnd' => self::IDENTITY_HEADER_BG_DARK_END,
+                ...$this->operatorIdentity(),
                 ...$this->severityPalette(),
             ],
         );

@@ -27,6 +27,7 @@ class CheckStorageQuotaCommandTest extends TestCase
         Cache::flush();
         Mail::fake();
         Config::set('app.super_admin_email', self::OPERATOR_EMAIL);
+        Config::set('secrets.operator_alerts_enabled', true);
     }
 
     /** Vérifie qu'aucune alerte n'est envoyée tant que l'usage reste sous le seuil d'avertissement. */
@@ -137,6 +138,31 @@ class CheckStorageQuotaCommandTest extends TestCase
             ->assertSuccessful();
 
         Mail::assertNothingSent();
+    }
+
+    /** Vérifie que l'interrupteur OPERATOR_ALERTS_ENABLED coupe l'alerte de quota, sans toucher au cache de déduplication. */
+    public function testSendsNothingWhenOperatorAlertsAreDisabled(): void
+    {
+        Config::set('secrets.operator_alerts_enabled', false);
+        $this->fakeStorage(970000);
+
+        $this->artisan('storage:check')
+            ->expectsOutputToContain('Operator alerts are disabled')
+            ->assertSuccessful();
+
+        Mail::assertNothingSent();
+        $this->assertFalse(Cache::has($this->alertCacheKey(CheckStorageQuotaCommand::LEVEL_CRITICAL)));
+    }
+
+    /** Vérifie qu'un aperçu, action manuelle explicite, part même quand les alertes opérateur sont désactivées. */
+    public function testPreviewIsSentEvenWhenOperatorAlertsAreDisabled(): void
+    {
+        Config::set('secrets.operator_alerts_enabled', false);
+        $this->fakeStorage(1000);
+
+        $this->artisan('storage:check', ['--preview' => CheckStorageQuotaCommand::LEVEL_WARNING])->assertSuccessful();
+
+        $this->assertAlertSent(CheckStorageQuotaCommand::LEVEL_WARNING);
     }
 
     /** Vérifie que l'email d'alerte annonce le niveau, le pourcentage, les tailles et la conséquence du quota atteint. */
