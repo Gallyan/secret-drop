@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\AdminArea;
 use App\Http\Requests\ExtendSecretRequest;
 use App\Http\Requests\RequestAdminAccessRequest;
+use App\Http\Resources\SecretResource;
 use App\Mail\MagicLinkMail;
 use App\Models\MagicLink;
 use App\Models\Secret;
@@ -158,18 +159,7 @@ class AdminController extends Controller
 
         return response()->json([
             'total' => $secrets->total(),
-            'secrets' => $secrets->map(fn (Secret $secret) => [
-                'id' => $secret->id,
-                'read_count' => $secret->read_count,
-                'fetch_count' => $secret->fetch_count,
-                'max_views' => $secret->max_views,
-                'first_read_at' => $secret->first_read_at?->toIso8601String(),
-                'expire_at' => $secret->expire_at?->toIso8601String(),
-                'is_revoked' => $secret->isRevoked(),
-                'is_expired' => $secret->isExpired(),
-                'has_reached_max_views' => $secret->hasReachedMaxViews(),
-                'is_accessible' => $secret->isAccessible(),
-            ]),
+            'secrets' => SecretResource::collection($secrets->getCollection())->resolve($request),
             'new_cards_html' => $newCardsHtml,
         ]);
     }
@@ -179,13 +169,9 @@ class AdminController extends Controller
         return $this->access->logout($request, AdminArea::Admin);
     }
 
-    public function revoke(Request $request, string $locale, string $id): JsonResponse
+    public function revoke(Request $request, string $locale, Secret $ownedSecret): JsonResponse
     {
-        $secret = $this->findOwnedSecret($request, $id);
-
-        if (! $secret) {
-            return response()->json(['error' => 'not_found'], 404);
-        }
+        $secret = $ownedSecret;
 
         if ($secret->isRevoked()) {
             return response()->json(['error' => 'already_revoked'], 409);
@@ -207,13 +193,9 @@ class AdminController extends Controller
         return response()->json(['success' => true]);
     }
 
-    public function extend(ExtendSecretRequest $request, string $locale, string $id): JsonResponse
+    public function extend(ExtendSecretRequest $request, string $locale, Secret $ownedSecret): JsonResponse
     {
-        $secret = $this->findOwnedSecret($request, $id);
-
-        if (! $secret) {
-            return response()->json(['error' => 'not_found'], 404);
-        }
+        $secret = $ownedSecret;
 
         if ($secret->isRevoked()) {
             return response()->json(['error' => 'revoked'], 409);
@@ -244,14 +226,6 @@ class AdminController extends Controller
             'success' => true,
             'expire_at' => $secret->expire_at->toIso8601String(),
         ]);
-    }
-
-    /** Another owner's secret is reported as missing, so its existence is not revealed. */
-    private function findOwnedSecret(Request $request, string $id): ?Secret
-    {
-        return Secret::ownedBy($this->session->ownerEmailHash($request))
-            ->where('id', $id)
-            ->first();
     }
 
     private function longestExpirationHours(): int

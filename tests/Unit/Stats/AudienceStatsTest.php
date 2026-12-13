@@ -1,0 +1,93 @@
+<?php
+
+namespace Tests\Unit\Stats;
+
+use App\Services\Stats\AudienceStats;
+use Tests\TestCase;
+
+class AudienceStatsTest extends TestCase
+{
+    use InsertsStatsRows;
+
+    private const TODAY = '2026-09-15';
+
+    private AudienceStats $audience;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->audience = new AudienceStats();
+    }
+
+    /** Vérifie les agrégations des vues de page : totaux, pages, pays, langues, heures et jours, sur la période. */
+    public function testGetPageviewsAggregatesRowsWithinPeriod(): void
+    {
+        $this->insertPageview('2026-09-01', 'home', false, 8, 'FR', 'fr', 100);
+        $this->insertPageview('2026-09-14', 'home', false, 9, 'FR', 'fr', 3);
+        $this->insertPageview(self::TODAY, 'home', false, 10, 'DE', 'de', 2);
+        $this->insertPageview(self::TODAY, 'faq', false, 10, 'FR', '', 4);
+        $this->insertPageview(self::TODAY, 'home', true, 10, 'US', 'en', 5);
+        $this->insertCounter('stats_local_hours', '2026-09-01', ['local_hour' => 12], 50);
+        $this->insertCounter('stats_local_hours', self::TODAY, ['local_hour' => 12], 6);
+
+        $pageviews = $this->audience->getPageviews('2026-09-10');
+
+        $this->assertSame(9, $pageviews['total_human']);
+        $this->assertSame(5, $pageviews['total_bot']);
+        $this->assertSame(
+            ['home' => ['human' => 5, 'bot' => 5], 'faq' => ['human' => 4, 'bot' => 0]],
+            $pageviews['by_page']
+        );
+        $this->assertSame(['FR' => 7, 'DE' => 2], $pageviews['by_country']);
+        $this->assertSame(['fr' => 3, 'de' => 2], $pageviews['by_language']);
+        $this->assertSame(array_replace(array_fill(0, 24, 0), [9 => 3, 10 => 6]), $pageviews['by_hour']);
+        $this->assertSame(array_replace(array_fill(0, 24, 0), [12 => 6]), $pageviews['by_local_hour']);
+        $daily = $pageviews['daily'];
+        ksort($daily);
+        $this->assertSame(
+            ['2026-09-14' => ['human' => 3, 'bot' => 0], self::TODAY => ['human' => 6, 'bot' => 5]],
+            $daily
+        );
+    }
+
+    /** Vérifie la ventilation des référents humains et bots, triée par visites humaines. */
+    public function testGetReferrersSplitsHumansAndBots(): void
+    {
+        $this->insertCounter('stats_referrers', '2026-09-01', ['referrer_domain' => 'old.example', 'is_bot' => false], 99);
+        $this->insertCounter('stats_referrers', self::TODAY, ['referrer_domain' => 'google.com', 'is_bot' => false], 3);
+        $this->insertCounter('stats_referrers', self::TODAY, ['referrer_domain' => 'google.com', 'is_bot' => true], 1);
+        $this->insertCounter('stats_referrers', self::TODAY, ['referrer_domain' => '(direct)', 'is_bot' => false], 5);
+
+        $referrers = $this->audience->getReferrers('2026-09-10');
+
+        $this->assertSame([
+            '(direct)' => ['human' => 5, 'bot' => 0],
+            'google.com' => ['human' => 3, 'bot' => 1],
+        ], $referrers);
+    }
+
+    /** Vérifie le cumul par bot sur la période, trié par volume puis par nom. */
+    public function testGetBotStatsSumsByBotName(): void
+    {
+        $this->insertCounter('stats_bots', '2026-09-01', ['bot_name' => 'Bingbot'], 99);
+        $this->insertCounter('stats_bots', '2026-09-14', ['bot_name' => 'Googlebot'], 4);
+        $this->insertCounter('stats_bots', self::TODAY, ['bot_name' => 'Googlebot'], 2);
+        $this->insertCounter('stats_bots', self::TODAY, ['bot_name' => 'Bingbot'], 5);
+        $this->insertCounter('stats_bots', self::TODAY, ['bot_name' => 'Ahrefs'], 5);
+
+        $this->assertSame(
+            ['Googlebot' => 6, 'Ahrefs' => 5, 'Bingbot' => 5],
+            $this->audience->getBotStats('2026-09-10')
+        );
+    }
+
+    /** Vérifie le cumul par type d'appareil sur la période, trié par volume. */
+    public function testGetDeviceStatsSumsByDeviceType(): void
+    {
+        $this->insertCounter('stats_devices', '2026-09-01', ['device_type' => 'tablet'], 99);
+        $this->insertCounter('stats_devices', self::TODAY, ['device_type' => 'mobile'], 3);
+        $this->insertCounter('stats_devices', self::TODAY, ['device_type' => 'desktop'], 7);
+
+        $this->assertSame(['desktop' => 7, 'mobile' => 3], $this->audience->getDeviceStats('2026-09-10'));
+    }
+}

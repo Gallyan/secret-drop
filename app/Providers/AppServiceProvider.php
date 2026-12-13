@@ -2,17 +2,22 @@
 
 namespace App\Providers;
 
+use App\Models\Secret;
+use App\Services\AdminSessionService;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
 use RuntimeException;
 
 class AppServiceProvider extends ServiceProvider
@@ -49,6 +54,17 @@ class AppServiceProvider extends ServiceProvider
                         'message' => __('messages.daily_limit_exceeded'),
                     ], 429);
                 });
+        });
+
+        Route::bind('ownedSecret', function (string $value): Secret {
+            // Another owner's secret is reported as missing, so its existence is not revealed
+            if (! Str::isUuid($value)) {
+                throw (new ModelNotFoundException())->setModel(Secret::class, [$value]);
+            }
+
+            return Secret::ownedBy(app(AdminSessionService::class)->ownerEmailHash(request()))
+                ->whereKey($value)
+                ->firstOrFail();
         });
 
         Vite::useCspNonce(csp_nonce());

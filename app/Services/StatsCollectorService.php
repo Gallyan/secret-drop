@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
  * Records analytics counters: daily metrics, hourly heatmap, error routes and 404 paths.
  *
  * Pageviews are recorded by PageviewService and response times by the TrackResponseTime
- * middleware; StatsReaderService reads everything back.
+ * middleware; the readers in App\Services\Stats read everything back.
  */
 class StatsCollectorService
 {

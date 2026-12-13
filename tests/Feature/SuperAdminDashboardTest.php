@@ -2,7 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Services\StatsReaderService;
+use App\Services\Stats\AudienceStats;
+use App\Services\Stats\ErrorStats;
 use App\Support\StatsMetrics;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -158,6 +159,42 @@ class SuperAdminDashboardTest extends TestCase
         $this->assertNull($response->viewData('hourly'));
     }
 
+    /** Vérifie que la période « all » ne filtre pas les vues de page antérieures au premier compteur journalier. */
+    public function testAllPeriodCountsPageviewsBeforeTheFirstDailyCounter(): void
+    {
+        Storage::fake('secrets');
+        $this->travelTo('2026-09-15 16:00:00');
+
+        DB::table('stats_daily')->insert([
+            'date' => '2026-09-10',
+            'metric' => 'secrets_created',
+            'count' => 1,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        foreach (['2026-09-01' => 4, '2026-09-10' => 2] as $date => $count) {
+            DB::table('stats_pageviews')->insert([
+                'date' => $date,
+                'page' => 'home',
+                'is_bot' => false,
+                'hour' => 9,
+                'country' => 'FR',
+                'locale' => 'fr',
+                'count' => $count,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
+
+        $response = $this->withSession($this->superAdminSession())->get('/fr/superadmin/dashboard?period=all');
+
+        $response->assertViewHas('period', 'all');
+        $this->assertSame('2026-09-10', $response->viewData('stats')['start_date']);
+        $this->assertSame(6, $response->viewData('pageviews')['total_human']);
+        $this->assertNull($response->viewData('hourly'));
+    }
+
     /** Vérifie que les erreurs 5xx par page affichent le libellé de la page, y compris pour page.show. */
     public function testErrorRoutesAreDisplayedWithTheirPageLabel(): void
     {
@@ -203,7 +240,7 @@ class SuperAdminDashboardTest extends TestCase
 
         $rows = [];
 
-        foreach (range(1, StatsReaderService::TOP_REFERRERS_LIMIT + 5) as $index) {
+        foreach (range(1, AudienceStats::TOP_REFERRERS_LIMIT + 5) as $index) {
             foreach ([false, true] as $isBot) {
                 $rows[] = [
                     'date' => '2026-09-15',
@@ -222,7 +259,7 @@ class SuperAdminDashboardTest extends TestCase
 
         $response->assertOk();
         $referrers = $response->json('referrers');
-        $this->assertCount(StatsReaderService::TOP_REFERRERS_LIMIT, $referrers);
+        $this->assertCount(AudienceStats::TOP_REFERRERS_LIMIT, $referrers);
         $this->assertSame(['human' => 25, 'bot' => 1], reset($referrers));
         $this->assertSame('site25.example', array_key_first($referrers));
         $this->assertArrayNotHasKey('site5.example', $referrers);
@@ -236,7 +273,7 @@ class SuperAdminDashboardTest extends TestCase
 
         $rows = [];
 
-        foreach (range(1, StatsReaderService::TOP_NOT_FOUND_PATHS_LIMIT + 5) as $index) {
+        foreach (range(1, ErrorStats::TOP_NOT_FOUND_PATHS_LIMIT + 5) as $index) {
             $rows[] = [
                 'date' => '2026-09-15',
                 'path' => "/probe-{$index}",
@@ -253,7 +290,7 @@ class SuperAdminDashboardTest extends TestCase
         $response = $this->withSession($this->superAdminSession())->getJson('/fr/superadmin/dashboard/poll?period=7d');
 
         $paths = $response->json('errorStats.not_found_paths');
-        $this->assertCount(StatsReaderService::TOP_NOT_FOUND_PATHS_LIMIT, $paths);
+        $this->assertCount(ErrorStats::TOP_NOT_FOUND_PATHS_LIMIT, $paths);
         $this->assertSame('/probe-55', array_key_first($paths));
         $this->assertArrayNotHasKey('/ancien', $paths);
         $counts = array_values($paths);

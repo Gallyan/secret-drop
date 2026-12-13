@@ -92,7 +92,7 @@ This project has a security-first architecture with custom middleware and loggin
 
 - `admin.session:{area},{page|json}` middleware (`EnsureAdminSession`) guards every admin and superadmin route that needs a session. `AdminArea` holds what differs between the two areas.
 - `MagicLinkAccessService` runs the magic link flow shared by both controllers (honeypot, verify, logout). Each controller decides who may receive a link.
-- Stats: `StatsCollectorService` writes the counters, `StatsReaderService` reads them for the superadmin dashboard. Metric names live in `App\Support\StatsMetrics`.
+- Stats: `StatsCollectorService` writes the counters; `App\Services\Stats` reads them by domain (`SecretActivityStats`, `AudienceStats`, `ErrorStats`, `SystemHealthStats`, helpers in the `QueriesStatsTables` trait) and `SuperAdminDashboardStats` assembles them for the superadmin dashboard. Metric names live in `App\Support\StatsMetrics`.
 - `App\Actions\CreateSecret` stores a new secret (quota, upload budget, storage, creation stats).
 
 ### Key Files

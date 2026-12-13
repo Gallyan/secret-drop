@@ -8,8 +8,8 @@ use App\Mail\SuperAdminMagicLinkMail;
 use App\Models\MagicLink;
 use App\Services\AdminSessionService;
 use App\Services\MagicLinkAccessService;
+use App\Services\Stats\SuperAdminDashboardStats;
 use App\Services\StatsCollectorService;
-use App\Services\StatsReaderService;
 use App\Services\TokenService;
 use App\Support\StatsMetrics;
 use App\Support\StatsPages;
@@ -28,7 +28,7 @@ class SuperAdminController extends Controller
 
     public function __construct(
         private TokenService $tokenService,
-        private StatsReaderService $statsReader,
+        private SuperAdminDashboardStats $dashboardStats,
         private StatsCollectorService $statsCollector,
         private AdminSessionService $session,
         private MagicLinkAccessService $access,
@@ -132,56 +132,6 @@ class SuperAdminController extends Controller
             $period = '30d';
         }
 
-        $stats = $this->statsReader->getStats($period);
-        $startDate = $period === 'all' ? null : $stats['start_date'];
-        $isSingleDay = in_array($period, ['today', 'yesterday'], true);
-        $endDate = $isSingleDay ? $stats['end_date'] : null;
-
-        return [
-            'stats' => $stats,
-            'period' => $period,
-            'hourly' => $isSingleDay ? $this->hourlyStats($stats['end_date']) : null,
-            'heatmapCreated' => $this->statsReader->getHeatmap(StatsMetrics::HEATMAP_SECRETS_CREATED, $startDate, $endDate),
-            'heatmapRead' => $this->statsReader->getHeatmap(StatsMetrics::HEATMAP_SECRETS_READ, $startDate, $endDate),
-            'avgFirstReadDelay' => $this->statsReader->getAverageFirstReadDelay($startDate, $endDate),
-            'currentDiskUsage' => $this->statsReader->getCurrentDiskUsage(),
-            'pageviews' => $this->statsReader->getPageviews($startDate, $endDate),
-            'readRate' => $this->statsReader->getReadRate($startDate, $endDate),
-            'creatorConcentration' => $this->statsReader->getCreatorConcentration(),
-            'systemHealth' => $this->statsReader->getSystemHealth(),
-            'referrers' => $this->statsReader->getReferrers($startDate, $endDate),
-            'botStats' => $this->statsReader->getBotStats($startDate, $endDate),
-            'deviceStats' => $this->statsReader->getDeviceStats($startDate, $endDate),
-            'errorStats' => [
-                'total_4xx' => $stats['totals'][StatsMetrics::HTTP_ERRORS_4XX] ?? 0,
-                'total_5xx' => $stats['totals'][StatsMetrics::HTTP_ERRORS_5XX] ?? 0,
-                'total_honeypot' => $stats['totals'][StatsMetrics::HONEYPOT_HITS] ?? 0,
-                'by_code' => $this->statsReader->getErrorCodeBreakdown($startDate, $endDate),
-                'by_route' => $this->statsReader->getErrorRoutes($startDate, $endDate),
-                'not_found_paths' => $this->statsReader->getNotFoundPaths($startDate, $endDate),
-            ],
-            'responseTime' => $this->statsReader->getResponseTimeP95($startDate, $endDate),
-            'avgSecretSize' => $this->statsReader->getAverageSecretSize($startDate, $endDate),
-        ];
-    }
-
-    /**
-     * @return array<string, array<int, int>>
-     */
-    private function hourlyStats(string $date): array
-    {
-        $pageviews = $this->statsReader->getHourlyPageviews($date);
-
-        return [
-            'created' => $this->statsReader->getHourlyBreakdown(StatsMetrics::HEATMAP_SECRETS_CREATED, $date),
-            'read' => $this->statsReader->getHourlyBreakdown(StatsMetrics::HEATMAP_SECRETS_READ, $date),
-            'magic_links_requested' => $this->statsReader->getHourlyBreakdown(StatsMetrics::MAGIC_LINKS_REQUESTED, $date),
-            'magic_links_used' => $this->statsReader->getHourlyBreakdown(StatsMetrics::MAGIC_LINKS_USED, $date),
-            'secrets_extended' => $this->statsReader->getHourlyBreakdown(StatsMetrics::SECRETS_EXTENDED, $date),
-            'errors_4xx' => $this->statsReader->getHourlyBreakdown(StatsMetrics::HTTP_ERRORS_4XX, $date),
-            'errors_5xx' => $this->statsReader->getHourlyBreakdown(StatsMetrics::HTTP_ERRORS_5XX, $date),
-            'pageviews_human' => $pageviews['human'],
-            'pageviews_bot' => $pageviews['bot'],
-        ];
+        return $this->dashboardStats->forPeriod($period);
     }
 }

@@ -15,6 +15,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Config;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -68,6 +69,12 @@ return Application::configure(basePath: dirname(__DIR__))
             prepend: SetLocale::class,
         );
 
+        // The owner's session must be checked before {ownedSecret} is resolved against it
+        $middleware->prependToPriorityList(
+            before: \Illuminate\Routing\Middleware\SubstituteBindings::class,
+            prepend: EnsureAdminSession::class,
+        );
+
         $middleware->encryptCookies(except: ['tz_offset']);
 
         $middleware->alias([
@@ -77,7 +84,12 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->render(function (QueryException $e) {
+        $exceptions->render(function (QueryException $e, Request $request) {
+            // The API is also called without an Accept header (secret viewer), hence the path check
+            if ($request->is('api/*') || $request->expectsJson()) {
+                return response()->json(['error' => 'server_error'], 500);
+            }
+
             return response()->view('errors.minimal', [], 500);
         });
     })->create();

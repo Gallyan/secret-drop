@@ -24,7 +24,7 @@ class SecretStorageService
 
     public const TOTAL_TEXT_SIZE_CACHE_KEY = 'secrets:total_text_size';
 
-    /** Cache key of StatsReaderService::getCurrentDiskUsage(), shown on the superadmin dashboard. */
+    /** Cache key of SystemHealthStats::getCurrentDiskUsage(), shown on the superadmin dashboard. */
     public const DISK_USAGE_CACHE_KEY = 'disk_usage_secrets';
 
     /**

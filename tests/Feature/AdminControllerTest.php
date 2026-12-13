@@ -886,6 +886,20 @@ class AdminControllerTest extends TestCase
         $response->assertSee("data-secret-id=\"{$activeSecret->id}\"", false);
     }
 
+    /** Vérifie qu'un identifiant qui n'est pas un UUID renvoie le même 404 JSON qu'un secret inconnu, sur revoke et extend. */
+    public function testMalformedSecretIdReturnsNotFoundJson(): void
+    {
+        $session = $this->adminSession('owner@example.com');
+
+        $this->withSession($session)->postJson('/fr/admin/secrets/not-a-uuid/revoke')
+            ->assertNotFound()
+            ->assertExactJson(['error' => 'not_found']);
+
+        $this->withSession($session)->postJson('/fr/admin/secrets/not-a-uuid/extend', ['hours' => 24])
+            ->assertNotFound()
+            ->assertExactJson(['error' => 'not_found']);
+    }
+
     /** Vérifie qu'un admin ne peut pas prolonger le secret d'un autre email : 404 et expiration intacte. */
     public function testExtendOfAnotherOwnersSecretReturns404AndLeavesExpiryIntact(): void
     {

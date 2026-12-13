@@ -2,8 +2,8 @@
 
 namespace Tests\Unit;
 
+use App\Services\Stats\SecretActivityStats;
 use App\Services\StatsCollectorService;
-use App\Services\StatsReaderService;
 use App\Support\StatsMetrics;
 use Tests\TestCase;
 
@@ -13,13 +13,13 @@ class StatsCollectorServiceTest extends TestCase
 
     private StatsCollectorService $statsCollector;
 
-    private StatsReaderService $statsReader;
+    private SecretActivityStats $secretActivity;
 
     protected function setUp(): void
     {
         parent::setUp();
         $this->statsCollector = new StatsCollectorService();
-        $this->statsReader = new StatsReaderService();
+        $this->secretActivity = new SecretActivityStats();
     }
 
     /** Vérifie que increment crée un nouvel enregistrement du jour. */
@@ -48,13 +48,13 @@ class StatsCollectorServiceTest extends TestCase
     public function testFirstReadDelayAverageComesFromTrackedTotals(): void
     {
         $this->travelTo(self::TODAY.' 12:00:00');
-        $this->assertNull($this->statsReader->getAverageFirstReadDelay());
+        $this->assertNull($this->secretActivity->getAverageFirstReadDelay());
 
         $this->statsCollector->trackFirstReadDelay(120);
         $this->statsCollector->trackFirstReadDelay(60);
 
         $this->assertDatabaseHas('stats_daily', ['metric' => StatsMetrics::FIRST_READ_DELAY_TOTAL, 'count' => 180]);
         $this->assertDatabaseHas('stats_daily', ['metric' => StatsMetrics::FIRST_READ_DELAY_COUNT, 'count' => 2]);
-        $this->assertSame(90.0, $this->statsReader->getAverageFirstReadDelay(self::TODAY));
+        $this->assertSame(90.0, $this->secretActivity->getAverageFirstReadDelay(self::TODAY));
     }
 }

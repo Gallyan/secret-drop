@@ -3,7 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Secret;
-use App\Services\StatsReaderService;
+use App\Services\Stats\SecretActivityStats;
 use App\Support\StatsMetrics;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -82,7 +82,7 @@ class StatsTrackingTest extends TestCase
 
         $this->postJson('/api/secrets', $this->textSecretPayload())->assertCreated();
 
-        $this->assertSame(1, app(StatsReaderService::class)->getHeatmap(StatsMetrics::HEATMAP_SECRETS_CREATED)[2][14]);
+        $this->assertSame(1, app(SecretActivityStats::class)->getHeatmap(StatsMetrics::HEATMAP_SECRETS_CREATED)[2][14]);
     }
 
     /** Vérifie que confirm-read incrémente les lectures et la heatmap de lecture au jour et à l'heure de lecture. */
@@ -94,7 +94,7 @@ class StatsTrackingTest extends TestCase
         $this->postJson("/api/secrets/{$secret->token}/read")->assertOk();
 
         $this->assertSame(1, $this->metricCount(StatsMetrics::SECRETS_READ));
-        $this->assertSame(1, app(StatsReaderService::class)->getHeatmap(StatsMetrics::HEATMAP_SECRETS_READ)[2][14]);
+        $this->assertSame(1, app(SecretActivityStats::class)->getHeatmap(StatsMetrics::HEATMAP_SECRETS_READ)[2][14]);
     }
 
     /** Vérifie que l'atteinte du max_views incrémente les stats. */

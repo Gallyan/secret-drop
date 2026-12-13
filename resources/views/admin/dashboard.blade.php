@@ -47,8 +47,8 @@
             <div
                 class="space-y-4"
                 x-data="adminSecrets"
-                data-extend-url="{{ route('admin.extend', ['id' => '__ID__']) }}"
-                data-revoke-url="{{ route('admin.revoke', ['id' => '__ID__']) }}"
+                data-extend-url="{{ route('admin.extend', ['ownedSecret' => '__ID__']) }}"
+                data-revoke-url="{{ route('admin.revoke', ['ownedSecret' => '__ID__']) }}"
                 data-poll-url="{{ route('admin.poll') }}"
                 data-current-page="{{ $secrets->currentPage() }}"
                 data-total="{{ $secrets->total() }}"

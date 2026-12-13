@@ -61,11 +61,13 @@ Route::prefix('{locale}')
             ->middleware('admin.session:admin,json')
             ->name('admin.poll');
         Route::post('/admin/logout', [AdminController::class, 'logout'])->name('admin.logout');
-        Route::post('/admin/secrets/{id}/revoke', [AdminController::class, 'revoke'])
+        Route::post('/admin/secrets/{ownedSecret}/revoke', [AdminController::class, 'revoke'])
             ->middleware('admin.session:admin,json')
+            ->missing(fn () => response()->json(['error' => 'not_found'], 404))
             ->name('admin.revoke');
-        Route::post('/admin/secrets/{id}/extend', [AdminController::class, 'extend'])
+        Route::post('/admin/secrets/{ownedSecret}/extend', [AdminController::class, 'extend'])
             ->middleware('admin.session:admin,json')
+            ->missing(fn () => response()->json(['error' => 'not_found'], 404))
             ->name('admin.extend');
 
         // Super Admin (global statistics)
