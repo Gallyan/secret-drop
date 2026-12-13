@@ -47,6 +47,11 @@ composer setup
 # Development server with concurrent processes (Laravel, queue, pail logs, Vite)
 composer dev
 
+# Demo data: 28 secrets in every state owned by demo@example.com, magic links, 90 days of stats_daily
+php artisan db:seed
+# Fuller statistics (pageviews, devices, bots, referrers, errors…) for the superadmin dashboard
+php artisan db:seed --class=StatsSeeder
+
 # Run tests
 composer test
 
@@ -94,10 +99,27 @@ This project has a security-first architecture with custom middleware and loggin
 ### Admin and Stats
 
 - `admin.session:{area},{page|json}` middleware (`EnsureAdminSession`) guards every admin and superadmin route that needs a session. `AdminArea` holds what differs between the two areas.
-- `MagicLinkAccessService` runs the magic link flow shared by both controllers (honeypot, verify, logout). Each controller decides who may receive a link.
+- `MagicLinkAccessService` runs the magic link flow shared by both controllers (verify, logout). Each controller decides who may receive a link. `HoneypotService` catches bots on the public forms (secret creation, both access forms).
 - Stats: `StatsCollectorService` writes the counters; `App\Services\Stats` reads them by domain (`SecretActivityStats`, `AudienceStats`, `ErrorStats`, `SystemHealthStats`, helpers in the `QueriesStatsTables` trait) and `SuperAdminDashboardStats` assembles them for the superadmin dashboard. Metric names live in `App\Support\StatsMetrics`.
 - `App\Actions\CreateSecret` stores a new secret (quota, upload budget, storage, creation stats).
 - Operator monitoring: `operator:digest` mails the super admin, at 07:00, the previous day's 5xx errors and failed scheduled tasks (recorded by `ScheduledTaskFailures` through `onFailure`), only when there are some; `OPERATOR_ALERTS_ENABLED=false` silences it and `storage:check`.
+
+### Stats tables
+
+The ten `stats_*` tables have no Eloquent model on purpose: each row is a daily counter, written by an `upsert` that adds to `count` (`CounterExpression::addTo`), so concurrent requests never lose an increment. Every table has a `date` column and a unique key made of `date` and the columns that identify the counter; `stats:prune` deletes rows older than 400 days (`--days` to change it). No row holds an IP, a token or a URL with its query string.
+
+| Table | Unique key after `date` | Written by | Read by |
+|---|---|---|---|
+| `stats_daily` | `metric` (names in `StatsMetrics`) | `StatsCollectorService` (also for `TrackHttpErrors`) | `SecretActivityStats`, `ErrorStats` |
+| `stats_heatmap` | `day_of_week`, `hour`, `metric` | `StatsCollectorService::incrementHeatmap` | `SecretActivityStats` |
+| `stats_pageviews` | `page`, `is_bot`, `hour` (UTC), `country` (from `Accept-Language`), `locale` | `PageviewService` | `AudienceStats` |
+| `stats_local_hours` | `local_hour` (visitor's clock, humans only) | `PageviewService` | `AudienceStats` |
+| `stats_devices` | `device_type` (humans only) | `PageviewService` | `AudienceStats` |
+| `stats_bots` | `bot_name` (`UserAgentClassifier`) | `PageviewService` | `AudienceStats` |
+| `stats_referrers` | `referrer_domain` (`(direct)` or an AI app marker), `is_bot` | `PageviewService` | `AudienceStats` |
+| `stats_error_routes` | `status`, `route` (`unknown` before routing, e.g. the maintenance page) | `TrackHttpErrors` through `StatsCollectorService` | `ErrorStats`, `operator:digest` |
+| `stats_not_found_paths` | `path` (template from `NotFoundPath`, tokens masked) | `TrackHttpErrors` through `StatsCollectorService` | `ErrorStats` |
+| `stats_response_times` | `route_group`, `bucket` (upper bound in ms) | `TrackResponseTime` | `ErrorStats` |
 
 ### Key Files
 
