@@ -9,12 +9,14 @@ use Illuminate\Console\Scheduling\Event;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Config;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Tests\Concerns\SeedsStatsCounters;
 use Tests\TestCase;
 
 class SendOperatorDigestCommandTest extends TestCase
 {
+    use SeedsStatsCounters;
+
     private const OPERATOR_EMAIL = 'operator@example.com';
 
     private const TODAY = '2026-12-13';
@@ -290,13 +292,11 @@ class SendOperatorDigestCommandTest extends TestCase
 
     private function insertErrorRoute(string $date, int $status, string $route, int $count): void
     {
-        DB::table('stats_error_routes')->insert([
+        $this->seedCounters('stats_error_routes', [
             'date' => $date,
             'status' => $status,
             'route' => $route,
             'count' => $count,
-            'created_at' => now(),
-            'updated_at' => now(),
         ]);
     }
 }

@@ -14,10 +14,13 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
 use RuntimeException;
+use Tests\Concerns\SeedsStatsCounters;
 use Tests\TestCase;
 
 class ErrorTrackingTest extends TestCase
 {
+    use SeedsStatsCounters;
+
     /** @return array<string, int> */
     private function httpErrorCounters(): array
     {
@@ -257,10 +260,8 @@ class ErrorTrackingTest extends TestCase
             'date' => '2026-09-15',
             'path' => "/seeded/x{$i}",
             'count' => 1,
-            'created_at' => now(),
-            'updated_at' => now(),
         ], range(1, StatsCollectorService::NOT_FOUND_PATHS_PER_DAY));
-        DB::table('stats_not_found_paths')->insert($rows);
+        $this->seedCounters('stats_not_found_paths', ...$rows);
 
         $this->get('/brand-new')->assertNotFound();
         $this->get('/seeded/x1')->assertNotFound();

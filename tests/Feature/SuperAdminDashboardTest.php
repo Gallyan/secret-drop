@@ -5,12 +5,14 @@ namespace Tests\Feature;
 use App\Services\Stats\AudienceStats;
 use App\Services\Stats\ErrorStats;
 use App\Support\StatsMetrics;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Tests\Concerns\SeedsStatsCounters;
 use Tests\TestCase;
 
 class SuperAdminDashboardTest extends TestCase
 {
+    use SeedsStatsCounters;
+
     /** Vérifie que les infobulles horaires affichent une plage et une unité. */
     public function testHourlyChartTooltipsShowARangeAndAUnit(): void
     {
@@ -39,14 +41,12 @@ class SuperAdminDashboardTest extends TestCase
     {
         Storage::fake('secrets');
         $this->travelTo('2026-09-15 16:00:00');
-        DB::table('stats_heatmap')->insert([
+        $this->seedCounters('stats_heatmap', [
             'date' => '2026-09-15',
             'day_of_week' => 2,
             'hour' => 14,
             'metric' => StatsMetrics::HEATMAP_SECRETS_CREATED,
             'count' => 3,
-            'created_at' => now(),
-            'updated_at' => now(),
         ]);
 
         $response = $this->withSession($this->superAdminSession())->get('/fr/superadmin/dashboard?period=today');
@@ -76,17 +76,16 @@ class SuperAdminDashboardTest extends TestCase
             'country' => $country,
             'locale' => 'fr',
             'count' => $count,
-            'created_at' => now(),
-            'updated_at' => now(),
         ];
 
-        DB::table('stats_pageviews')->insert([
+        $this->seedCounters(
+            'stats_pageviews',
             $pageview('2026-09-15', 9, false, 'FR', 4),
             $pageview('2026-09-15', 9, false, 'BE', 2),
             $pageview('2026-09-15', 9, true, '', 7),
             $pageview('2026-09-15', 15, false, 'FR', 1),
             $pageview('2026-09-14', 9, false, 'FR', 50),
-        ]);
+        );
 
         $response = $this->withSession($this->superAdminSession())->get('/fr/superadmin/dashboard?period=today');
 
@@ -105,14 +104,12 @@ class SuperAdminDashboardTest extends TestCase
         $this->travelTo('2026-09-15 16:00:00');
 
         foreach (['2026-09-13' => 100, '2026-09-14' => 5, '2026-09-15' => 20] as $date => $count) {
-            DB::table('stats_daily')->insert([
+            $this->seedCounters('stats_daily', [
                 'date' => $date,
                 'metric' => 'secrets_created',
                 'count' => $count,
-                'created_at' => now(),
-                'updated_at' => now(),
             ]);
-            DB::table('stats_pageviews')->insert([
+            $this->seedCounters('stats_pageviews', [
                 'date' => $date,
                 'page' => 'home',
                 'is_bot' => false,
@@ -120,8 +117,6 @@ class SuperAdminDashboardTest extends TestCase
                 'country' => 'FR',
                 'locale' => 'fr',
                 'count' => $count,
-                'created_at' => now(),
-                'updated_at' => now(),
             ]);
         }
 
@@ -165,16 +160,14 @@ class SuperAdminDashboardTest extends TestCase
         Storage::fake('secrets');
         $this->travelTo('2026-09-15 16:00:00');
 
-        DB::table('stats_daily')->insert([
+        $this->seedCounters('stats_daily', [
             'date' => '2026-09-10',
             'metric' => 'secrets_created',
             'count' => 1,
-            'created_at' => now(),
-            'updated_at' => now(),
         ]);
 
         foreach (['2026-09-01' => 4, '2026-09-10' => 2] as $date => $count) {
-            DB::table('stats_pageviews')->insert([
+            $this->seedCounters('stats_pageviews', [
                 'date' => $date,
                 'page' => 'home',
                 'is_bot' => false,
@@ -182,8 +175,6 @@ class SuperAdminDashboardTest extends TestCase
                 'country' => 'FR',
                 'locale' => 'fr',
                 'count' => $count,
-                'created_at' => now(),
-                'updated_at' => now(),
             ]);
         }
 
@@ -202,13 +193,11 @@ class SuperAdminDashboardTest extends TestCase
         $this->travelTo('2026-09-15 16:00:00');
 
         foreach (['faq' => 2, 'page.show' => 1] as $route => $count) {
-            DB::table('stats_error_routes')->insert([
+            $this->seedCounters('stats_error_routes', [
                 'date' => '2026-09-15',
                 'status' => 500,
                 'route' => $route,
                 'count' => $count,
-                'created_at' => now(),
-                'updated_at' => now(),
             ]);
         }
 
@@ -247,13 +236,11 @@ class SuperAdminDashboardTest extends TestCase
                     'referrer_domain' => "site{$index}.example",
                     'is_bot' => $isBot,
                     'count' => $isBot ? 1 : $index,
-                    'created_at' => now(),
-                    'updated_at' => now(),
                 ];
             }
         }
 
-        DB::table('stats_referrers')->insert($rows);
+        $this->seedCounters('stats_referrers', ...$rows);
 
         $response = $this->withSession($this->superAdminSession())->getJson('/fr/superadmin/dashboard/poll');
 
@@ -278,14 +265,12 @@ class SuperAdminDashboardTest extends TestCase
                 'date' => '2026-09-15',
                 'path' => "/probe-{$index}",
                 'count' => $index,
-                'created_at' => now(),
-                'updated_at' => now(),
             ];
         }
 
-        $rows[] = ['date' => '2025-01-01', 'path' => '/ancien', 'count' => 999, 'created_at' => now(), 'updated_at' => now()];
+        $rows[] = ['date' => '2025-01-01', 'path' => '/ancien', 'count' => 999];
 
-        DB::table('stats_not_found_paths')->insert($rows);
+        $this->seedCounters('stats_not_found_paths', ...$rows);
 
         $response = $this->withSession($this->superAdminSession())->getJson('/fr/superadmin/dashboard/poll?period=7d');
 
@@ -304,12 +289,10 @@ class SuperAdminDashboardTest extends TestCase
         Storage::fake('secrets');
         $this->travelTo('2026-09-15 16:00:00');
 
-        DB::table('stats_not_found_paths')->insert([
+        $this->seedCounters('stats_not_found_paths', [
             'date' => '2026-09-15',
             'path' => '/wp-login.php',
             'count' => 3,
-            'created_at' => now(),
-            'updated_at' => now(),
         ]);
 
         $response = $this->withSession($this->superAdminSession())->get('/fr/superadmin/dashboard');
@@ -323,12 +306,10 @@ class SuperAdminDashboardTest extends TestCase
         Storage::fake('secrets');
         $this->travelTo('2026-09-15 16:00:00');
 
-        DB::table('stats_daily')->insert([
+        $this->seedCounters('stats_daily', [
             'date' => '2026-09-15',
             'metric' => StatsMetrics::HONEYPOT_HITS,
             'count' => 7,
-            'created_at' => now(),
-            'updated_at' => now(),
         ]);
 
         $response = $this->withSession($this->superAdminSession())->getJson('/fr/superadmin/dashboard/poll');
