@@ -8,12 +8,15 @@
     "scripts": {
         "build": "vite build",
         "dev": "vite",
-        "lint": "eslint resources/js tests/js vite.config.js vitest.config.js eslint.config.js",
+        "lint": "eslint resources/js tests/js tests/a11y vite.config.js vitest.config.js playwright.config.js eslint.config.js",
         "test": "vitest run",
-        "test:watch": "vitest"
+        "test:watch": "vitest",
+        "test:a11y": "playwright test"
     },
     "devDependencies": {
+        "@axe-core/playwright": "^4.14.1",
         "@eslint/js": "^10.0.1",
+        "@playwright/test": "^1.66.0",
         "@tailwindcss/vite": "^4.3.5",
         "@vitest/coverage-v8": "^5.0.1",
         "concurrently": "^10.0.7",
@@ -26,8 +29,8 @@
         "vitest": "^5.0.1"
     },
     "dependencies": {
-        "@alpinejs/collapse": "^3.15.8",
-        "@alpinejs/csp": "^3.15.8",
+        "@alpinejs/collapse": "^3.17.6",
+        "@alpinejs/csp": "^3.17.6",
         "chart.js": "^4.5.1",
         "qrcode": "^1.5.4"
     }

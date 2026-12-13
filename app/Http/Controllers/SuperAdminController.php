@@ -7,6 +7,7 @@ use App\Http\Requests\RequestSuperAdminAccessRequest;
 use App\Mail\SuperAdminMagicLinkMail;
 use App\Models\MagicLink;
 use App\Services\AdminSessionService;
+use App\Services\HoneypotService;
 use App\Services\MagicLinkAccessService;
 use App\Services\Stats\SuperAdminDashboardStats;
 use App\Services\StatsCollectorService;
@@ -32,6 +33,7 @@ class SuperAdminController extends Controller
         private StatsCollectorService $statsCollector,
         private AdminSessionService $session,
         private MagicLinkAccessService $access,
+        private HoneypotService $honeypot,
     ) {
     }
 
@@ -46,7 +48,7 @@ class SuperAdminController extends Controller
 
     public function requestAccess(RequestSuperAdminAccessRequest $request): RedirectResponse
     {
-        if ($this->access->caughtInHoneypot($request)) {
+        if ($this->honeypot->caught($request)) {
             return redirect()->route('superadmin.accessSent');
         }
 

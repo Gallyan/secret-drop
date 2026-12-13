@@ -112,3 +112,12 @@ jobs:
 
       - name: Run tests
         run: php artisan test
+
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+
+      # artisan serve lit le .env : il doit viser la base migrée du job
+      - name: Accessibility tests (axe)
+        run: |
+          sed -i 's/^DB_DATABASE=.*/DB_DATABASE=secret_drop_test/' .env
+          npm run test:a11y

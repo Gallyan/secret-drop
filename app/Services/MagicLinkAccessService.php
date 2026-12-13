@@ -13,7 +13,7 @@ use function Illuminate\Support\defer;
 use Illuminate\View\View;
 
 /**
- * Magic link flow shared by the admin and superadmin areas, from the access form to the logout.
+ * Magic link flow shared by the admin and superadmin areas, from the verification to the logout.
  * Sending the link stays with each controller: who may receive one differs between the areas.
  */
 class MagicLinkAccessService
@@ -22,21 +22,6 @@ class MagicLinkAccessService
         private StatsCollectorService $stats,
         private AdminSessionService $session,
     ) {
-    }
-
-    /**
-     * True when a bot filled the hidden `website` field; the hit is counted after the response,
-     * and the caller answers as for any request so the bot learns nothing.
-     */
-    public function caughtInHoneypot(Request $request): bool
-    {
-        if (! $request->filled('website')) {
-            return false;
-        }
-
-        defer(fn () => $this->stats->increment(StatsMetrics::HONEYPOT_HITS));
-
-        return true;
     }
 
     /**

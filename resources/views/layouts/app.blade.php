@@ -306,44 +306,44 @@
         {{-- Desktop: links top, copyright + github + switchers bottom --}}
         <div class="hidden sm:flex flex-col items-center gap-2 px-4">
             <nav aria-label="{{ __('messages.a11y_footer_nav') }}" class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
-                <a href="{{ route('home') }}" class="hover:text-gray-700 dark:hover:text-slate-200 focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:rounded transition-colors">
+                <a href="{{ route('home') }}" class="hover:text-gray-700 dark:hover:text-slate-200 focus:outline-hidden focus:ring-2 focus:ring-violet-500/50 focus:rounded transition-colors">
                     {{ config('app.name') }}
                 </a>
                 <span aria-hidden="true">·</span>
-                <a href="{{ localized_route('how-it-works') }}" class="hover:text-gray-700 dark:hover:text-slate-200 focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:rounded transition-colors">
+                <a href="{{ localized_route('how-it-works') }}" class="hover:text-gray-700 dark:hover:text-slate-200 focus:outline-hidden focus:ring-2 focus:ring-violet-500/50 focus:rounded transition-colors">
                     {{ __('messages.footer_how_it_works') }}
                 </a>
                 <span aria-hidden="true">·</span>
-                <a href="{{ localized_route('use-cases') }}" class="hover:text-gray-700 dark:hover:text-slate-200 focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:rounded transition-colors">
+                <a href="{{ localized_route('use-cases') }}" class="hover:text-gray-700 dark:hover:text-slate-200 focus:outline-hidden focus:ring-2 focus:ring-violet-500/50 focus:rounded transition-colors">
                     {{ __('messages.footer_use_cases') }}
                 </a>
                 <span aria-hidden="true">·</span>
-                <a href="{{ localized_route('faq') }}" class="hover:text-gray-700 dark:hover:text-slate-200 focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:rounded transition-colors">
+                <a href="{{ localized_route('faq') }}" class="hover:text-gray-700 dark:hover:text-slate-200 focus:outline-hidden focus:ring-2 focus:ring-violet-500/50 focus:rounded transition-colors">
                     FAQ
                 </a>
                 <span aria-hidden="true">·</span>
-                <a href="{{ route('admin.index') }}" class="hover:text-gray-700 dark:hover:text-slate-200 focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:rounded transition-colors">
+                <a href="{{ route('admin.index') }}" class="hover:text-gray-700 dark:hover:text-slate-200 focus:outline-hidden focus:ring-2 focus:ring-violet-500/50 focus:rounded transition-colors">
                     {{ __('messages.footer_manage') }}
                 </a>
                 <span aria-hidden="true">·</span>
-                <a href="{{ localized_route('legal') }}" class="hover:text-gray-700 dark:hover:text-slate-200 focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:rounded transition-colors">
+                <a href="{{ localized_route('legal') }}" class="hover:text-gray-700 dark:hover:text-slate-200 focus:outline-hidden focus:ring-2 focus:ring-violet-500/50 focus:rounded transition-colors">
                     {{ __('messages.footer_legal') }}
                 </a>
                 <span aria-hidden="true">·</span>
-                <a href="{{ localized_route('legal') }}#privacy" class="hover:text-gray-700 dark:hover:text-slate-200 focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:rounded transition-colors">
+                <a href="{{ localized_route('legal') }}#privacy" class="hover:text-gray-700 dark:hover:text-slate-200 focus:outline-hidden focus:ring-2 focus:ring-violet-500/50 focus:rounded transition-colors">
                     {{ __('messages.footer_privacy') }}
                 </a>
                 <span aria-hidden="true">·</span>
-                <a href="{{ localized_route('legal') }}#contact" class="hover:text-gray-700 dark:hover:text-slate-200 focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:rounded transition-colors">
+                <a href="{{ localized_route('legal') }}#contact" class="hover:text-gray-700 dark:hover:text-slate-200 focus:outline-hidden focus:ring-2 focus:ring-violet-500/50 focus:rounded transition-colors">
                     {{ __('messages.legal_contact_title') }}
                 </a>
             </nav>
             <div class="flex items-center gap-2">
-                <span>&copy; 2026 <a href="https://www.orsal.fr" target="_blank" rel="noopener" class="hover:text-gray-700 dark:hover:text-slate-200 focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:rounded transition-colors">Guillaume Orsal</a></span>
+                <span>&copy; 2026 <a href="https://www.orsal.fr" target="_blank" rel="noopener" class="hover:text-gray-700 dark:hover:text-slate-200 focus:outline-hidden focus:ring-2 focus:ring-violet-500/50 focus:rounded transition-colors">Guillaume Orsal</a></span>
                 <span aria-hidden="true">·</span>
                 @php([$builtWithBefore, $builtWithAfter] = explode(':framework', __('messages.footer_built_with'), 2) + ['', ''])
-                <span>{{ $builtWithBefore }}<a href="https://laravel.com" target="_blank" rel="noopener" class="hover:text-gray-700 dark:hover:text-slate-200 focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:rounded transition-colors">Laravel</a>{{ $builtWithAfter }}</span>
-                <a href="https://github.com/Gallyan/secret-drop" target="_blank" rel="noopener" aria-label="GitHub" class="hover:text-gray-700 dark:hover:text-slate-200 focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:rounded transition-colors">
+                <span>{{ $builtWithBefore }}<a href="https://laravel.com" target="_blank" rel="noopener" class="hover:text-gray-700 dark:hover:text-slate-200 focus:outline-hidden focus:ring-2 focus:ring-violet-500/50 focus:rounded transition-colors">Laravel</a>{{ $builtWithAfter }}</span>
+                <a href="https://github.com/Gallyan/secret-drop" target="_blank" rel="noopener" aria-label="GitHub" class="hover:text-gray-700 dark:hover:text-slate-200 focus:outline-hidden focus:ring-2 focus:ring-violet-500/50 focus:rounded transition-colors">
                     <x-icon.github class="w-4 h-4" />
                 </a>
                 <span aria-hidden="true">·</span>
@@ -357,7 +357,7 @@
                         <span aria-hidden="true">·</span>
                     @endif
                     @if($deployRefUrl)
-                        <a href="{{ $deployRefUrl }}" target="_blank" rel="noopener" class="font-mono hover:text-gray-700 dark:hover:text-slate-300 focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:rounded transition-colors">{{ $deployRefLabel }}</a>
+                        <a href="{{ $deployRefUrl }}" target="_blank" rel="noopener" class="font-mono hover:text-gray-700 dark:hover:text-slate-300 focus:outline-hidden focus:ring-2 focus:ring-violet-500/50 focus:rounded transition-colors">{{ $deployRefLabel }}</a>
                     @else
                         <span class="font-mono">{{ $deployRefLabel }}</span>
                     @endif
@@ -373,8 +373,8 @@
                 <x-theme-toggle />
             </div>
             <div class="flex items-center gap-1.5">
-                <span>&copy; 2026 <a href="https://www.orsal.fr" target="_blank" rel="noopener" class="hover:text-gray-700 dark:hover:text-slate-200 focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:rounded transition-colors">Guillaume Orsal</a></span>
-                <a href="https://github.com/Gallyan/secret-drop" target="_blank" rel="noopener" aria-label="GitHub" class="hover:text-gray-700 dark:hover:text-slate-200 focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:rounded transition-colors">
+                <span>&copy; 2026 <a href="https://www.orsal.fr" target="_blank" rel="noopener" class="hover:text-gray-700 dark:hover:text-slate-200 focus:outline-hidden focus:ring-2 focus:ring-violet-500/50 focus:rounded transition-colors">Guillaume Orsal</a></span>
+                <a href="https://github.com/Gallyan/secret-drop" target="_blank" rel="noopener" aria-label="GitHub" class="hover:text-gray-700 dark:hover:text-slate-200 focus:outline-hidden focus:ring-2 focus:ring-violet-500/50 focus:rounded transition-colors">
                     <x-icon.github class="w-4 h-4" />
                 </a>
             </div>
@@ -385,7 +385,7 @@
                         <span aria-hidden="true">·</span>
                     @endif
                     @if($deployRefUrl)
-                        <a href="{{ $deployRefUrl }}" target="_blank" rel="noopener" class="font-mono hover:text-gray-700 dark:hover:text-slate-300 focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:rounded transition-colors">{{ $deployRefLabel }}</a>
+                        <a href="{{ $deployRefUrl }}" target="_blank" rel="noopener" class="font-mono hover:text-gray-700 dark:hover:text-slate-300 focus:outline-hidden focus:ring-2 focus:ring-violet-500/50 focus:rounded transition-colors">{{ $deployRefLabel }}</a>
                     @else
                         <span class="font-mono">{{ $deployRefLabel }}</span>
                     @endif

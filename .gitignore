@@ -28,3 +28,7 @@ Thumbs.db
 review.md
 .gemini/
 /VERSION
+
+# Playwright (tests d’accessibilité)
+/test-results/
+/playwright-report/

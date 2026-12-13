@@ -21,7 +21,7 @@
                bg-linear-to-b from-violet-500 to-indigo-600 dark:from-violet-600 dark:to-indigo-800
                shadow-[0_4px_14px_rgba(0,0,0,0.18)] transition-shadow duration-300
                hover:shadow-[0_6px_20px_rgba(0,0,0,0.25)]
-               focus:outline-none focus:ring-2 focus:ring-violet-400 focus:ring-offset-2 dark:focus:ring-offset-slate-900"
+               focus:outline-hidden focus:ring-2 focus:ring-violet-400 focus:ring-offset-2 dark:focus:ring-offset-slate-900"
         :aria-expanded="open"
         aria-haspopup="menu"
         aria-label="{{ __('messages.a11y_footer_nav') }}"
@@ -48,7 +48,7 @@
                         href="{{ $item['route'] }}"
                         role="menuitem"
                         @if($item['active']) aria-current="page" @endif
-                        class="flex items-center gap-3 px-4 py-2 text-sm transition-colors focus:outline-none
+                        class="flex items-center gap-3 px-4 py-2 text-sm transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-violet-500/50
                             {{ $item['active']
                                 ? 'bg-violet-50 dark:bg-violet-500/10 text-violet-700 dark:text-violet-300 font-medium border-s-2 border-violet-500'
                                 : 'text-slate-700 dark:text-slate-300 border-s-2 border-transparent' }}"

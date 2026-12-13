@@ -6,7 +6,9 @@ use App\Actions\CreateSecret;
 use App\Exceptions\StorageQuotaExceededException;
 use App\Exceptions\UploadBudgetExceededException;
 use App\Http\Requests\StoreSecretRequest;
+use App\Http\Resources\PublicSecretResource;
 use App\Models\Secret;
+use App\Services\HoneypotService;
 use App\Services\SecretStorageService;
 use App\Services\StatsCollectorService;
 use App\Support\StatsMetrics;
@@ -30,6 +32,7 @@ class SecretsController extends Controller
     public function __construct(
         private SecretStorageService $storage,
         private StatsCollectorService $stats,
+        private HoneypotService $honeypot,
     ) {
     }
 
@@ -40,10 +43,8 @@ class SecretsController extends Controller
 
     public function store(StoreSecretRequest $request, CreateSecret $createSecret): JsonResponse
     {
-        // Honeypot: bots fill hidden fields, humans don't — return fake success to avoid retries
-        if ($request->filled('website')) {
-            defer(fn () => $this->stats->increment(StatsMetrics::HONEYPOT_HITS));
-
+        // A caught bot gets a fake success so it does not retry
+        if ($this->honeypot->caught($request)) {
             return response()->json([
                 'token' => bin2hex(random_bytes(16)),
                 'expire_at' => now()->addDays(7)->toIso8601String(),
@@ -87,7 +88,7 @@ class SecretsController extends Controller
             return response()->json(['error' => 'not_found'], 404);
         }
 
-        return response()->json($this->publicMetadata($secret));
+        return (new PublicSecretResource($secret))->response();
     }
 
     public function fetch(#[\SensitiveParameter] string $token): JsonResponse
@@ -98,19 +99,19 @@ class SecretsController extends Controller
             return response()->json(['error' => 'not_found'], 404);
         }
 
-        $data = $this->publicMetadata($secret);
+        $resource = new PublicSecretResource($secret);
 
         if ($secret->type->isText()) {
-            $data['previous_fetches'] = $secret->fetch_count;
+            $previousFetches = $secret->fetch_count;
             // The ciphertext leaves the server here: count it as a fetch
             $secret->recordFetch();
-            $data['ciphertext'] = $secret->ciphertext;
+            $resource->withCiphertext($previousFetches);
         }
+
         // For files, the fetch is counted on download, which reports the counter itself: exposing it on this
         // uncounted request would let a link holder watch for the recipient's download without leaving a trace.
         // Metadata (filename, mime, size) is encrypted in the payload.
-
-        return response()->json($data);
+        return $resource->response();
     }
 
     public function confirmRead(Request $request, #[\SensitiveParameter] string $token): JsonResponse
@@ -179,24 +180,6 @@ class SecretsController extends Controller
      * The final fetch count lets the viewer warn after the fact about a download that landed
      * between its own download and this confirmation.
      */
-    /**
-     * @return array{
-     *     type: string,
-     *     cipher_meta: array<string, mixed>,
-     *     will_be_destroyed: bool,
-     *     single_use: bool
-     * }
-     */
-    private function publicMetadata(Secret $secret): array
-    {
-        return [
-            'type' => $secret->type->value,
-            'cipher_meta' => $secret->cipher_meta,
-            'will_be_destroyed' => $secret->max_views !== null && $secret->read_count + 1 >= $secret->max_views,
-            'single_use' => $secret->max_views === 1,
-        ];
-    }
-
     private function readConfirmed(Secret $secret): JsonResponse
     {
         return response()->json(['success' => true, 'fetch_count' => $secret->fetch_count]);

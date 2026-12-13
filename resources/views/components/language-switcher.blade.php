@@ -17,13 +17,12 @@
                bg-linear-to-b from-violet-500 to-indigo-600 dark:from-violet-600 dark:to-indigo-800
                shadow-[0_4px_14px_rgba(0,0,0,0.18)] transition-shadow duration-300
                hover:shadow-[0_6px_20px_rgba(0,0,0,0.25)]"
-        aria-label="{{ __('messages.a11y_language_selector') }} (Ctrl+K)"
         :aria-expanded="isOpen"
         aria-haspopup="dialog"
     >
-        <div class="relative" aria-hidden="true">
+        <div class="relative">
             {{-- Globe --}}
-            <div class="w-5 h-5 rounded-full bg-[radial-gradient(circle_at_30%_30%,#4fc3f7,#0288d1_50%,#01579b)]
+            <div aria-hidden="true" class="w-5 h-5 rounded-full bg-[radial-gradient(circle_at_30%_30%,#4fc3f7,#0288d1_50%,#01579b)]
                         shadow-[inset_-3px_-3px_6px_rgba(0,0,0,0.3),inset_2px_2px_4px_rgba(255,255,255,0.2)]
                         relative overflow-hidden">
                 <div class="absolute top-1 left-1.5 w-2 h-1.5 rounded-[40%] bg-emerald-400/70 -rotate-15"></div>
@@ -38,6 +37,7 @@
                 {{ strtoupper($currentLocale) }}
             </span>
         </div>
+        <span class="sr-only">{{ __('messages.a11y_language_selector') }} (Ctrl+K)</span>
     </button>
 
     <x-modal-overlay show="isOpen" close="closePalette()" role="dialog" aria-modal="true" aria-label="{{ __('messages.a11y_language_selector') }}">
@@ -57,7 +57,7 @@
                             role="option"
                             data-locale="{{ $locale }}"
                             @mouseenter="highlightItem($el)"
-                            class="flex items-center gap-3 w-full px-4 py-2 text-sm text-slate-700 dark:text-slate-300 transition-colors focus:outline-none"
+                            class="flex items-center gap-3 w-full px-4 py-2 text-sm text-slate-700 dark:text-slate-300 transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-violet-500/50"
                             @if($locale === $currentLocale) aria-current="true" @endif
                             @if($locale === 'ar') dir="rtl" @endif
                         >

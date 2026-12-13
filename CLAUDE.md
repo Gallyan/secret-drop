@@ -57,6 +57,9 @@ php artisan test tests/Feature/ExampleTest.php
 # Build frontend assets
 npm run build
 npm run dev
+
+# Accessibility (axe in Chromium, starts artisan serve on port 8765)
+npm run test:a11y
 ```
 
 ## Architecture

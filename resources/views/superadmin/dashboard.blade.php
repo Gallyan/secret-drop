@@ -23,7 +23,7 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-4">
-                    <select id="periodSelector" aria-label="{{ __('messages.a11y_period_selector') }}" style="--accent-rgb: 217, 119, 6" class="px-4 py-2 bg-white dark:bg-slate-800 border border-gray-300 dark:border-slate-600 rounded-xl text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/50">
+                    <select id="periodSelector" aria-label="{{ __('messages.a11y_period_selector') }}" style="--accent-rgb: 217, 119, 6" class="px-4 py-2 bg-white dark:bg-slate-800 border border-gray-300 dark:border-slate-600 rounded-xl text-gray-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-amber-500/50">
                         <option value="today" {{ $period === 'today' ? 'selected' : '' }}>{{ __('messages.period_today') }}</option>
                         <option value="yesterday" {{ $period === 'yesterday' ? 'selected' : '' }}>{{ __('messages.period_yesterday') }}</option>
                         <option value="7d" {{ $period === '7d' ? 'selected' : '' }}>{{ __('messages.period_7d') }}</option>

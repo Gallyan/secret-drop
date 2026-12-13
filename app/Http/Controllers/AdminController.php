@@ -10,6 +10,7 @@ use App\Mail\MagicLinkMail;
 use App\Models\MagicLink;
 use App\Models\Secret;
 use App\Services\AdminSessionService;
+use App\Services\HoneypotService;
 use App\Services\MagicLinkAccessService;
 use App\Services\SecretStorageService;
 use App\Services\StatsCollectorService;
@@ -34,6 +35,7 @@ class AdminController extends Controller
         private StatsCollectorService $stats,
         private AdminSessionService $session,
         private MagicLinkAccessService $access,
+        private HoneypotService $honeypot,
     ) {
     }
 
@@ -48,7 +50,7 @@ class AdminController extends Controller
 
     public function requestAccess(RequestAdminAccessRequest $request): RedirectResponse
     {
-        if ($this->access->caughtInHoneypot($request)) {
+        if ($this->honeypot->caught($request)) {
             return redirect()->route('admin.accessSent');
         }
 

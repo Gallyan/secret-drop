@@ -120,7 +120,7 @@
                                     autocapitalize="off"
                                     x-model="secret"
                                     placeholder="{{ __('messages.secret_placeholder') }}"
-                                    class="block w-full h-28 min-h-28 max-h-[60vh] px-4 py-3 pb-6 font-mono text-sm placeholder:font-sans placeholder:text-base bg-gray-50 dark:bg-slate-900/50 border border-gray-500/80 dark:border-slate-500 rounded-xl text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500/50 transition-colors resize-y"
+                                    class="block w-full h-28 min-h-28 max-h-[60vh] px-4 py-3 pb-6 font-mono text-sm placeholder:font-sans placeholder:text-base bg-gray-50 dark:bg-slate-900/50 border border-gray-500/80 dark:border-slate-500 rounded-xl text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500/50 transition-colors resize-y"
                                 ></textarea>
                                 <div class="absolute bottom-1.5 end-7 text-xs tabular-nums pointer-events-none" aria-hidden="true" :class="isSecretTooLong() ? 'text-red-500 dark:text-red-400' : 'text-gray-500 dark:text-slate-400'" x-text="secretCounterLabel()"></div>
                             </div>
@@ -193,7 +193,7 @@
                                 <select
                                     id="expiration"
                                     x-model="expiration"
-                                    class="w-full h-11 px-4 bg-gray-50 dark:bg-slate-900/50 border border-gray-500/80 dark:border-slate-500 rounded-xl text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500/50 transition"
+                                    class="w-full h-11 px-4 bg-gray-50 dark:bg-slate-900/50 border border-gray-500/80 dark:border-slate-500 rounded-xl text-gray-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500/50 transition"
                                 >
                                     @foreach(array_keys(config('secrets.expirations')) as $key)
                                         <option value="{{ $key }}">{{ __("messages.expiration_{$key}") }}</option>
@@ -218,7 +218,7 @@
                                     max="{{ config('secrets.max_views_ceiling') }}"
                                     autocomplete="off"
                                     placeholder="{{ __('messages.max_reads_placeholder') }}"
-                                    class="w-full h-11 px-4 bg-gray-50 dark:bg-slate-900/50 border border-gray-500/80 dark:border-slate-500 rounded-xl text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500/50 transition"
+                                    class="w-full h-11 px-4 bg-gray-50 dark:bg-slate-900/50 border border-gray-500/80 dark:border-slate-500 rounded-xl text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500/50 transition"
                                 >
                             </div>
                         </div>
@@ -290,7 +290,7 @@
                                             data-bwignore
                                             data-form-type="other"
                                             placeholder="{{ __('messages.passphrase_placeholder') }}"
-                                            class="w-full px-4 py-2.5 pe-12 bg-gray-50 dark:bg-slate-900/50 border border-gray-500/80 dark:border-slate-500 rounded-xl text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500/50 transition"
+                                            class="w-full px-4 py-2.5 pe-12 bg-gray-50 dark:bg-slate-900/50 border border-gray-500/80 dark:border-slate-500 rounded-xl text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500/50 transition"
                                         >
                                         <button
                                             type="button"
@@ -367,7 +367,7 @@
                                         x-model="creatorEmail"
                                         autocomplete="off"
                                         placeholder="{{ __('messages.email_placeholder') }}"
-                                        class="w-full px-4 py-2.5 bg-gray-50 dark:bg-slate-900/50 border border-gray-500/80 dark:border-slate-500 rounded-xl text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500/50 transition"
+                                        class="w-full px-4 py-2.5 bg-gray-50 dark:bg-slate-900/50 border border-gray-500/80 dark:border-slate-500 rounded-xl text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500/50 transition"
                                     >
                                     <p class="mt-1.5 text-xs text-gray-600 dark:text-slate-400">
                                         {{ __('messages.email_hint') }}
@@ -431,7 +431,7 @@
                             <div class="logo-icon inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-linear-to-br from-emerald-500/0 to-emerald-600 mb-4 transition-colors" style="--accent-rgb: 16, 185, 129" aria-hidden="true">
                                 <x-icon.check class="w-7 h-7 text-white" />
                             </div>
-                            <h2 x-ref="successHeading" tabindex="-1" class="text-xl font-semibold text-gray-900 dark:text-white transition-colors focus:outline-none">{{ __('messages.secret_created') }}</h2>
+                            <h2 x-ref="successHeading" tabindex="-1" class="text-xl font-semibold text-gray-900 dark:text-white transition-colors focus:outline-hidden">{{ __('messages.secret_created') }}</h2>
                             <p x-show="!shareKey" class="mt-1 text-sm text-gray-500 dark:text-slate-400 transition-colors">{{ __('messages.share_link_instruction') }}</p>
                             <p x-show="shareKey" class="mt-1 text-sm text-gray-500 dark:text-slate-400 transition-colors">{{ __('messages.share_split_instruction') }}</p>
                             <p class="mt-3 flex flex-wrap justify-center gap-x-2 gap-y-1 text-xs text-gray-600 dark:text-slate-400 [&>*:not(:first-child)]:before:content-['·'] [&>*:not(:first-child)]:before:me-2 [&>*:not(:first-child)]:before:text-gray-400 dark:[&>*:not(:first-child)]:before:text-slate-500 transition-colors">

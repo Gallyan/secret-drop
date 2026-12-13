@@ -19,7 +19,7 @@ export default [
         },
     },
     {
-        files: ['tests/js/**/*.js'],
+        files: ['tests/js/**/*.js', 'tests/a11y/**/*.js'],
         languageOptions: {
             ecmaVersion: 'latest',
             sourceType: 'module',
@@ -30,7 +30,7 @@ export default [
         },
     },
     {
-        files: ['vite.config.js', 'vitest.config.js', 'eslint.config.js'],
+        files: ['vite.config.js', 'vitest.config.js', 'playwright.config.js', 'eslint.config.js'],
         languageOptions: {
             ecmaVersion: 'latest',
             sourceType: 'module',

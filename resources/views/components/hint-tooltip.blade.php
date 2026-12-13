@@ -13,7 +13,7 @@
         @keydown.escape.window="close"
         aria-label="{{ __('messages.a11y_more_info') }}"
         aria-describedby="{{ $id }}"
-        class="block p-1 -m-1 rounded-md text-gray-500 dark:text-slate-400 hover:text-violet-500 dark:hover:text-violet-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/50 transition cursor-pointer"
+        class="block p-1 -m-1 rounded-md text-gray-500 dark:text-slate-400 hover:text-violet-500 dark:hover:text-violet-400 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-violet-500/50 transition cursor-pointer"
     >
         <x-icon.info />
     </button>
