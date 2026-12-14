@@ -6,11 +6,12 @@ use App\Models\Secret;
 use App\Services\Stats\SecretActivityStats;
 use App\Support\StatsMetrics;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Concerns\SeedsStatsCounters;
 use Tests\TestCase;
 
 class SecretActivityStatsTest extends TestCase
 {
-    use InsertsStatsRows;
+    use SeedsStatsCounters;
 
     private const TODAY = '2026-09-15';
 
@@ -53,8 +54,8 @@ class SecretActivityStatsTest extends TestCase
     public function testGetStatsTodayKeepsOnlyTodayCounters(): void
     {
         $this->travelTo(self::TODAY.' 12:00:00');
-        $this->insertDaily('2026-09-14', 'test_metric', 5);
-        $this->insertDaily(self::TODAY, 'test_metric', 2);
+        $this->seedDaily('2026-09-14', 'test_metric', 5);
+        $this->seedDaily(self::TODAY, 'test_metric', 2);
 
         $stats = $this->secretActivity->getStats('today');
 
@@ -66,8 +67,8 @@ class SecretActivityStatsTest extends TestCase
     public function testGetStatsAllStartsAtFirstRecordedDate(): void
     {
         $this->travelTo(self::TODAY.' 12:00:00');
-        $this->insertDaily('2025-01-10', 'test_metric', 3);
-        $this->insertDaily(self::TODAY, 'test_metric', 2);
+        $this->seedDaily('2025-01-10', 'test_metric', 3);
+        $this->seedDaily(self::TODAY, 'test_metric', 2);
 
         $stats = $this->secretActivity->getStats('all');
 
@@ -91,9 +92,9 @@ class SecretActivityStatsTest extends TestCase
     /** Vérifie que getTotals inclut la date de début et exclut les lignes antérieures. */
     public function testGetTotalsExcludesRowsBeforeStartDate(): void
     {
-        $this->insertDaily('2026-09-07', 'test_totals', 50);
-        $this->insertDaily('2026-09-08', 'test_totals', 5);
-        $this->insertDaily(self::TODAY, 'test_totals', 10);
+        $this->seedDaily('2026-09-07', 'test_totals', 50);
+        $this->seedDaily('2026-09-08', 'test_totals', 5);
+        $this->seedDaily(self::TODAY, 'test_totals', 10);
 
         $totals = $this->secretActivity->getTotals('2026-09-08');
 
@@ -103,8 +104,8 @@ class SecretActivityStatsTest extends TestCase
     /** Vérifie que les totaux all-time cumulent toutes les dates. */
     public function testGetAllTimeTotalsIncludesEveryDate(): void
     {
-        $this->insertDaily('2025-06-07', 'test_alltime', 50);
-        $this->insertDaily(self::TODAY, 'test_alltime', 25);
+        $this->seedDaily('2025-06-07', 'test_alltime', 50);
+        $this->seedDaily(self::TODAY, 'test_alltime', 25);
 
         $this->assertSame(['test_alltime' => 75], $this->secretActivity->getAllTimeTotals());
     }
@@ -114,9 +115,9 @@ class SecretActivityStatsTest extends TestCase
     {
         $this->assertNull($this->secretActivity->getReadRate());
 
-        $this->insertDaily(self::TODAY, StatsMetrics::SECRETS_CREATED_TEXT, 4);
-        $this->insertDaily(self::TODAY, StatsMetrics::SECRETS_CREATED_FILE, 1);
-        $this->insertDaily(self::TODAY, StatsMetrics::SECRETS_READ, 4);
+        $this->seedDaily(self::TODAY, StatsMetrics::SECRETS_CREATED_TEXT, 4);
+        $this->seedDaily(self::TODAY, StatsMetrics::SECRETS_CREATED_FILE, 1);
+        $this->seedDaily(self::TODAY, StatsMetrics::SECRETS_READ, 4);
 
         $this->assertSame(80.0, $this->secretActivity->getReadRate());
     }
@@ -157,10 +158,10 @@ class SecretActivityStatsTest extends TestCase
     {
         $this->assertSame(['text' => null, 'file' => null], $this->secretActivity->getAverageSecretSize());
 
-        $this->insertDaily(self::TODAY, StatsMetrics::SECRETS_CREATED_TEXT, 2);
-        $this->insertDaily(self::TODAY, StatsMetrics::TOTAL_TEXT_SIZE_BYTES, 300);
-        $this->insertDaily(self::TODAY, StatsMetrics::SECRETS_CREATED_FILE, 4);
-        $this->insertDaily(self::TODAY, StatsMetrics::TOTAL_FILE_SIZE_BYTES, 3000);
+        $this->seedDaily(self::TODAY, StatsMetrics::SECRETS_CREATED_TEXT, 2);
+        $this->seedDaily(self::TODAY, StatsMetrics::TOTAL_TEXT_SIZE_BYTES, 300);
+        $this->seedDaily(self::TODAY, StatsMetrics::SECRETS_CREATED_FILE, 4);
+        $this->seedDaily(self::TODAY, StatsMetrics::TOTAL_FILE_SIZE_BYTES, 3000);
 
         $this->assertSame(['text' => 150.0, 'file' => 750.0], $this->secretActivity->getAverageSecretSize());
     }

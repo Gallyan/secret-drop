@@ -208,6 +208,7 @@ class SanitizeProcessorTest extends TestCase
         $this->assertStringContainsString('LogicException', $formatted);
         $this->assertStringContainsString('https://secret.test/s/[TOKEN]#[REDACTED]', $formatted);
         $this->assertStringContainsString('[stacktrace]', $formatted);
+        $this->assertMatchesRegularExpression('/\[object\] \(RuntimeException\(code: 0\): .+ at .+:\d+\)\n\[stacktrace\]/', $formatted);
     }
 
     /** Vérifie qu'une QueryException formatée par le canal de log ne contient pas le token lié à la requête SQL. */

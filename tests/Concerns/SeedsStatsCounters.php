@@ -20,4 +20,22 @@ trait SeedsStatsCounters
             $rows,
         ));
     }
+
+    protected function seedDaily(string $date, string $metric, int $count): void
+    {
+        $this->seedCounters('stats_daily', ['date' => $date, 'metric' => $metric, 'count' => $count]);
+    }
+
+    protected function seedPageview(string $date, string $page, bool $isBot, int $hour, string $country, string $locale, int $count): void
+    {
+        $this->seedCounters('stats_pageviews', [
+            'date' => $date,
+            'page' => $page,
+            'is_bot' => $isBot,
+            'hour' => $hour,
+            'country' => $country,
+            'locale' => $locale,
+            'count' => $count,
+        ]);
+    }
 }

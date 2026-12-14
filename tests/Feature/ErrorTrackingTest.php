@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
+use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
 use Tests\Concerns\SeedsStatsCounters;
 use Tests\TestCase;
@@ -291,6 +292,18 @@ class ErrorTrackingTest extends TestCase
         $this->assertSame(['/probe/{token}/page'], $this->notFoundPaths());
     }
 
+    /** Vérifie qu'un paramètre lisible placé avant (la locale) n'empêche pas de masquer les suivants. */
+    public function testParametersAfterAReadableOneAreStillMasked(): void
+    {
+        Route::middleware('web')->get('/{locale}/probe/{token}/page', function (): never {
+            abort(404);
+        });
+
+        $this->get('/fr/probe/super-secret-value/page')->assertNotFound();
+
+        $this->assertSame(['/fr/probe/{token}/page'], $this->notFoundPaths());
+    }
+
     /** Vérifie que les segments qui ressemblent à un token ou à un identifiant sont masqués. */
     public function testTokenLikeAndNumericSegmentsAreMasked(): void
     {
@@ -305,6 +318,26 @@ class ErrorTrackingTest extends TestCase
         $this->get('/test-404-claude-verif')->assertNotFound();
 
         $this->assertSame(['/test-404-claude-verif'], $this->notFoundPaths());
+    }
+
+    /** @return array<string, array{string, string}> */
+    public static function runsAroundTheTokenThresholds(): array
+    {
+        return [
+            'séquence de 32 caractères avec chiffres masquée en entier' => ['/x/word1-word2-word3-word4-word5-ab', '/x/{token}'],
+            'séquence courte : seuls les morceaux de 16 caractères sont jugés' => ['/x/readable-segment-x1', '/x/readable-segment-x1'],
+            'morceau aléatoire de 16 caractères dans une séquence courte' => ['/x/abc-Ab3dE5fGh7iJ9kLm', '/x/abc-{token}'],
+            'mot en majuscules sans chiffre gardé' => ['/x/ABCDEFGHIJKLMNOPQR', '/x/ABCDEFGHIJKLMNOPQR'],
+        ];
+    }
+
+    /** Vérifie les seuils de longueur et l'aspect aléatoire qui décident du masquage d'une séquence. */
+    #[DataProvider('runsAroundTheTokenThresholds')]
+    public function testRunsAroundTheTokenThresholds(string $path, string $expected): void
+    {
+        $this->get($path)->assertNotFound();
+
+        $this->assertSame([$expected], $this->notFoundPaths());
     }
 
     /** Vérifie qu'un token base64url long, tirets compris, est masqué en entier. */

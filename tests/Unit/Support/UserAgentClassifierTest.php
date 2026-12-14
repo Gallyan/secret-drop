@@ -92,6 +92,7 @@ class UserAgentClassifierTest extends TestCase
             'tablette Android' => ['Mozilla/5.0 (Linux; Android 14; SM-X710 Tablet) Chrome/120', 'tablet'],
             'iPhone' => ['Mozilla/5.0 (iPhone; CPU iPhone OS 17_0) Safari/605', 'mobile'],
             'téléphone Android' => ['Mozilla/5.0 (Linux; Android 14; Pixel 8) Chrome/120 Mobile', 'mobile'],
+            'Android sans le mot Mobile' => ['Mozilla/5.0 (Linux; Android 14; Pixel 8) Chrome/120', 'mobile'],
             'poste Windows' => [self::HUMAN_UA, 'desktop'],
             'poste macOS' => ['Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Firefox/120', 'desktop'],
         ];

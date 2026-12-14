@@ -13,6 +13,7 @@
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",
+        "infection/infection": "^0.35.16",
         "larastan/larastan": "^3.9",
         "laravel-lang/common": "^20.2",
         "laravel/boost": "^2.3",
@@ -85,6 +86,11 @@
         ],
         "pre-package-uninstall": [
             "Illuminate\\Foundation\\ComposerScripts::prePackageUninstall"
+        ],
+        "mutation": [
+            "@putenv PAO_DISABLE=1",
+            "@putenv XDEBUG_MODE=coverage",
+            "@php -d zend_extension=xdebug vendor/bin/infection --only-covering-test-cases --show-mutations --initial-tests-php-options=\"-d zend_extension=xdebug\""
         ]
     },
     "extra": {
@@ -100,7 +106,8 @@
             "php": "8.5.0"
         },
         "allow-plugins": {
-            "php-http/discovery": true
+            "php-http/discovery": true,
+            "infection/extension-installer": true
         },
         "policy": {
             "advisories": {

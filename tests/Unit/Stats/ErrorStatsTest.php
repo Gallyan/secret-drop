@@ -4,11 +4,12 @@ namespace Tests\Unit\Stats;
 
 use App\Services\Stats\ErrorStats;
 use App\Support\StatsMetrics;
+use Tests\Concerns\SeedsStatsCounters;
 use Tests\TestCase;
 
 class ErrorStatsTest extends TestCase
 {
-    use InsertsStatsRows;
+    use SeedsStatsCounters;
 
     private const TODAY = '2026-09-15';
 
@@ -23,12 +24,12 @@ class ErrorStatsTest extends TestCase
     /** Vérifie la ventilation par code HTTP, sans les agrégats 4xx/5xx, triée par volume et filtrée par date. */
     public function testGetErrorCodeBreakdownListsCodesByVolume(): void
     {
-        $this->insertDaily('2026-08-01', StatsMetrics::HTTP_ERRORS_404, 100);
-        $this->insertDaily(self::TODAY, StatsMetrics::HTTP_ERRORS_4XX, 9);
-        $this->insertDaily(self::TODAY, StatsMetrics::HTTP_ERRORS_5XX, 3);
-        $this->insertDaily(self::TODAY, StatsMetrics::HTTP_ERRORS_404, 7);
-        $this->insertDaily(self::TODAY, StatsMetrics::HTTP_ERRORS_429, 2);
-        $this->insertDaily(self::TODAY, StatsMetrics::HTTP_ERRORS_500, 3);
+        $this->seedDaily('2026-08-01', StatsMetrics::HTTP_ERRORS_404, 100);
+        $this->seedDaily(self::TODAY, StatsMetrics::HTTP_ERRORS_4XX, 9);
+        $this->seedDaily(self::TODAY, StatsMetrics::HTTP_ERRORS_5XX, 3);
+        $this->seedDaily(self::TODAY, StatsMetrics::HTTP_ERRORS_404, 7);
+        $this->seedDaily(self::TODAY, StatsMetrics::HTTP_ERRORS_429, 2);
+        $this->seedDaily(self::TODAY, StatsMetrics::HTTP_ERRORS_500, 3);
 
         $breakdown = $this->errors->getErrorCodeBreakdown('2026-09-01');
 
@@ -38,11 +39,11 @@ class ErrorStatsTest extends TestCase
     /** Vérifie le P95 global et par groupe tiré des seaux d'histogramme, borne incluse et période filtrée. */
     public function testGetResponseTimeP95FromBuckets(): void
     {
-        $this->insertCounter('stats_response_times', '2026-09-01', ['route_group' => 'create', 'bucket' => 10000], 1000);
-        $this->insertCounter('stats_response_times', self::TODAY, ['route_group' => 'create', 'bucket' => 50], 90);
-        $this->insertCounter('stats_response_times', self::TODAY, ['route_group' => 'create', 'bucket' => 500], 10);
-        $this->insertCounter('stats_response_times', self::TODAY, ['route_group' => 'read', 'bucket' => 100], 95);
-        $this->insertCounter('stats_response_times', self::TODAY, ['route_group' => 'read', 'bucket' => 1000], 5);
+        $this->seedCounters('stats_response_times', ['date' => '2026-09-01', 'route_group' => 'create', 'bucket' => 10000, 'count' => 1000]);
+        $this->seedCounters('stats_response_times', ['date' => self::TODAY, 'route_group' => 'create', 'bucket' => 50, 'count' => 90]);
+        $this->seedCounters('stats_response_times', ['date' => self::TODAY, 'route_group' => 'create', 'bucket' => 500, 'count' => 10]);
+        $this->seedCounters('stats_response_times', ['date' => self::TODAY, 'route_group' => 'read', 'bucket' => 100, 'count' => 95]);
+        $this->seedCounters('stats_response_times', ['date' => self::TODAY, 'route_group' => 'read', 'bucket' => 1000, 'count' => 5]);
 
         $responseTime = $this->errors->getResponseTimeP95('2026-09-10');
 

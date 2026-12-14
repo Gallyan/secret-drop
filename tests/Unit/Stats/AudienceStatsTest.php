@@ -3,11 +3,12 @@
 namespace Tests\Unit\Stats;
 
 use App\Services\Stats\AudienceStats;
+use Tests\Concerns\SeedsStatsCounters;
 use Tests\TestCase;
 
 class AudienceStatsTest extends TestCase
 {
-    use InsertsStatsRows;
+    use SeedsStatsCounters;
 
     private const TODAY = '2026-09-15';
 
@@ -22,13 +23,13 @@ class AudienceStatsTest extends TestCase
     /** Vérifie les agrégations des vues de page : totaux, pages, pays, langues, heures et jours, sur la période. */
     public function testGetPageviewsAggregatesRowsWithinPeriod(): void
     {
-        $this->insertPageview('2026-09-01', 'home', false, 8, 'FR', 'fr', 100);
-        $this->insertPageview('2026-09-14', 'home', false, 9, 'FR', 'fr', 3);
-        $this->insertPageview(self::TODAY, 'home', false, 10, 'DE', 'de', 2);
-        $this->insertPageview(self::TODAY, 'faq', false, 10, 'FR', '', 4);
-        $this->insertPageview(self::TODAY, 'home', true, 10, 'US', 'en', 5);
-        $this->insertCounter('stats_local_hours', '2026-09-01', ['local_hour' => 12], 50);
-        $this->insertCounter('stats_local_hours', self::TODAY, ['local_hour' => 12], 6);
+        $this->seedPageview('2026-09-01', 'home', false, 8, 'FR', 'fr', 100);
+        $this->seedPageview('2026-09-14', 'home', false, 9, 'FR', 'fr', 3);
+        $this->seedPageview(self::TODAY, 'home', false, 10, 'DE', 'de', 2);
+        $this->seedPageview(self::TODAY, 'faq', false, 10, 'FR', '', 4);
+        $this->seedPageview(self::TODAY, 'home', true, 10, 'US', 'en', 5);
+        $this->seedCounters('stats_local_hours', ['date' => '2026-09-01', 'local_hour' => 12, 'count' => 50]);
+        $this->seedCounters('stats_local_hours', ['date' => self::TODAY, 'local_hour' => 12, 'count' => 6]);
 
         $pageviews = $this->audience->getPageviews('2026-09-10');
 
@@ -53,10 +54,10 @@ class AudienceStatsTest extends TestCase
     /** Vérifie la ventilation des référents humains et bots, triée par visites humaines. */
     public function testGetReferrersSplitsHumansAndBots(): void
     {
-        $this->insertCounter('stats_referrers', '2026-09-01', ['referrer_domain' => 'old.example', 'is_bot' => false], 99);
-        $this->insertCounter('stats_referrers', self::TODAY, ['referrer_domain' => 'google.com', 'is_bot' => false], 3);
-        $this->insertCounter('stats_referrers', self::TODAY, ['referrer_domain' => 'google.com', 'is_bot' => true], 1);
-        $this->insertCounter('stats_referrers', self::TODAY, ['referrer_domain' => '(direct)', 'is_bot' => false], 5);
+        $this->seedCounters('stats_referrers', ['date' => '2026-09-01', 'referrer_domain' => 'old.example', 'is_bot' => false, 'count' => 99]);
+        $this->seedCounters('stats_referrers', ['date' => self::TODAY, 'referrer_domain' => 'google.com', 'is_bot' => false, 'count' => 3]);
+        $this->seedCounters('stats_referrers', ['date' => self::TODAY, 'referrer_domain' => 'google.com', 'is_bot' => true, 'count' => 1]);
+        $this->seedCounters('stats_referrers', ['date' => self::TODAY, 'referrer_domain' => '(direct)', 'is_bot' => false, 'count' => 5]);
 
         $referrers = $this->audience->getReferrers('2026-09-10');
 
@@ -69,11 +70,11 @@ class AudienceStatsTest extends TestCase
     /** Vérifie le cumul par bot sur la période, trié par volume puis par nom. */
     public function testGetBotStatsSumsByBotName(): void
     {
-        $this->insertCounter('stats_bots', '2026-09-01', ['bot_name' => 'Bingbot'], 99);
-        $this->insertCounter('stats_bots', '2026-09-14', ['bot_name' => 'Googlebot'], 4);
-        $this->insertCounter('stats_bots', self::TODAY, ['bot_name' => 'Googlebot'], 2);
-        $this->insertCounter('stats_bots', self::TODAY, ['bot_name' => 'Bingbot'], 5);
-        $this->insertCounter('stats_bots', self::TODAY, ['bot_name' => 'Ahrefs'], 5);
+        $this->seedCounters('stats_bots', ['date' => '2026-09-01', 'bot_name' => 'Bingbot', 'count' => 99]);
+        $this->seedCounters('stats_bots', ['date' => '2026-09-14', 'bot_name' => 'Googlebot', 'count' => 4]);
+        $this->seedCounters('stats_bots', ['date' => self::TODAY, 'bot_name' => 'Googlebot', 'count' => 2]);
+        $this->seedCounters('stats_bots', ['date' => self::TODAY, 'bot_name' => 'Bingbot', 'count' => 5]);
+        $this->seedCounters('stats_bots', ['date' => self::TODAY, 'bot_name' => 'Ahrefs', 'count' => 5]);
 
         $this->assertSame(
             ['Googlebot' => 6, 'Ahrefs' => 5, 'Bingbot' => 5],
@@ -84,9 +85,9 @@ class AudienceStatsTest extends TestCase
     /** Vérifie le cumul par type d'appareil sur la période, trié par volume. */
     public function testGetDeviceStatsSumsByDeviceType(): void
     {
-        $this->insertCounter('stats_devices', '2026-09-01', ['device_type' => 'tablet'], 99);
-        $this->insertCounter('stats_devices', self::TODAY, ['device_type' => 'mobile'], 3);
-        $this->insertCounter('stats_devices', self::TODAY, ['device_type' => 'desktop'], 7);
+        $this->seedCounters('stats_devices', ['date' => '2026-09-01', 'device_type' => 'tablet', 'count' => 99]);
+        $this->seedCounters('stats_devices', ['date' => self::TODAY, 'device_type' => 'mobile', 'count' => 3]);
+        $this->seedCounters('stats_devices', ['date' => self::TODAY, 'device_type' => 'desktop', 'count' => 7]);
 
         $this->assertSame(['desktop' => 7, 'mobile' => 3], $this->audience->getDeviceStats('2026-09-10'));
     }

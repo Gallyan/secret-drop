@@ -1,0 +1,19 @@
+{
+    "$schema": "vendor/infection/infection/resources/schema.json",
+    // Code where a surviving mutant is a blind spot that matters: log redaction, 404 path masking,
+    // counters, referrer and visitor parsing. Run on demand with `composer mutation`, not in CI.
+    "source": {
+        "directories": ["app/Support", "app/Logging"]
+    },
+    // The tests share one PostgreSQL database: parallel runs would migrate it under each other
+    "threads": 1,
+    "timeout": 30,
+    "tmpDir": "storage/framework/testing",
+    "logs": {
+        "text": "storage/logs/infection.log",
+        "summary": "storage/logs/infection-summary.log"
+    },
+    "mutators": {
+        "@default": true
+    }
+}

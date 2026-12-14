@@ -55,6 +55,9 @@ php artisan db:seed --class=StatsSeeder
 # Run tests
 composer test
 
+# Mutation testing of app/Support and app/Logging (Infection, Xdebug loaded on the fly, about 4 min; not in CI)
+composer mutation
+
 # Run a single test
 php artisan test --filter=TestClassName
 php artisan test tests/Feature/ExampleTest.php
