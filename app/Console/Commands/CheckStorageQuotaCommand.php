@@ -97,7 +97,13 @@ class CheckStorageQuotaCommand extends Command
             return Command::SUCCESS;
         }
 
-        $recipient = trim(config_string('app.super_admin_email'));
+        return $this->alertOnce($level, $used, $quota, $ratio);
+    }
+
+    /** Mails the level's alert unless one already went out in the last 24 hours. */
+    private function alertOnce(string $level, int $used, int $quota, float $ratio): int
+    {
+        $recipient = $this->operatorEmail();
 
         if ($recipient === '') {
             $this->warn('No operator email configured (app.super_admin_email): '.$level.' alert not sent.');
@@ -111,9 +117,7 @@ class CheckStorageQuotaCommand extends Command
             return Command::SUCCESS;
         }
 
-        Mail::to($recipient)
-            ->locale(config_string('app.fallback_locale', 'en'))
-            ->send(new StorageQuotaAlertMail($level, $used, $quota));
+        $this->mailOperator($recipient, $level, $used, $quota);
 
         $this->warn(sprintf('Sent the %s storage alert (%s%% used) to the operator.', $level, $this->percentage($ratio)));
 
@@ -134,19 +138,12 @@ class CheckStorageQuotaCommand extends Command
         ];
 
         if (! isset($ratios[$level])) {
-            $this->error($level === ''
-                ? sprintf('The --preview option needs a value: "%s" or "%s".', self::LEVEL_WARNING, self::LEVEL_CRITICAL)
-                : sprintf(
-                    'Unknown --preview value "%s": expected "%s" or "%s".',
-                    $level,
-                    self::LEVEL_WARNING,
-                    self::LEVEL_CRITICAL,
-                ));
+            $this->error($this->invalidPreviewMessage($level));
 
             return Command::FAILURE;
         }
 
-        $recipient = trim(config_string('app.super_admin_email'));
+        $recipient = $this->operatorEmail();
 
         if ($recipient === '') {
             $this->error('No operator email configured (app.super_admin_email): '.$level.' preview not sent.');
@@ -163,9 +160,7 @@ class CheckStorageQuotaCommand extends Command
         $ratio = $ratios[$level];
         $used = (int) round($quota * $ratio);
 
-        Mail::to($recipient)
-            ->locale(config_string('app.fallback_locale', 'en'))
-            ->send(new StorageQuotaAlertMail($level, $used, $quota));
+        $this->mailOperator($recipient, $level, $used, $quota);
 
         $this->warn(sprintf('PREVIEW: sent the %s storage alert to %s.', $level, $recipient));
         $this->info(sprintf(
@@ -177,6 +172,27 @@ class CheckStorageQuotaCommand extends Command
         $this->comment('The 24h de-duplication cache was not read, written or cleared: real alerts are unaffected.');
 
         return Command::SUCCESS;
+    }
+
+    private function invalidPreviewMessage(string $level): string
+    {
+        if ($level === '') {
+            return sprintf('The --preview option needs a value: "%s" or "%s".', self::LEVEL_WARNING, self::LEVEL_CRITICAL);
+        }
+
+        return sprintf('Unknown --preview value "%s": expected "%s" or "%s".', $level, self::LEVEL_WARNING, self::LEVEL_CRITICAL);
+    }
+
+    private function operatorEmail(): string
+    {
+        return trim(config_string('app.super_admin_email'));
+    }
+
+    private function mailOperator(string $recipient, string $level, int $used, int $quota): void
+    {
+        Mail::to($recipient)
+            ->locale(config_string('app.fallback_locale', 'en'))
+            ->send(new StorageQuotaAlertMail($level, $used, $quota));
     }
 
     /** Lets a level alert again once usage has fallen back below its own threshold. */

@@ -396,6 +396,9 @@ return [
     'email_operator_digest_task_column' => '작업',
     'email_operator_digest_failures_column' => '실패 횟수',
     'email_operator_digest_action' => '자세한 내용은 애플리케이션 로그와 슈퍼 관리자 대시보드에서 확인하세요.',
+    'email_server_error_alert_subject' => '서버 오류 :status - :app',
+    'email_server_error_alert_title' => '운영 환경 서버 오류',
+    'email_server_error_alert_throttle' => '앞으로 :minutes분 동안은 즉시 알림을 보내지 않습니다. 매일 7:00 보고서에 모두 정리됩니다.',
 
     // Super Admin
     'superadmin_title' => '슈퍼 관리자',

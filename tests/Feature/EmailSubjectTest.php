@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Console\Commands\CheckStorageQuotaCommand;
 use App\Mail\MagicLinkMail;
 use App\Mail\OperatorDigestMail;
+use App\Mail\ServerErrorAlertMail;
 use App\Mail\StorageQuotaAlertMail;
 use App\Mail\SuperAdminMagicLinkMail;
 use Illuminate\Mail\Mailable;
@@ -91,6 +92,7 @@ class EmailSubjectTest extends TestCase
             ['⚠️', $this->alertMail(CheckStorageQuotaCommand::LEVEL_WARNING, 850000)],
             ['🚨', $this->alertMail(CheckStorageQuotaCommand::LEVEL_CRITICAL, 970000)],
             ['⚠️', new OperatorDigestMail('2026-12-12', [['route' => 'secrets.store', 'status' => 500, 'count' => 1]], [])],
+            ['🚨', new ServerErrorAlertMail(500, 'secrets.store', '2026-12-16 09:15:42', 60)],
         ];
 
         foreach ($mailables as [$emoji, $mailable]) {
@@ -128,7 +130,7 @@ class EmailSubjectTest extends TestCase
             $reference ??= $keys;
             $this->assertSame($reference, $keys, "Locale file {$file} does not hold the same keys as the others.");
 
-            foreach (['email_magic_link_subject', 'email_superadmin_subject', 'email_storage_quota_subject', 'email_operator_digest_subject'] as $key) {
+            foreach (['email_magic_link_subject', 'email_superadmin_subject', 'email_storage_quota_subject', 'email_operator_digest_subject', 'email_server_error_alert_subject'] as $key) {
                 $this->assertArrayHasKey($key, $messages, "Missing {$key} in {$file}.");
 
                 foreach (['🔐', '⚠️', '🚨'] as $emoji) {

@@ -396,6 +396,9 @@ return [
     'email_operator_digest_task_column' => 'Aufgabe',
     'email_operator_digest_failures_column' => 'Fehlschläge',
     'email_operator_digest_action' => 'Details finden Sie in den Anwendungsprotokollen und im Super-Admin-Dashboard.',
+    'email_server_error_alert_subject' => 'Serverfehler :status - :app',
+    'email_server_error_alert_title' => 'Serverfehler in der Produktion',
+    'email_server_error_alert_throttle' => 'Für :minutes Minuten keine weitere Sofortmeldung; der tägliche Bericht um 7:00 Uhr fasst alle zusammen.',
 
     // Super Admin
     'superadmin_title' => 'Super Admin',

@@ -396,6 +396,9 @@ return [
     'email_operator_digest_task_column' => 'المهمة',
     'email_operator_digest_failures_column' => 'الإخفاقات',
     'email_operator_digest_action' => 'تجد التفاصيل في سجلات التطبيق وفي لوحة تحكم المسؤول الأعلى.',
+    'email_server_error_alert_subject' => 'خطأ في الخادم :status - :app',
+    'email_server_error_alert_title' => 'خطأ في الخادم في بيئة الإنتاج',
+    'email_server_error_alert_throttle' => 'لن يُرسل تنبيه فوري آخر خلال :minutes دقيقة؛ يلخصها جميعًا التقرير اليومي في الساعة 7:00.',
 
     // Super Admin
     'superadmin_title' => 'المسؤول الأعلى',

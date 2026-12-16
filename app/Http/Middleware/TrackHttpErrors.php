@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\ServerErrorAlert;
 use App\Services\StatsCollectorService;
 use App\Support\NotFoundPath;
 use App\Support\StatsMetrics;
@@ -15,7 +16,7 @@ use Throwable;
 
 /**
  * Terminable middleware that records HTTP 4xx/5xx errors in stats_daily.
- * For 5xx errors, also tracks the offending route in stats_error_routes.
+ * For 5xx errors, also tracks the offending route in stats_error_routes and alerts the operator (ServerErrorAlert).
  * For 404 errors, also tracks the sanitized path in stats_not_found_paths.
  *
  * Enregistré en global : les middlewares de groupe ne s'exécutent pas pour une URL
@@ -27,6 +28,7 @@ class TrackHttpErrors
 
     public function __construct(
         private StatsCollectorService $stats,
+        private ServerErrorAlert $serverErrorAlert,
     ) {
     }
 
@@ -59,7 +61,10 @@ class TrackHttpErrors
         if ($status >= 500) {
             $this->stats->incrementDailyAndHourly(StatsMetrics::HTTP_ERRORS_5XX);
 
-            $this->stats->trackErrorRoute($status, mb_substr($this->identifyRoute($request), 0, 100));
+            $route = mb_substr($this->identifyRoute($request), 0, 100);
+
+            $this->stats->trackErrorRoute($status, $route);
+            $this->serverErrorAlert->notify($status, $route);
         }
 
         if ($status < 500) {

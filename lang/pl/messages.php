@@ -396,6 +396,9 @@ return [
     'email_operator_digest_task_column' => 'Zadanie',
     'email_operator_digest_failures_column' => 'Niepowodzenia',
     'email_operator_digest_action' => 'Szczegóły znajdziesz w logach aplikacji i w panelu Super Admin.',
+    'email_server_error_alert_subject' => 'Błąd serwera :status - :app',
+    'email_server_error_alert_title' => 'Błąd serwera w produkcji',
+    'email_server_error_alert_throttle' => 'Przez :minutes minut nie będzie kolejnego natychmiastowego alertu; dzienny raport o 7:00 zestawia wszystkie.',
 
     // Super Admin
     'superadmin_title' => 'Super Admin',

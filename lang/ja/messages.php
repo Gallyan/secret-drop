@@ -396,6 +396,9 @@ return [
     'email_operator_digest_task_column' => 'タスク',
     'email_operator_digest_failures_column' => '失敗回数',
     'email_operator_digest_action' => '詳細はアプリケーションログとスーパー管理者ダッシュボードで確認できます。',
+    'email_server_error_alert_subject' => 'サーバーエラー :status - :app',
+    'email_server_error_alert_title' => '本番環境でサーバーエラー',
+    'email_server_error_alert_throttle' => '今後 :minutes 分間は即時アラートを送りません。毎朝 7:00 の日次レポートにすべて記載されます。',
 
     // Super Admin
     'superadmin_title' => 'スーパー管理者',

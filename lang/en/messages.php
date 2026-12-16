@@ -396,6 +396,9 @@ return [
     'email_operator_digest_task_column' => 'Task',
     'email_operator_digest_failures_column' => 'Failures',
     'email_operator_digest_action' => 'Details are in the application logs and on the Super Admin dashboard.',
+    'email_server_error_alert_subject' => 'Server error :status - :app',
+    'email_server_error_alert_title' => 'Server error in production',
+    'email_server_error_alert_throttle' => 'No other immediate alert for :minutes minutes; the daily report at 7:00 lists them all.',
 
     // Super Admin
     'superadmin_title' => 'Super Admin',

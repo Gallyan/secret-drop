@@ -404,6 +404,9 @@ return [
     'email_operator_digest_task_column' => 'Tâche',
     'email_operator_digest_failures_column' => 'Échecs',
     'email_operator_digest_action' => 'Le détail figure dans les journaux de l’application et sur le tableau de bord Super Admin.',
+    'email_server_error_alert_subject' => 'Erreur serveur :status - :app',
+    'email_server_error_alert_title' => 'Erreur serveur en production',
+    'email_server_error_alert_throttle' => 'Aucune autre alerte immédiate pendant :minutes minutes ; le rapport quotidien de 7 h les récapitule toutes.',
 
     // Super Admin
     'superadmin_title' => 'Super Admin',

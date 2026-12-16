@@ -105,7 +105,7 @@ This project has a security-first architecture with custom middleware and loggin
 - `MagicLinkAccessService` runs the magic link flow shared by both controllers (verify, logout). Each controller decides who may receive a link. `HoneypotService` catches bots on the public forms (secret creation, both access forms).
 - Stats: `StatsCollectorService` writes the counters; `App\Services\Stats` reads them by domain (`SecretActivityStats`, `AudienceStats`, `ErrorStats`, `SystemHealthStats`, helpers in the `QueriesStatsTables` trait) and `SuperAdminDashboardStats` assembles them for the superadmin dashboard. Metric names live in `App\Support\StatsMetrics`.
 - `App\Actions\CreateSecret` stores a new secret (quota, upload budget, storage, creation stats).
-- Operator monitoring: `operator:digest` mails the super admin, at 07:00, the previous day's 5xx errors and failed scheduled tasks (recorded by `ScheduledTaskFailures` through `onFailure`), only when there are some; `OPERATOR_ALERTS_ENABLED=false` silences it and `storage:check`.
+- Operator monitoring: `operator:digest` mails the super admin, at 07:00, the previous day's 5xx errors and failed scheduled tasks (recorded by `ScheduledTaskFailures` through `onFailure`), only when there are some. `ServerErrorAlert` also mails them right away on an HTTP 5xx (from `TrackHttpErrors`, at most once an hour, never for the deployment maintenance page). `OPERATOR_ALERTS_ENABLED=false` silences all three, `storage:check` included.
 
 ### Stats tables
 

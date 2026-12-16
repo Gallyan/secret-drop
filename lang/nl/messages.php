@@ -396,6 +396,9 @@ return [
     'email_operator_digest_task_column' => 'Taak',
     'email_operator_digest_failures_column' => 'Mislukkingen',
     'email_operator_digest_action' => 'De details staan in de applicatielogboeken en op het Super Admin-dashboard.',
+    'email_server_error_alert_subject' => 'Serverfout :status - :app',
+    'email_server_error_alert_title' => 'Serverfout in productie',
+    'email_server_error_alert_throttle' => 'Geen andere directe melding gedurende :minutes minuten; het dagrapport van 7:00 vat ze allemaal samen.',
 
     // Super Admin
     'superadmin_title' => 'Super Admin',

@@ -43,13 +43,12 @@ class CreateSecret
      */
     public function handle(StoreSecretRequest $request): Secret
     {
-        $type = $request->secretType();
-
         // The global storage quota covers blobs and text ciphertexts alike, so both types are refused
         if ($this->storage->isQuotaExceeded()) {
             throw new StorageQuotaExceededException();
         }
 
+        $type = $request->secretType();
         $fileSize = $type->isFile() ? (int) $request->file('encrypted_file')->getSize() : 0;
         $ciphertext = $type->isText() ? $request->ciphertext() : '';
 
@@ -63,34 +62,15 @@ class CreateSecret
             throw new UploadBudgetExceededException();
         }
 
-        $expireAt = $this->calculateExpireAt($request->expiration());
-        $token = $this->tokenService->generatePublicToken();
-
-        $creatorEmail = $request->creatorEmail();
-        $creatorEmailHash = $creatorEmail ? MagicLink::hashEmail($creatorEmail) : null;
+        $creatorEmailHash = $this->creatorEmailHash($request);
 
         // Read before the insert, or the new secret would count itself; null without an email
         $isReturningCreator = $creatorEmailHash === null
             ? null
             : Secret::where('creator_email_hash', $creatorEmailHash)->exists();
 
-        $secretData = [
-            'token' => $token,
-            'type' => $type,
-            'cipher_meta' => $request->cipherMeta(),
-            'max_views' => $request->maxViews(),
-            'expire_at' => $expireAt,
-            'creator_email_hash' => $creatorEmailHash,
-        ];
-
         try {
-            if ($type->isText()) {
-                $secretData['ciphertext'] = $ciphertext;
-            } else {
-                $secretData['file_path'] = $this->storage->store($token, $request->file('encrypted_file'));
-            }
-
-            $secret = Secret::create($secretData);
+            $secret = $this->store($request, $ciphertext, $creatorEmailHash);
         } catch (Throwable $exception) {
             $this->uploadBudget->release($ip, $bucket, $storedBytes);
 
@@ -109,6 +89,32 @@ class CreateSecret
         ));
 
         return $secret;
+    }
+
+    /** Writes the blob of a file secret, then the row; the caller refunds the upload budget if either fails. */
+    private function store(StoreSecretRequest $request, string $ciphertext, ?string $creatorEmailHash): Secret
+    {
+        $type = $request->secretType();
+        $token = $this->tokenService->generatePublicToken();
+
+        return Secret::create([
+            'token' => $token,
+            'type' => $type,
+            'cipher_meta' => $request->cipherMeta(),
+            'max_views' => $request->maxViews(),
+            'expire_at' => $this->calculateExpireAt($request->expiration()),
+            'creator_email_hash' => $creatorEmailHash,
+            ...($type->isText()
+                ? ['ciphertext' => $ciphertext]
+                : ['file_path' => $this->storage->store($token, $request->file('encrypted_file'))]),
+        ]);
+    }
+
+    private function creatorEmailHash(StoreSecretRequest $request): ?string
+    {
+        $creatorEmail = $request->creatorEmail();
+
+        return $creatorEmail ? MagicLink::hashEmail($creatorEmail) : null;
     }
 
     private function trackCreationStats(
