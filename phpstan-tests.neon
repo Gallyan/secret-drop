@@ -6,6 +6,8 @@ includes:
   - vendor/phpstan/phpstan/conf/bleedingEdge.neon
 
 parameters:
+  tmpDir: storage/framework/cache/phpstan
+  resultCachePath: %tmpDir%/resultCache-tests.php
   paths:
     - tests/
   level: 6

@@ -3,6 +3,7 @@ includes:
   - vendor/phpstan/phpstan/conf/bleedingEdge.neon
 
 parameters:
+  tmpDir: storage/framework/cache/phpstan
   paths:
     - app/
     - database/
