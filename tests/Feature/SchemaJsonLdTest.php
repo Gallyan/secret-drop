@@ -129,6 +129,7 @@ class SchemaJsonLdTest extends TestCase
     {
         $types = collect($this->extractGraph('/en'))
             ->flatMap(function (object $schema): array {
+                /** @var string|array<int, string> $type */
                 $type = $schema->{'@type'};
 
                 return is_array($type) ? $type : [$type];
