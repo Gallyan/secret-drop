@@ -124,7 +124,7 @@ class AdminController extends Controller
             return true;
         }
 
-        RateLimiter::hit($key, 3600);
+        RateLimiter::increment($key, 3600);
 
         return false;
     }

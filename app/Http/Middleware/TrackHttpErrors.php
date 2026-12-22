@@ -90,7 +90,7 @@ class TrackHttpErrors
             return StatsCollectorService::NOT_FOUND_OVERFLOW_PATH;
         }
 
-        RateLimiter::hit($key, 60);
+        RateLimiter::increment($key, 60);
 
         return NotFoundPath::template($request);
     }
