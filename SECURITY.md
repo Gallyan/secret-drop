@@ -2,46 +2,44 @@
 
 ## Supported versions
 
-Secret Drop has no versioned releases. Security fixes land on the `main` branch, so please check that the issue still exists there before reporting it.
+Secret Drop has no versioned releases. I fix security issues on `main`, so check that yours is still there before you report it.
 
 ## Reporting a vulnerability
 
-**Please do not open a public issue, discussion or pull request for a security problem.**
+**Do not open a public issue, discussion or pull request for a security problem.**
 
-Report it privately through GitHub: [Report a vulnerability](https://github.com/Gallyan/secret-drop/security/advisories/new).
+[Report it privately on GitHub](https://github.com/Gallyan/secret-drop/security/advisories/new). Without a GitHub account, write to the contact address in [security.txt](https://secret.orsal.fr/.well-known/security.txt).
 
-If you don't have a GitHub account, write to the contact address in [security.txt](https://secret.orsal.fr/.well-known/security.txt).
-
-Reports in English or French are welcome. Please include:
+Write in English or French, and include:
 
 - what an attacker could do, and under which conditions
 - the steps to reproduce the issue, or a proof of concept
-- the affected commit, and the browser if the issue is on the client side
+- the commit you tested, and your browser for a client-side issue
 
-Never include a real secret or a working link to one: create a test secret instead.
+Use a test secret in your report, never a real one or a link that opens it.
 
 ## Scope
 
-The server must never be able to read a secret. Anything that breaks this promise matters most:
+Secret Drop encrypts secrets in the browser so that the server cannot read them. The most serious issues break that guarantee:
 
-- the encryption key, the passphrase or the plaintext reaching the server, its logs or a third party
-- cross-site scripting (XSS) or a way around the Content Security Policy
-- a flaw in the encryption, the key derivation or the random values they rely on
+- the encryption key, the passphrase or the plaintext reaches the server, its logs or a third party
+- an attacker runs a script in the page (XSS) or gets around the Content Security Policy
+- the encryption, the key derivation or the random values have a flaw
 
-These are in scope too:
+I also want to hear about ways to:
 
-- reading a secret after it was revoked, expired or reached its read limit
-- guessing secret links or magic links, or bypassing the access control of the admin pages
-- tokens, magic links or ciphertext written to the logs
-- getting around the rate limits or the storage quotas
+- read a secret after its owner revoked it, or past its expiration date or read limit
+- guess a secret link or a magic link, or open an admin page without access
+- find tokens, magic links or ciphertext in the logs
+- get around the rate limits or the storage quotas
 
 Out of scope:
 
-- a link shared with the wrong person, or a compromised browser or device
+- a link sent to the wrong person, or a compromised browser or device
 - volumetric denial of service, spam and social engineering
-- scanner reports without a demonstrated impact
-- vulnerabilities in a dependency that Secret Drop does not expose (please report them upstream)
+- scanner reports that show no impact
+- a vulnerable dependency whose flaw cannot be reached through Secret Drop (report it upstream)
 
 ## Testing
 
-Please test on your own local copy: the [README](README.md#quick-start) explains how to start one. Do not run automated scans or load tests against the public site, and do not try to access other people's secrets.
+Test on a local copy, which you can set up with the [quick start](README.md#quick-start). Keep automated scans, load tests and attempts to read other people's secrets away from the public site.
